@@ -20959,6 +20959,7 @@ __UI_SCRIPT__
   var HERO_GAME = HERO_ORDER[0] || '';
   var HERO_POS = 0;
   var CURRENT_GAME = '';
+  var STEAM_LAST_CODE = '';   /* 记一下最近一条 STEAM_LOADING 是哪个游戏，紧接着来的 STEAMUPD 没带 code，靠这个对上 */
   /* 暂停规则：
      · 点过「启动」并注入成功 = 本次运行期间不能再暂停
      · 暂停中 / 暂停请求处理中 = 不能点「启动」
@@ -21062,6 +21063,50 @@ __UI_SCRIPT__
     if (typeof PANE !== 'undefined' && PANE.code && !GAMES[PANE.code]) paneHide();
     if (!silent) toast(uiT('gamesUpdated'), 'ok', 2600);
     return true;
+  }
+
+  /* Steam 单个游戏抓取完成：只换数据 + 精确patch这一张卡片的图标/标题，不碰其它卡片，
+     不触发 renderGrid()/renderHero() 这些整表重绘——这些函数会把所有卡片的 DOM 整个换掉，
+     哪怕内容没怎么变也会让整排卡片"闪一下"，抓一堆 steamid 游戏时特别明显，所以 Steam 更新
+     走这条轻量通道，普通的 games.txt 内容更新（applyGamesUpdate）该怎样还怎样，不受影响 */
+  function applyGamesUpdateSteam(json, orderCsv, code){
+    var next = null;
+    try { next = (typeof json === 'string') ? JSON.parse(json) : json; } catch (e) { next = null; }
+    if (!next || typeof next !== 'object') return false;
+    var nextOrder = [];
+    if (orderCsv) String(orderCsv).split(',').forEach(function(x){ if (x) nextOrder.push(x); });
+    if (!nextOrder.length) nextOrder = Object.keys(next);
+
+    GAMES = next;
+    ORDER = nextOrder;
+    normalizeGames();
+    HERO_ORDER = (function(){
+      var picked = ORDER.filter(function(g){ return !!(GAMES[g] && GAMES[g].featured); });
+      return picked.length ? picked : ORDER.slice();
+    })();
+    var keep = [];
+    GRID_ORDER.forEach(function(g){ if (GAMES[g] && keep.indexOf(g) < 0) keep.push(g); });
+    ORDER.forEach(function(g){ if (keep.indexOf(g) < 0) keep.push(g); });
+    GRID_ORDER = keep;
+
+    patchCardMedia(code);
+    /* 精选横幅正好显示着这个游戏才需要跟着换；没显示就不用管，轮到它的时候自然会读到新数据 */
+    if (HERO_GAME === code && typeof renderHero === 'function') renderHero();
+    return true;
+  }
+  /* 只换一张卡片的图标和标题，不碰 DOM 结构（不重建节点），不会有"整排卡片闪一下"的感觉 */
+  function patchCardMedia(code){
+    var meta = GAMES[code];
+    if (!meta) return;
+    var cards = document.querySelectorAll('#grid .card');
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].getAttribute('data-game') !== code) continue;
+      var img = cards[i].querySelector('.card-img img');
+      var newSrc = meta.img || meta.poster || '';
+      if (img && img.getAttribute('src') !== newSrc) img.setAttribute('src', newSrc);
+      var titleEl = cards[i].querySelector('.card-title');
+      if (titleEl) titleEl.textContent = meta.title || code;
+    }
   }
 
   /* Steam 抓取中/抓取完成：给卡片的缩略图加一个呼吸灯一样的加载态，抓完/抓失败都会收起来 */
@@ -25432,16 +25477,17 @@ __UI_SCRIPT__
       if (typeof applyGamesUpdate === 'function') applyGamesUpdate(gJson, gOrder);
     }
     else if (msg.indexOf('STEAMUPD:') === 0) {
-      /* 某个 steamid 游戏的 Steam 抓取完成：数据格式跟 GAMESUPD 一样，但不弹"游戏列表已更新"
-         （一个个游戏抓完都弹会很吵），而且会顺手把当前正打开的详情页也跟着刷新 */
+      /* 某个 steamid 游戏的 Steam 抓取完成：只精确更新这一张卡片（图标/标题），不整表重绘、
+         不弹"游戏列表已更新"（一个个游戏抓完都弹/闪一下会很吵），详情页开着的话也顺手跟着刷新 */
       var sBody = msg.slice(9);
       var snl = sBody.indexOf('\n');
       var sJson = (snl >= 0) ? sBody.slice(0, snl) : sBody;
       var sOrder = (snl >= 0) ? sBody.slice(snl + 1) : '';
-      if (typeof applyGamesUpdate === 'function') applyGamesUpdate(sJson, sOrder, true);
+      if (typeof applyGamesUpdateSteam === 'function') applyGamesUpdateSteam(sJson, sOrder, STEAM_LAST_CODE);
     }
     else if (msg.indexOf('STEAM_LOADING:') === 0) {
-      steamLoadingSet(msg.slice(14), true);
+      STEAM_LAST_CODE = msg.slice(14);
+      steamLoadingSet(STEAM_LAST_CODE, true);
     }
     else if (msg.indexOf('STEAM_LOADED:') === 0) {
       var slParts = msg.slice(13).split(':');
