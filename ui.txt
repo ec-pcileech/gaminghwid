@@ -16176,6 +16176,26 @@ button.detail-pill:hover{border-color:var(--border-3,var(--accent-2));background
 }
 .detail-game-pill.steam-loading{position:relative;overflow:hidden}
 
+/* 右键菜单 */
+.ctx-menu{
+  position:fixed;z-index:9500;min-width:200px;padding:6px;
+  border-radius:var(--radius-lg);
+  background:var(--surface-solid,var(--surface));
+  border:1px solid var(--border-2);box-shadow:var(--shadow-3);
+  backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
+  color:var(--text);opacity:0;transform:scale(.97) translateY(-4px);transform-origin:top left;
+  transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.ctx-menu.show{opacity:1;transform:none}
+.ctx-item{
+  display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 10px;
+  border:0;background:transparent;color:var(--text);font:600 12.5px var(--font);
+  border-radius:var(--radius);cursor:pointer;text-align:left;white-space:nowrap;
+}
+.ctx-item:hover{background:var(--surface-2)}
+.ctx-item.on .ctx-ico{color:var(--accent-2)}
+.ctx-ico{width:15px;height:15px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--text-2)}
+.ctx-sep{height:1px;margin:5px 6px;background:var(--border)}
 @media(max-width:860px){
   .detail-pill-txt b,.detail-pill-txt small{max-width:120px}
   .detail-head{max-width:100%;padding-right:26px}
@@ -21069,6 +21089,155 @@ __UI_SCRIPT__
      不触发 renderGrid()/renderHero() 这些整表重绘——这些函数会把所有卡片的 DOM 整个换掉，
      哪怕内容没怎么变也会让整排卡片"闪一下"，抓一堆 steamid 游戏时特别明显，所以 Steam 更新
      走这条轻量通道，普通的 games.txt 内容更新（applyGamesUpdate）该怎样还怎样，不受影响 */
+  /* ══════════ 右键菜单（游戏卡片 / 列表行 / 快速启动 / 订阅列表） ══════════
+     一个共用的小菜单；每种入口给一组动作。菜单项的动作全部复用现成的函数
+     （toggleWish / renewGame / addQuick / removeQuick / openDetail），所以行为和按钮完全一致。 */
+  /* 右键菜单文案（en, zh, ru, de, ja, es, tr, pt —— 和 UI_BUILTIN_CODES 同一顺序） */
+  uiAddT({
+    ctxWish:        ["Add to wishlist","添加到收藏","В список желаемого","Zur Wunschliste","ウィッシュリストに追加","Añadir a la lista de deseos","İstek listesine ekle","Adicionar à lista de desejos"],
+    ctxUnwish:      ["Remove from wishlist","从收藏移除","Убрать из списка желаемого","Von Wunschliste entfernen","ウィッシュリストから削除","Quitar de la lista de deseos","İstek listesinden çıkar","Remover da lista de desejos"],
+    ctxPin:         ["Pin to top","置顶","Закрепить сверху","Oben anheften","一番上に固定","Fijar arriba","En üste sabitle","Fixar no topo"],
+    ctxRenew:       ["Subscribe","订阅","Подписаться","Abonnieren","購読する","Suscribirse","Abone ol","Assinar"],
+    ctxRenewOwned:  ["Renew","续费","Продлить","Verlängern","更新","Renovar","Yenile","Renovar"],
+    ctxQuickAdd:    ["Add to quick launch","添加到快速启动","Добавить в быстрый запуск","Zum Schnellstart hinzufügen","クイック起動に追加","Añadir al inicio rápido","Hızlı başlatmaya ekle","Adicionar ao início rápido"],
+    ctxQuickRemove: ["Remove from quick launch","从快速启动移除","Убрать из быстрого запуска","Aus dem Schnellstart entfernen","クイック起動から削除","Quitar del inicio rápido","Hızlı başlatmadan çıkar","Remover do início rápido"],
+    ctxOpen:        ["Open details","打开详情","Открыть подробности","Details öffnen","詳細を開く","Abrir detalles","Ayrıntıları aç","Abrir detalhes"]
+  });
+  var CTX_EL = null;
+  var CTX_ICO = {
+    heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+    pin:   '<path d="M12 17v5"/><path d="M5 17h14l-1.5-6V5a2 2 0 0 0-2-2h-5a2 2 0 0 0-2 2v6z"/>',
+    plus:  '<path d="M12 5v14M5 12h14"/>',
+    bolt:  '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    cross: '<path d="M6 6l12 12M18 6L6 18"/>',
+    open:  '<path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/>'
+  };
+  function ctxClose(){
+    if (CTX_EL) { CTX_EL.remove(); CTX_EL = null; }
+  }
+  function ctxOpen(x, y, items){
+    ctxClose();
+    var m = document.createElement('div');
+    m.className = 'ctx-menu';
+    m.setAttribute('role', 'menu');
+    items.forEach(function(it){
+      if (it === '-') {
+        var sep = document.createElement('div');
+        sep.className = 'ctx-sep';
+        m.appendChild(sep);
+        return;
+      }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ctx-item' + (it.on ? ' on' : '');
+      b.setAttribute('role', 'menuitem');
+      b.innerHTML = '<svg class="ctx-ico" viewBox="0 0 24 24">' + (CTX_ICO[it.icon] || '') + '</svg>'
+                  + '<span class="ctx-txt"></span>';
+      b.querySelector('.ctx-txt').textContent = it.label;
+      b.addEventListener('click', function(e){
+        e.stopPropagation();
+        ctxClose();
+        it.run();
+      });
+      m.appendChild(b);
+    });
+    document.body.appendChild(m);
+    CTX_EL = m;
+    /* 出现在鼠标位置，但不超出窗口 */
+    var r = m.getBoundingClientRect();
+    var px = Math.min(x, window.innerWidth - r.width - 8);
+    var py = Math.min(y, window.innerHeight - r.height - 8);
+    m.style.left = Math.max(8, px) + 'px';
+    m.style.top  = Math.max(8, py) + 'px';
+    requestAnimationFrame(function(){ m.classList.add('show'); });
+  }
+  /* 现成的 toggleWish / renewGame / addQuick / removeQuick 第一个参数是事件，这里补一个假事件，
+     内部的 stopPropagation / preventDefault 才不会报错 */
+  function ctxEv(){ return { stopPropagation: function(){}, preventDefault: function(){} }; }
+  function ctxWish(g){
+    var w = isWished(g);
+    return { icon: 'heart', label: uiT(w ? 'ctxUnwish' : 'ctxWish'), on: w,
+             run: function(){ toggleWish(ctxEv(), g); } };
+  }
+  function ctxRenew(g){
+    var owned = hasLic(g);
+    return { icon: 'plus', label: uiT(owned ? 'ctxRenewOwned' : 'ctxRenew'),
+             run: function(){ renewGame(ctxEv(), g); } };
+  }
+  function ctxPinGrid(g){
+    return { icon: 'pin', label: uiT('ctxPin'),
+             run: function(){
+               GRID_ORDER = [g].concat(GRID_ORDER.filter(function(x){ return x !== g; }));
+               saveGridOrder();
+               renderGrid();
+             } };
+  }
+  function ctxPinQuick(g){
+    return { icon: 'pin', label: uiT('ctxPin'),
+             run: function(){
+               QUICK = [g].concat(QUICK.filter(function(x){ return x !== g; }));
+               saveQuick();
+               renderQuickplay();
+             } };
+  }
+  function ctxQuickToggle(g){
+    var inQ = QUICK.indexOf(g) >= 0;
+    return { icon: inQ ? 'cross' : 'bolt', label: uiT(inQ ? 'ctxQuickRemove' : 'ctxQuickAdd'), on: !inQ,
+             run: function(){
+               if (inQ) removeQuick(ctxEv(), g); else addQuick(ctxEv(), g);
+             } };
+  }
+  function ctxOpenDetail(g){
+    return { icon: 'open', label: uiT('ctxOpen'), run: function(){ openDetail(g); } };
+  }
+  /* 游戏卡片 / 列表行：收藏、置顶、订阅/续费、快速启动、打开详情 */
+  function ctxItemsGrid(g){
+    return [ ctxWish(g), ctxPinGrid(g), ctxRenew(g), ctxQuickToggle(g), '-', ctxOpenDetail(g) ];
+  }
+  /* 快速启动：收藏、置顶（快速启动里置顶）、订阅/续费、移除快速启动 */
+  function ctxItemsQuick(g){
+    return [ ctxWish(g), ctxPinQuick(g), ctxRenew(g), '-',
+             { icon: 'cross', label: uiT('ctxQuickRemove'),
+               run: function(){ removeQuick(ctxEv(), g); } },
+             '-', ctxOpenDetail(g) ];
+  }
+  /* 订阅列表：收藏、置顶（商店里置顶）、订阅/续费 */
+  function ctxItemsSub(g){
+    return [ ctxWish(g), ctxPinGrid(g), ctxRenew(g) ];
+  }
+  document.addEventListener('contextmenu', function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var g = null, items = null;
+    var sub = t.closest('#slStatus [data-open], #slStatus [data-renew]');
+    var quick = t.closest('#sbQuick .sb-mini[data-game]');
+    var card = t.closest('#grid .card[data-game]');
+    if (sub) {
+      g = sub.getAttribute('data-open') || sub.getAttribute('data-renew');
+      items = ctxItemsSub;
+    } else if (quick) {
+      g = quick.getAttribute('data-game');
+      items = ctxItemsQuick;
+    } else if (card) {
+      g = card.getAttribute('data-game');
+      items = ctxItemsGrid;
+    }
+    if (!g || !GAMES[g] || !items) return;
+    e.preventDefault();
+    e.stopPropagation();
+    ctxOpen(e.clientX, e.clientY, items(g));
+  }, true);
+  /* 点别处 / 按 Esc / 滚动 / 缩放 → 关掉菜单 */
+  document.addEventListener('pointerdown', function(e){
+    if (CTX_EL && !(e.target && e.target.closest && e.target.closest('.ctx-menu'))) ctxClose();
+  }, true);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && CTX_EL) { ctxClose(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('scroll', ctxClose, true);
+  window.addEventListener('resize', ctxClose);
+  window.addEventListener('blur', ctxClose);
+
   function applyGamesUpdateSteam(json, orderCsv, code){
     var next = null;
     try { next = (typeof json === 'string') ? JSON.parse(json) : json; } catch (e) { next = null; }
@@ -22777,6 +22946,8 @@ __UI_SCRIPT__
   function dndTick(){
     if (!DND || DND.pending) return;
     DND.raf = requestAnimationFrame(dndTick);
+    /* 拖动期间每帧把侧栏 tab 的滑块对齐到当前选中项：防止拖动时滑块停在旧位置/卡在 off 状态 */
+    if (typeof uiNavThumbLayout === 'function') uiNavThumbLayout();
     if (Math.abs(DND.kt - DND.k) > 0.004) DND.k += (DND.kt - DND.k) * 0.3;
     else DND.k = DND.kt;
     var page = document.getElementById('storePage');
@@ -28725,7 +28896,7 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   anchor.parentNode.insertBefore(btn,anchor);
   var pop=document.createElement('div');pop.className='sl-pop';pop.id='slStatus';pop.setAttribute('role','dialog');pop.hidden=true;
   document.body.appendChild(pop);
-  var lastSig='',snapNow=null,checkedAt=new Date();
+  var lastSig='',snapNow=null,checkedAt=new Date(),renderedSig=null,renderedOn=null;
 
   function snap(){
     var subs=[],list=[],upd=0,out=0,sev=0;
@@ -28768,7 +28939,11 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     var on=navigator.onLine!==false,t=checkedAt;
     function p2(n){return (n<10?'0':'')+n;}
     h+='</div><div class="sl-foot"><i class="'+(on?'':'off')+'"></i><span>'+esc(uiT(on?'stOnline':'stOffline'))+'</span><span>'+esc(fm(uiT('stChecked'),{t:p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds())}))+'</span></div>';
+    /* 只在内容真的变了才重建；重建时保留滚动位置（innerHTML 会把 .sl-scroll 的 scrollTop 清成 0） */
+    var _sc=pop.querySelector('.sl-scroll'),_st=_sc?_sc.scrollTop:0;
     pop.innerHTML=h;
+    var _nsc=pop.querySelector('.sl-scroll');if(_nsc)_nsc.scrollTop=_st;
+    renderedSig=sn.sig;renderedOn=navigator.onLine!==false;
   }
   function place(){
     var r=btn.getBoundingClientRect(),vw=document.documentElement.clientWidth,w=Math.min(372,vw-24);
@@ -28852,7 +29027,7 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   function tick(){
     var sn=snap();snapNow=sn;
     if(sn.sig!==lastSig){lastSig=sn.sig;checkedAt=new Date();applyDot(sn);scanStatus(sn);remind(sn);}
-    if(!pop.hidden)render();
+    if(!pop.hidden&&(sn.sig!==renderedSig||(navigator.onLine!==false)!==renderedOn))render();
   }
   setTimeout(tick,1500);setInterval(tick,2000);
   window.addEventListener('online',tick);window.addEventListener('offline',tick);
