@@ -2559,6 +2559,8 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 var UI_CHANGELOG = [
   { v:'3.2.3', date:'2026-11-30', tag:'latest',
+    en:['A lot of new things have been added.'] },
+  { v:'3.2.0', date:'2026-11-19',
     en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.7', date:'2026-11-09',
     en:['Added, fixed, and optimized some features.'] },
