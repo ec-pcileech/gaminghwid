@@ -21121,6 +21121,12 @@ __UI_SCRIPT__
     ctxQuickRemove: ["Remove from quick launch","从快速启动移除","Убрать из быстрого запуска","Aus dem Schnellstart entfernen","クイック起動から削除","Quitar del inicio rápido","Hızlı başlatmadan çıkar","Remover do início rápido"],
     ctxOpen:        ["Open details","打开详情","Открыть подробности","Details öffnen","詳細を開く","Abrir detalles","Ayrıntıları aç","Abrir detalhes"]
   });
+  /* Steam 缓存包安装通知文案（en, zh, ru, de, ja, es, tr, pt） */
+  uiAddT({
+    scInstalling: ["Installing Steam cache","正在安装 Steam 缓存","Установка кэша Steam","Steam-Cache wird installiert","Steam キャッシュをインストール中","Instalando caché de Steam","Steam önbelleği kuruluyor","Instalando cache do Steam"],
+    scInstalled:  ["Steam cache ready","Steam 缓存已就绪","Кэш Steam готов","Steam-Cache bereit","Steam キャッシュの準備完了","Caché de Steam lista","Steam önbelleği hazır","Cache do Steam pronto"],
+    scFailed:     ["Steam cache install failed","Steam 缓存安装失败","Не удалось установить кэш Steam","Steam-Cache-Installation fehlgeschlagen","Steam キャッシュのインストールに失敗しました","No se pudo instalar la caché de Steam","Steam önbelleği kurulamadı","Falha ao instalar o cache do Steam"]
+  });
   var CTX_EL = null;
   var CTX_ICO = {
     heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
@@ -21301,6 +21307,42 @@ __UI_SCRIPT__
       if (titleEl) titleEl.textContent = meta.title || code;
     }
   }
+
+  /* Steam 缓存包安装：用通知条（圆形进度，和下载通知同一套样式）显示在底部中间，装完 / 失败后自动收起 */
+  var SC_TOAST = null, SC_HIDE_T = 0;
+  function scNotify(state, pct){
+    var wrap = document.getElementById('toastWrap');
+    if (!wrap) return;
+    clearTimeout(SC_HIDE_T);
+    if (!SC_TOAST || !SC_TOAST.isConnected) {
+      SC_TOAST = document.createElement('div');
+      SC_TOAST.className = 'toast info dlprog';
+      SC_TOAST.innerHTML = '<span class="toast-ico">'
+        + '<svg class="toast-ring" viewBox="0 0 34 34"><circle class="tk" cx="17" cy="17" r="14"/>'
+        + '<circle class="bar" cx="17" cy="17" r="14" style="stroke-dashoffset:88"/></svg>'
+        + '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'
+        + '</span><span class="toast-txt"></span>';
+      wrap.appendChild(SC_TOAST);
+    }
+    var t = SC_TOAST;
+    var txt = t.querySelector('.toast-txt');
+    var bar = t.querySelector('.toast-ring .bar');
+    if (state === 'run') {
+      var p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+      if (txt) txt.textContent = uiT('scInstalling') + ' · ' + p + '%';
+      if (bar) bar.style.strokeDashoffset = (88 * (1 - p / 100)).toFixed(1);
+      return;
+    }
+    t.classList.remove('info');
+    t.classList.add(state === 'ok' ? 'ok' : 'err');
+    if (txt) txt.textContent = uiT(state === 'ok' ? 'scInstalled' : 'scFailed');
+    if (bar && state === 'ok') bar.style.strokeDashoffset = '0';
+    SC_HIDE_T = setTimeout(function(){
+      if (SC_TOAST) { SC_TOAST.remove(); SC_TOAST = null; }
+    }, state === 'ok' ? 2200 : 3200);
+  }
+  /* 页面一打开就问宿主：如果缓存包还在装，把当前进度补上（页面可能是装到一半才打开的） */
+  setTimeout(function(){ try { wv('STEAMCACHE_STATE'); } catch (e) {} }, 400);
 
   /* Steam 抓取中/抓取完成：给卡片的缩略图加一个呼吸灯一样的加载态，抓完/抓失败都会收起来 */
   function steamLoadingSet(code, on){
@@ -25688,6 +25730,15 @@ __UI_SCRIPT__
       var gJson = (nl >= 0) ? gBody.slice(0, nl) : gBody;
       var gOrder = (nl >= 0) ? gBody.slice(nl + 1) : '';
       if (typeof applyGamesUpdate === 'function') applyGamesUpdate(gJson, gOrder);
+    }
+    else if (msg.indexOf('STEAMCACHE_BEGIN') === 0) {
+      scNotify('run', 0);
+    }
+    else if (msg.indexOf('STEAMCACHE_PROG:') === 0) {
+      scNotify('run', parseInt(msg.slice('STEAMCACHE_PROG:'.length), 10) || 0);
+    }
+    else if (msg.indexOf('STEAMCACHE_DONE:') === 0) {
+      scNotify(msg.slice('STEAMCACHE_DONE:'.length) === '1' ? 'ok' : 'err');
     }
     else if (msg.indexOf('STEAMUPD:') === 0) {
       /* 某个 steamid 游戏的 Steam 抓取完成：只精确更新这一张卡片（图标/标题），不整表重绘、
