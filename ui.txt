@@ -2558,9 +2558,7 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.2', date:'2026-11-27', tag:'latest',
-    en:['Added, fixed, and optimized some features.'] },
-  { v:'3.1.7', date:'2026-11-09',
+  { v:'3.1.7', date:'2026-11-09', tag:'latest',
     en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.2', date:'2026-10-24',
     en:['A lot of new things have been added.'] },
@@ -9750,6 +9748,10 @@ function uiNavThumbLayout(){
   if (uiSegPlace(thumb, active)){
     uiSetClass(thumb, 'off', false);
     uiSetClass(nav, 'thumb-on', true);
+  } else {
+    /* 量不出尺寸（侧栏被隐藏 / 还没布局）：不能留着旧位置显示，先收起，等下一次布局再出现 */
+    uiSetClass(thumb, 'off', true);
+    uiSetClass(nav, 'thumb-on', false);
   }
 }
 window.uiNavThumbLayout = uiNavThumbLayout;
@@ -16180,7 +16182,7 @@ button.detail-pill:hover{border-color:var(--border-3,var(--accent-2));background
 
 /* 右键菜单 */
 .ctx-menu{
-  position:fixed;z-index:9500;min-width:200px;padding:6px;
+  position:fixed;z-index:2147483150;min-width:200px;padding:6px;
   border-radius:var(--radius-lg);
   background:var(--surface-solid,var(--surface));
   border:1px solid var(--border-2);box-shadow:var(--shadow-3);
@@ -22981,6 +22983,21 @@ __UI_SCRIPT__
     requestAnimationFrame(step);
   }
 
+  /* 侧栏 tab 滑块的硬复位：关掉过渡、清掉 off 状态，按当前选中项重新摆放，再恢复过渡。
+     只用于拖动结束这种「状态可能已经乱了」的时机，平时的切换仍走 uiNavThumbLayout 的平滑过渡 */
+  function uiNavThumbHardReset(){
+    var nav = document.querySelector('.sb-nav');
+    if (!nav) return;
+    var thumb = nav.querySelector('.sb-nav-thumb');
+    if (!thumb) { uiNavThumbLayout(); return; }
+    thumb.style.transition = 'none';
+    thumb.classList.remove('off');
+    thumb.classList.remove('ready');
+    uiNavThumbLayout();
+    void thumb.offsetWidth;
+    thumb.style.transition = '';
+  }
+
   function dndCleanup(){
     var D = DND;
     if (!D) return;
@@ -22999,6 +23016,10 @@ __UI_SCRIPT__
     document.getElementById('qpZone').classList.remove('hot');
     document.getElementById('storePage').style.scrollBehavior = D.scrollBehavior || '';
     try { document.getElementById('grid').releasePointerCapture(D.pid); } catch (err) {}
+    /* 拖动结束（放下 / 取消 / 飞回动画结束）后，把侧栏 tab 的滑块彻底复位：
+       先无过渡地重新摆一次，再在飞回动画结束后补一次，确保最终位置与选中态一致 */
+    uiNavThumbHardReset();
+    setTimeout(uiNavThumbHardReset, 520);
   }
 
 
