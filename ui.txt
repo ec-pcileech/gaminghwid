@@ -2560,11 +2560,13 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 var UI_CHANGELOG = [
   { v:'3.2.3', date:'2026-11-30', tag:'latest',
     en:['A lot of new things have been added.'] },
-  { v:'3.2.0', date:'2026-11-20',
-    en:['Fixed some features.'] },
-  { v:'3.1.8', date:'2026-11-11',
-    en:['Fixed some features.'] },
-  { v:'3.1.7', date:'2026-11-09',
+  { v:'3.2.0', date:'2026-11-18', 
+    en:['Added, fixed, and optimized some features.'] },
+  { v:'3.1.9', date:'2026-11-13',
+    en:['Added, fixed, and optimized some features.'] },
+  { v:'3.1.8', date:'2026-11-11', 
+    en:['Added, fixed, and optimized some features.'] },
+  { v:'3.1.7', date:'2026-11-09', tag:'latest',
     en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.2', date:'2026-10-24',
     en:['A lot of new things have been added.'] },
@@ -12466,6 +12468,22 @@ function mtLogoSrc() {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
   } catch (e) { return ''; }
 }
+/* APP logo → 托盘图标：把登录页的 logo SVG（含渐变定义）画成 64px PNG，通过 UI_TRAY_ICON 发给宿主 */
+function trayIconPush(){
+  try {
+    var face = document.querySelector('#logo3dFace svg');
+    if (!face) return;
+    var svgText = face.outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"');
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      var ctx = c.getContext('2d'); ctx.clearRect(0, 0, 64, 64); ctx.drawImage(img, 0, 0, 64, 64);
+      wv('UI_TRAY_ICON:' + c.toDataURL('image/png').split(',')[1]);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+  } catch (e) {}
+}
+setTimeout(trayIconPush, 1200);
 /* 深色主题：照组件配置用白色发光；浅色主题：白线在浅底上看不见，换成深色线条 + 组件自带的 theme:'light'（墨线模式）*/
 function mtLogoPalette() {
   var light = document.documentElement.getAttribute('data-theme') === 'light';
@@ -21224,6 +21242,15 @@ __UI_SCRIPT__
       + '<\/script></body></html>';
     return html;
   }
+  /* 菜单内容主动推给宿主：数据 / 主题一变就推。宿主的飞出窗一直是渲染好的，右键不用等往返 */
+  var TRAY_LAST = '';
+  function trayPushIfChanged(){
+    if (!document.getElementById('storePage')) return;   /* 只在仪表盘推 */
+    try { var h = trayMenuHtml(false); if (h !== TRAY_LAST) { TRAY_LAST = h; uiSend('UI_TRAY_HTML:' + h); } }
+    catch (e) {}
+  }
+  setInterval(trayPushIfChanged, 2000);
+  setTimeout(trayPushIfChanged, 800);
   /* 托盘飞出窗的文案（en, zh, ru, de, ja, es, tr, pt） */
   uiAddT({
     trayShow:    ["Show STARLINE","显示主界面","Показать STARLINE","STARLINE anzeigen","STARLINEを表示","Mostrar STARLINE","STARLINE'ı göster","Mostrar STARLINE"],
