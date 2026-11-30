@@ -2559,7 +2559,7 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 var UI_CHANGELOG = [
   { v:'3.2.3', date:'2026-11-30', tag:'latest',
-    en:['A lot of new things have been added.'] },
+    en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.7', date:'2026-11-09',
     en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.2', date:'2026-10-24',
@@ -2831,8 +2831,20 @@ function uiCloseConfirmOk(){
   uiSend('CLOSE');
 }
 function uiRequestClose(){
+  /* 开了「关闭时最小化到托盘」：直接收进托盘，不弹确认框 */
+  if (UI_CFG && UI_CFG.closeTray) { uiSend('TRAY_HIDE'); return; }
   if (uiCloseConfirmSkipped()) { uiSend('CLOSE'); return; }
   uiCloseConfirmShow();
+}
+/* 个人资料 ▸ 关闭提示 里的「关闭时最小化到托盘」开关 */
+function uiCloseTraySetOn(on){
+  uiSend('UI_CLOSETRAY:' + (on ? '1' : '0'));
+  try { UI_CFG.closeTray = !!on; } catch (e) {}
+  try { if (typeof uiToast === 'function') { uiToast(uiT(on ? 'ccTrayOn' : 'ccTrayOff'), 'ok'); } } catch (e) {}
+}
+function uiCloseTraySync(){
+  var el = document.getElementById('closeTrayToggle');
+  if (el && UI_CFG) { el.checked = !!UI_CFG.closeTray; }
 }
 (function(){
   /* 弹窗打开时：ESC = 取消，Tab 只在弹窗里循环，其它按键不再穿透到下面的页面快捷键 */
@@ -2851,7 +2863,7 @@ function uiRequestClose(){
     }
     e.stopImmediatePropagation();
   }, true);
-  function init(){ uiCloseConfirmSync(); }
+  function init(){ uiCloseConfirmSync(); uiCloseTraySync(); }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();
 function uiRgba(hex, alpha){
@@ -17318,6 +17330,12 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
               <label class="bg-switch"><input type="checkbox" id="closeConfirmToggle" checked onchange="uiCloseConfirmSetAsk(this.checked)"><span></span></label>
             </div>
           </div>
+          <div class="field">
+            <div class="bg-row">
+              <b data-ui="ccTrayRow">Minimize to tray on close</b>
+              <label class="bg-switch"><input type="checkbox" id="closeTrayToggle" onchange="uiCloseTraySetOn(this.checked)"><span></span></label>
+            </div>
+          </div>
         </div>
 
         <div class="card-panel">
@@ -21128,6 +21146,12 @@ __UI_SCRIPT__
     scInstalling: ["Installing Steam cache","正在安装 Steam 缓存","Установка кэша Steam","Steam-Cache wird installiert","Steam キャッシュをインストール中","Instalando caché de Steam","Steam önbelleği kuruluyor","Instalando cache do Steam"],
     scInstalled:  ["Steam cache ready","Steam 缓存已就绪","Кэш Steam готов","Steam-Cache bereit","Steam キャッシュの準備完了","Caché de Steam lista","Steam önbelleği hazır","Cache do Steam pronto"],
     scFailed:     ["Steam cache install failed","Steam 缓存安装失败","Не удалось установить кэш Steam","Steam-Cache-Installation fehlgeschlagen","Steam キャッシュのインストールに失敗しました","No se pudo instalar la caché de Steam","Steam önbelleği kurulamadı","Falha ao instalar o cache do Steam"]
+  });
+  /* 关闭时最小化到托盘（en, zh, ru, de, ja, es, tr, pt） */
+  uiAddT({
+    ccTrayRow: ["Minimize to tray on close","关闭时最小化到托盘","Сворачивать в трей при закрытии","Beim Schließen in den Infobereich","閉じるときにトレイに最小化","Minimizar a la bandeja al cerrar","Kapatırken sistem tepsisine küçült","Minimizar para a bandeja ao fechar"],
+    ccTrayOn:  ["Minimize to tray turned on","已开启关闭时最小化到托盘","Сворачивание в трей включено","Infobereich-Minimierung aktiviert","トレイ最小化をオンにしました","Minimizar a la bandeja activado","Tepsiye küçültme açıldı","Minimizar para a bandeja ativado"],
+    ccTrayOff: ["Minimize to tray turned off","已关闭关闭时最小化到托盘","Сворачивание в трей выключено","Infobereich-Minimierung deaktiviert","トレイ最小化をオフにしました","Minimizar a la bandeja desactivado","Tepsiye küçültme kapatıldı","Minimizar para a bandeja desativado"]
   });
   var CTX_EL = null;
   var CTX_ICO = {
@@ -25741,6 +25765,17 @@ __UI_SCRIPT__
     }
     else if (msg.indexOf('STEAMCACHE_DONE:') === 0) {
       scNotify(msg.slice('STEAMCACHE_DONE:'.length) === '1' ? 'ok' : 'err');
+    }
+    else if (msg === 'TRAY_PROFILE') {
+      if (typeof showProfile === 'function') showProfile();
+    }
+    else if (msg.indexOf('TRAY_LAUNCH:') === 0) {
+      /* 托盘里点了订阅条目：打开详情，有订阅就直接启动 */
+      var tgc = msg.slice('TRAY_LAUNCH:'.length);
+      if (GAMES[tgc]) {
+        openDetail(tgc);
+        if (hasLic(tgc)) { setTimeout(function(){ doInject(); }, 300); }
+      }
     }
     else if (msg.indexOf('STEAMUPD:') === 0) {
       /* 某个 steamid 游戏的 Steam 抓取完成：只精确更新这一张卡片（图标/标题），不整表重绘、
