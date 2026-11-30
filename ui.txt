@@ -2560,6 +2560,8 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 var UI_CHANGELOG = [
   { v:'3.2.3', date:'2026-11-30', tag:'latest',
     en:['A lot of new things have been added.'] },
+  { v:'3.2.1', date:'2026-11-25', 
+    en:['Fixed some features.'] },
   { v:'3.2.0', date:'2026-11-18', 
     en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.9', date:'2026-11-13',
@@ -21221,7 +21223,7 @@ __UI_SCRIPT__
     var exit = '<div class="it" data-act="exit">' + svgExit + '<span>' + uiEsc(uiT('trayExit')) + '</span></div>';
     var html = '<!doctype html><html><head><meta charset="utf-8"><style>'
       + ':root{' + rootVars + '}'
-      + 'html,body{margin:0;background:var(--surface-solid);overflow:hidden}'
+      + 'html,body{margin:0;background:transparent;overflow:hidden}'
       + 'body{font-family:' + font + ';font-size:13px;color:var(--text)}'
       + '#w{margin:6px;padding:6px 0;border-radius:var(--radius-lg);background:var(--surface-solid);border:1px solid var(--border-2);box-shadow:var(--shadow-3);overflow:hidden}'
       + '.it{display:flex;align-items:center;gap:10px;height:36px;padding:0 14px;cursor:pointer;user-select:none;white-space:nowrap;color:var(--text)}'
