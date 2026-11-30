@@ -16196,8 +16196,22 @@ button.detail-pill:hover{border-color:var(--border-3,var(--accent-2));background
   border:0;background:transparent;color:var(--text);font:600 12.5px var(--font);
   border-radius:var(--radius);cursor:pointer;text-align:left;white-space:nowrap;
 }
-.ctx-item:hover{background:var(--surface-2)}
+.ctx-item{transition:background .14s ease,color .14s ease,transform .12s cubic-bezier(.2,.8,.2,1)}
+.ctx-item:hover{background:var(--accent-soft);color:var(--text);transform:translateX(3px)}
+.ctx-item:hover .ctx-ico{color:var(--accent-2)}
+.ctx-item:active{transform:translateX(3px) scale(.97)}
+.ctx-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ctx-item.on .ctx-ico{color:var(--accent-2)}
+.ctx-item.fired{background:var(--accent);color:#fff;transform:scale(.97)}
+.ctx-item.fired .ctx-ico{color:#fff}
+.ctx-item:disabled{cursor:default}
+.ctx-menu.show .ctx-item{animation:ctxItemIn .26s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 22ms)}
+@keyframes ctxItemIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+/* 打开菜单的那个元素：保持一圈强调色的描边，让人知道菜单是对着它开的 */
+.ctx-src{outline:2px solid var(--accent-2);outline-offset:2px;transition:outline-color .15s ease}
+#grid .card.ctx-src{transform:scale(.985)}
+.sb-mini.ctx-src{background:var(--accent-soft)}
+.sl-row.ctx-src,button.sl-row.ctx-src{background:var(--surface-2)}
 .ctx-ico{width:15px;height:15px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--text-2)}
 .ctx-sep{height:1px;margin:5px 6px;background:var(--border)}
 @media(max-width:860px){
@@ -21116,15 +21130,18 @@ __UI_SCRIPT__
     cross: '<path d="M6 6l12 12M18 6L6 18"/>',
     open:  '<path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/>'
   };
+  var CTX_SRC = null;   /* 打开菜单的那个元素（卡片 / 快速启动项 / 订阅行），菜单开着时保持高亮 */
   function ctxClose(){
     if (CTX_EL) { CTX_EL.remove(); CTX_EL = null; }
+    if (CTX_SRC) { CTX_SRC.classList.remove('ctx-src'); CTX_SRC = null; }
   }
-  function ctxOpen(x, y, items){
+  function ctxOpen(x, y, items, src){
     ctxClose();
+    if (src) { CTX_SRC = src; src.classList.add('ctx-src'); }
     var m = document.createElement('div');
     m.className = 'ctx-menu';
     m.setAttribute('role', 'menu');
-    items.forEach(function(it){
+    items.forEach(function(it, idx){
       if (it === '-') {
         var sep = document.createElement('div');
         sep.className = 'ctx-sep';
@@ -21135,13 +21152,16 @@ __UI_SCRIPT__
       b.type = 'button';
       b.className = 'ctx-item' + (it.on ? ' on' : '');
       b.setAttribute('role', 'menuitem');
+      b.style.setProperty('--i', idx);
       b.innerHTML = '<svg class="ctx-ico" viewBox="0 0 24 24">' + (CTX_ICO[it.icon] || '') + '</svg>'
                   + '<span class="ctx-txt"></span>';
       b.querySelector('.ctx-txt').textContent = it.label;
       b.addEventListener('click', function(e){
         e.stopPropagation();
-        ctxClose();
-        it.run();
+        /* 点击反馈：先闪一下被点的那一项，再执行并关闭，用户能看到自己点中了什么 */
+        b.classList.add('fired');
+        b.parentNode.querySelectorAll('.ctx-item').forEach(function(x){ x.disabled = true; });
+        setTimeout(function(){ ctxClose(); it.run(); }, 130);
       });
       m.appendChild(b);
     });
@@ -21229,7 +21249,7 @@ __UI_SCRIPT__
     if (!g || !GAMES[g] || !items) return;
     e.preventDefault();
     e.stopPropagation();
-    ctxOpen(e.clientX, e.clientY, items(g));
+    ctxOpen(e.clientX, e.clientY, items(g), sub || quick || card);
   }, true);
   /* 点别处 / 按 Esc / 滚动 / 缩放 → 关掉菜单 */
   document.addEventListener('pointerdown', function(e){
@@ -22985,17 +23005,10 @@ __UI_SCRIPT__
 
   /* 侧栏 tab 滑块的硬复位：关掉过渡、清掉 off 状态，按当前选中项重新摆放，再恢复过渡。
      只用于拖动结束这种「状态可能已经乱了」的时机，平时的切换仍走 uiNavThumbLayout 的平滑过渡 */
+  /* 拖动结束后把侧栏 tab 的滑块重新摆到当前选中项。走正常的平滑过渡（不关过渡、不清 ready），
+     所以是滑过去，而不是一帧跳过去。 */
   function uiNavThumbHardReset(){
-    var nav = document.querySelector('.sb-nav');
-    if (!nav) return;
-    var thumb = nav.querySelector('.sb-nav-thumb');
-    if (!thumb) { uiNavThumbLayout(); return; }
-    thumb.style.transition = 'none';
-    thumb.classList.remove('off');
-    thumb.classList.remove('ready');
     uiNavThumbLayout();
-    void thumb.offsetWidth;
-    thumb.style.transition = '';
   }
 
   function dndCleanup(){
