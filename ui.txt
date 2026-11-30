@@ -22087,14 +22087,18 @@ __UI_SCRIPT__
 
   /* 当前面板里的愿望按钮状态（呼应 toggleWish 后的刷新）*/
   function renderHeroWish(){
-    var el = HERO_PANEL_EL();
-    if (!el) return;
-    var btn = el.querySelector('[data-hero-h="wish"]');
-    if (!btn) return;
-    var span = btn.querySelector('span');
-    var wished = isWished(HERO_GAME);
-    btn.classList.toggle('wished', wished);
-    if (span) span.textContent = wished ? uiT('wishlisted') : uiT('wishlist');
+    /* 按每个 banner 按钮自己所属面板的游戏来刷新（不是按 HERO_GAME：那个要等切换完才更新，
+       所以点了收藏要等 banner 切走才看得到变化）。两张面板都刷新，哪张是可见的都对。 */
+    var btns = document.querySelectorAll('[data-hero-h="wish"]');
+    for (var i = 0; i < btns.length; i++){
+      var btn = btns[i];
+      var panel = btn.closest ? btn.closest('[data-game]') : null;
+      var gid = panel ? panel.getAttribute('data-game') : HERO_GAME;
+      var wished = isWished(gid);
+      btn.classList.toggle('wished', wished);
+      var span = btn.querySelector('span');
+      if (span) span.textContent = wished ? uiT('wishlisted') : uiT('wishlist');
+    }
   }
 
   /* 切换完成后：把目标内容并回当前面板，两张面板归位 */
@@ -23063,6 +23067,8 @@ __UI_SCRIPT__
     if (!DND) return;
     if (DND.pending) { DND = null; return; }
     if (DND.finishing) return;
+    /* 拖动一结束就把侧栏 tab 滑块滑回当前选中项（不等卡片飞回动画结束） */
+    if (typeof uiNavThumbLayout === 'function') uiNavThumbLayout();
     DND_SUPPRESS = Date.now() + 400;
     var D = DND;
     var id = D.id;
