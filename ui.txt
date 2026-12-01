@@ -12784,6 +12784,9 @@ var LANGS = {
 
 /* 登录页的精选游戏数据（由宿主注入）*/
 var LOGIN_DATA = __LOGIN_GAMES_JSON__;
+/* Login-page plugin hook: dashboard plugins store login-page scripts in localStorage ('starline.loginjs.v1');
+   they run here with LOGIN_DATA in scope. Remove this block to disable the feature. */
+(function(){try{var o=JSON.parse(localStorage.getItem('starline.loginjs.v1')||'{}');Object.keys(o).forEach(function(id){try{(new Function('LOGIN_DATA',String(o[id])))(LOGIN_DATA);}catch(e){if(window.console)console.error('[STARLINE] login plugin '+id+' failed',e);}});}catch(e){}})();
 var currentLang = (document.documentElement.getAttribute('lang') || 'en');
 function setLang(code) {
   currentLang = code;
