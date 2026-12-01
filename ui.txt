@@ -2568,7 +2568,7 @@ var UI_CHANGELOG = [
     en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.8', date:'2026-11-11', 
     en:['Added, fixed, and optimized some features.'] },
-  { v:'3.1.7', date:'2026-11-09', tag:'latest',
+  { v:'3.1.7', date:'2026-11-09',
     en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.2', date:'2026-10-24',
     en:['A lot of new things have been added.'] },
@@ -10296,8 +10296,10 @@ html.mt-on .lg-stage,html.mt-on .lg-sky,html.mt-on .bgfx,html.mt-on .drag-strip{
 .mt-ovl .lg-item.active .lg-ck{opacity:1}
 </style>
 
+  <!-- 插件选的登录页风格（没选就是空） -->
+<style id="lguiCss">__LOGIN_UI_CSS__</style>
 </head>
-<body>
+<body class="__LOGIN_UI_CLASS__">
 <script>
 /* STARLINE skin loader —— 插件用 api.ui.setSkin() 把外观存进 localStorage，登录页 / 主界面在插件加载之前就先套上，避免闪一下默认样式 */
 (function(){
