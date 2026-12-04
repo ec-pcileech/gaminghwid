@@ -664,11 +664,11 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .ui-mini:hover{border-color:var(--ui-border-strong);color:var(--ui-text)}
 .ui-mini.danger:hover{border-color:var(--ui-danger);color:var(--ui-danger)}
 .ui-empty{font-size:12px;color:var(--ui-text-mute);padding:8px 0}
-.ui-log-entry{position:relative;padding-left:18px;margin-bottom:20px;
-  border-left:2px solid var(--ui-border)}
-.ui-log-entry:first-child{border-left-color:var(--ui-accent)}
-.ui-log-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:8px}
-.ui-log-ver{font-size:14.5px;font-weight:600;letter-spacing:.2px}
+.ui-log-entry{position:relative;padding:14px 16px;border-bottom:1px solid var(--ui-border);transition:background var(--tr,.15s)}
+.ui-log-entry:last-child{border-bottom:0}
+.ui-log-entry:hover{background:var(--ui-surface-2)}
+.ui-log-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.ui-log-ver{font-family:var(--ui-mono);font-size:12px;font-weight:600;letter-spacing:.2px;padding:2px 9px;border:1px solid var(--ui-border-strong,var(--ui-border));border-radius:6px;background:var(--ui-surface-2)}
 .ui-log-date{font-size:11px;color:var(--ui-text-mute);font-family:var(--ui-mono)}
 .ui-log-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;
   background:var(--ui-accent-soft);color:var(--ui-accent)}
@@ -676,6 +676,34 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .ui-log-item{display:flex;gap:9px;font-size:12.5px;color:var(--ui-text-dim)}
 .ui-log-item::before{content:'';width:4px;height:4px;border-radius:50%;flex-shrink:0;
   background:var(--ui-accent);margin-top:7px}
+/* ---- update log: GitHub-style contribution heatmap + green-dot timeline ---- */
+#uiChangelogView{--g0:rgba(127,127,127,.16);--g1:#0e4429;--g2:#006d32;--g3:#26a641;--g4:#39d353}
+:root[data-theme="light"] #uiChangelogView{--g0:rgba(0,0,0,.07);--g1:#9be9a8;--g2:#40c463;--g3:#30a14e;--g4:#216e39}
+.ui-heat-card{margin-bottom:22px;padding:14px 16px 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius,12px);background:var(--ui-surface)}
+.ui-heat-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;font-weight:500;color:var(--ui-text)}
+.ui-heat-scroll{overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.ui-heat-grid{display:inline-grid;grid-template-columns:auto auto;column-gap:8px;row-gap:4px;min-width:max-content}
+.ui-heat-months{display:flex;grid-column:2;grid-row:1;height:14px}
+.ui-heat-m{flex:0 0 13px;font-size:10.5px;line-height:14px;color:var(--ui-text-mute);white-space:nowrap;overflow:visible}
+.ui-heat-days{display:grid;grid-column:1;grid-row:2;grid-template-rows:repeat(7,10px);row-gap:3px;font-size:10px;line-height:10px;color:var(--ui-text-mute)}
+.ui-heat-weeks{display:flex;grid-column:2;grid-row:2;gap:3px}
+.ui-heat-w{display:grid;grid-template-rows:repeat(7,10px);gap:3px}
+.ui-heat-c{display:block;width:10px;height:10px;border-radius:var(--ui-heat-r,2px);background:var(--g0);outline:1px solid rgba(127,127,127,.12);outline-offset:-1px;transition:transform .12s}
+.ui-heat-c.l1{background:var(--g1)}.ui-heat-c.l2{background:var(--g2)}.ui-heat-c.l3{background:var(--g3)}.ui-heat-c.l4{background:var(--g4)}
+.ui-heat-c.ui-heat-x{background:transparent;outline:0}
+.ui-heat-c[data-d]:hover{outline-color:rgba(127,127,127,.6)}
+.ui-heat-c.hit{cursor:pointer}.ui-heat-c.hit:hover{transform:scale(1.4)}
+.ui-heat-foot{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:8px;font-size:11px;color:var(--ui-text-mute)}
+.ui-heat-foot .ui-heat-c{margin:0 1px}
+.ui-heat-tip{position:fixed;z-index:9999;pointer-events:none;padding:6px 10px;border-radius:6px;background:#1b1f24;color:#fff;font-size:12px;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);transition:opacity .1s}
+.ui-heat-tip.on{opacity:1}
+.ui-timeline{position:relative;padding-left:26px}
+.ui-timeline::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--ui-border)}
+.ui-tl-day{position:relative;margin-bottom:22px;scroll-margin-top:10px}
+.ui-tl-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--ui-text)}
+.ui-tl-dot{position:absolute;left:-26px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--dc,var(--g3));box-shadow:0 0 0 4px var(--ui-bg,var(--bg)),0 0 10px color-mix(in srgb,var(--dc,var(--g3)) 55%,transparent)}
+.ui-tl-n{font-size:11px;font-weight:500;color:var(--ui-text-mute);padding:1px 8px;border:1px solid var(--ui-border);border-radius:20px}
+.ui-tl-box{border:1px solid var(--ui-border);border-radius:var(--ui-radius,12px);background:var(--ui-surface);overflow:hidden}
 .foot-row{display:flex;align-items:center;gap:8px;margin-top:16px}
 .foot-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;
   padding:0 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);
@@ -1557,7 +1585,8 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
         </div>
       </div>
     </div>
-    <div id="uiLogList"></div>
+    <div class="ui-heat-card" id="uiHeatCard"></div>
+    <div id="uiLogList" class="ui-timeline"></div>
   </div></div>
   <div class="ui-log-rail" id="uiLogRail" aria-label="Update log navigation"></div>
 </div>
@@ -1835,7 +1864,7 @@ function uiFlagSvg(code){
 }
 
 var UI_T = {
-  en:{ settings:'Settings', changelog:'Update log', back:'Back', close:'Close', navMain:'Main',
+  en:{ settings:'Settings', changelog:'Update log', logHeat:'{n} changes in the last year', logLess:'Less', logMore:'More', logTip:'{n} changes on {d}', logTipNone:'No updates on {d}', logOn:'Updates on {d}', logCount:'{n} changes', back:'Back', close:'Close', navMain:'Main',
     language:'Language', languageSub:'Select the language used by the interface',
     appearance:'Appearance', appearanceSub:'Choose how STARLINE looks',
     systemTheme:'System', lightTheme:'Light', darkTheme:'Dark',
@@ -1896,7 +1925,7 @@ var UI_T = {
     c_surface4:'Surface 4', c_border:'Border', c_borderStrong:'Border strong',
     c_text:'Text', c_textDim:'Text dim', c_textMute:'Text muted',
     c_accent:'Accent', c_accentHi:'Accent bright', c_accent3:'Accent 3' },
-  zh:{ settings:'设置', changelog:'更新日志', back:'返回', close:'关闭', navMain:'主要',
+  zh:{ settings:'设置', changelog:'更新日志', logHeat:'过去一年共 {n} 项更改', logLess:'少', logMore:'多', logTip:'{d} 有 {n} 项更改', logTipNone:'{d} 无更新', logOn:'{d} 的更新', logCount:'{n} 项更改', back:'返回', close:'关闭', navMain:'主要',
     language:'语言', languageSub:'选择界面显示所使用的语言',
     appearance:'外观', appearanceSub:'选择 STARLINE 的界面风格',
     systemTheme:'跟随系统', lightTheme:'浅色', darkTheme:'深色',
@@ -1957,7 +1986,7 @@ var UI_T = {
     c_surface4:'面板 4', c_border:'边框', c_borderStrong:'边框加强',
     c_text:'正文', c_textDim:'次级文字', c_textMute:'弱化文字',
     c_accent:'强调色', c_accentHi:'强调色亮部', c_accent3:'第三强调色' },
-  ru:{ settings:'Настройки', changelog:'Журнал обновлений', back:'Назад', close:'Закрыть', navMain:'Основное',
+  ru:{ settings:'Настройки', changelog:'Журнал обновлений', logHeat:'{n} изменений за последний год', logLess:'Меньше', logMore:'Больше', logTip:'{n} изменений: {d}', logTipNone:'Нет обновлений: {d}', logOn:'Обновления за {d}', logCount:'{n} изм.', back:'Назад', close:'Закрыть', navMain:'Основное',
     language:'Язык', languageSub:'Выберите язык интерфейса',
     appearance:'Оформление', appearanceSub:'Как должен выглядеть STARLINE',
     systemTheme:'Системная', lightTheme:'Светлая', darkTheme:'Тёмная',
@@ -2020,7 +2049,7 @@ var UI_T = {
     c_surface4:'Поверхность 4', c_border:'Граница', c_borderStrong:'Граница сильная',
     c_text:'Текст', c_textDim:'Текст приглушённый', c_textMute:'Текст бледный',
     c_accent:'Акцент', c_accentHi:'Акцент яркий', c_accent3:'Акцент 3' },
-  de:{ settings:'Einstellungen', changelog:'Änderungsprotokoll', back:'Zurück', close:'Schließen', navMain:'Hauptmenü',
+  de:{ settings:'Einstellungen', changelog:'Änderungsprotokoll', logHeat:'{n} Änderungen im letzten Jahr', logLess:'Weniger', logMore:'Mehr', logTip:'{n} Änderungen am {d}', logTipNone:'Keine Updates am {d}', logOn:'Updates am {d}', logCount:'{n} Änderungen', back:'Zurück', close:'Schließen', navMain:'Hauptmenü',
     language:'Sprache', languageSub:'Sprache der Oberfläche wählen',
     appearance:'Aussehen', appearanceSub:'So soll STARLINE aussehen',
     systemTheme:'System', lightTheme:'Hell', darkTheme:'Dunkel',
@@ -2082,7 +2111,7 @@ var UI_T = {
     c_surface4:'Fläche 4', c_border:'Rahmen', c_borderStrong:'Rahmen kräftig',
     c_text:'Text', c_textDim:'Text gedimmt', c_textMute:'Text blass',
     c_accent:'Akzent', c_accentHi:'Akzent hell', c_accent3:'Akzent 3' },
-  ja:{ settings:'設定', changelog:'更新履歴', back:'戻る', close:'閉じる', navMain:'メイン',
+  ja:{ settings:'設定', changelog:'更新履歴', logHeat:'過去1年間で {n} 件の変更', logLess:'少ない', logMore:'多い', logTip:'{d} に {n} 件の変更', logTipNone:'{d} の更新なし', logOn:'{d} の更新', logCount:'{n} 件の変更', back:'戻る', close:'閉じる', navMain:'メイン',
     language:'言語', languageSub:'インターフェースの言語を選択',
     appearance:'外観', appearanceSub:'STARLINE の見た目を選択',
     systemTheme:'システム', lightTheme:'ライト', darkTheme:'ダーク',
@@ -2143,7 +2172,7 @@ var UI_T = {
     c_surface4:'サーフェス 4', c_border:'ボーダー', c_borderStrong:'ボーダー強',
     c_text:'テキスト', c_textDim:'テキスト（淡）', c_textMute:'テキスト（最淡）',
     c_accent:'アクセント', c_accentHi:'アクセント（明）', c_accent3:'アクセント 3' },
-  es:{ settings:'Ajustes', changelog:'Registro de cambios', back:'Volver', close:'Cerrar', navMain:'Principal',
+  es:{ settings:'Ajustes', changelog:'Registro de cambios', logHeat:'{n} cambios en el último año', logLess:'Menos', logMore:'Más', logTip:'{n} cambios el {d}', logTipNone:'Sin actualizaciones el {d}', logOn:'Actualizaciones del {d}', logCount:'{n} cambios', back:'Volver', close:'Cerrar', navMain:'Principal',
     language:'Idioma', languageSub:'Elige el idioma de la interfaz',
     appearance:'Apariencia', appearanceSub:'Elige el aspecto de STARLINE',
     systemTheme:'Sistema', lightTheme:'Claro', darkTheme:'Oscuro',
@@ -2206,7 +2235,7 @@ var UI_T = {
     c_surface4:'Superficie 4', c_border:'Borde', c_borderStrong:'Borde fuerte',
     c_text:'Texto', c_textDim:'Texto tenue', c_textMute:'Texto apagado',
     c_accent:'Acento', c_accentHi:'Acento claro', c_accent3:'Acento 3' },
-  tr:{ settings:'Ayarlar', changelog:'Güncelleme günlüğü', back:'Geri', close:'Kapat', navMain:'Ana menü',
+  tr:{ settings:'Ayarlar', changelog:'Güncelleme günlüğü', logHeat:'Son bir yılda {n} değişiklik', logLess:'Az', logMore:'Çok', logTip:'{d} tarihinde {n} değişiklik', logTipNone:'{d} tarihinde güncelleme yok', logOn:'{d} güncellemeleri', logCount:'{n} değişiklik', back:'Geri', close:'Kapat', navMain:'Ana menü',
     language:'Dil', languageSub:'Arayüz dilini seçin',
     appearance:'Görünüm', appearanceSub:'STARLINE nasıl görünsün',
     systemTheme:'Sistem', lightTheme:'Açık', darkTheme:'Koyu',
@@ -2268,7 +2297,7 @@ var UI_T = {
     c_surface4:'Yüzey 4', c_border:'Kenarlık', c_borderStrong:'Kenarlık güçlü',
     c_text:'Metin', c_textDim:'Metin soluk', c_textMute:'Metin çok soluk',
     c_accent:'Vurgu', c_accentHi:'Vurgu parlak', c_accent3:'Vurgu 3' },
-  pt:{ settings:'Configurações', changelog:'Histórico de atualizações', back:'Voltar', close:'Fechar', navMain:'Principal',
+  pt:{ settings:'Configurações', changelog:'Histórico de atualizações', logHeat:'{n} alterações no último ano', logLess:'Menos', logMore:'Mais', logTip:'{n} alterações em {d}', logTipNone:'Sem atualizações em {d}', logOn:'Atualizações de {d}', logCount:'{n} alterações', back:'Voltar', close:'Fechar', navMain:'Principal',
     language:'Idioma', languageSub:'Escolha o idioma da interface',
     appearance:'Aparência', appearanceSub:'Escolha a aparência do STARLINE',
     systemTheme:'Sistema', lightTheme:'Claro', darkTheme:'Escuro',
@@ -3930,48 +3959,122 @@ function uiLogId(v){
   return 'uiLogEntry-' + String(v).replace(/[^0-9A-Za-z_-]/g, '-');
 }
 
+/* ---- update log: GitHub-style heatmap (changes per day) + date-grouped timeline ---- */
+function uiPad2(n){ return n < 10 ? '0' + n : '' + n; }
+function uiDateKey(d){ return d.getFullYear() + '-' + uiPad2(d.getMonth() + 1) + '-' + uiPad2(d.getDate()); }
+function uiFmtDate(key){
+  var p = String(key).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+  try { return d.toLocaleDateString(uiState.lang, { year:'numeric', month:'short', day:'numeric' }); } catch (e) { return key; }
+}
+function uiHeatLevel(n){ return n >= 5 ? 4 : n >= 3 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0; }
+function uiLogItems(entry){ return entry[uiState.lang] || entry.en || []; }
+function uiPlural(str, n){   /* "1 changes" -> "1 change" for languages that inflect */
+  if (n !== 1) { return str; }
+  var m = { en:['changes','change'], es:['cambios','cambio'], pt:['alterações','alteração'], de:['Änderungen','Änderung'] }[uiState.lang];
+  return m ? str.replace(m[0], m[1]) : str;
+}
+
+function uiRenderHeat(counts){
+  var box = document.getElementById('uiHeatCard');
+  if (!box) { return; }
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var start = new Date(today); start.setDate(start.getDate() - today.getDay() - 52 * 7);   /* Sunday, 52 weeks back */
+  var weeks = '', months = '', total = 0, prevM = -1;
+  for (var w = 0; w < 53; w++) {
+    var col = '', first = new Date(start); first.setDate(start.getDate() + w * 7);
+    var m = first.getMonth(), label = '';
+    if (m !== prevM) { try { label = first.toLocaleDateString(uiState.lang, { month:'short' }); } catch (e) { label = ''; } prevM = m; }
+    months += '<span class="ui-heat-m">' + uiEsc(label) + '</span>';
+    for (var d = 0; d < 7; d++) {
+      var dt = new Date(start); dt.setDate(start.getDate() + w * 7 + d);
+      if (dt > today) { col += '<i class="ui-heat-c ui-heat-x"></i>'; continue; }
+      var key = uiDateKey(dt), n = counts[key] || 0;
+      total += n;
+      col += '<i class="ui-heat-c l' + uiHeatLevel(n) + (n ? ' hit' : '') + '" data-d="' + key + '" data-n="' + n + '"></i>';
+    }
+    weeks += '<div class="ui-heat-w">' + col + '</div>';
+  }
+  var days = '', names = [];
+  for (var k = 0; k < 7; k++) {
+    var wd = new Date(2023, 0, 1 + k);   /* 2023-01-01 is a Sunday */
+    var nm = ''; if (k === 1 || k === 3 || k === 5) { try { nm = wd.toLocaleDateString(uiState.lang, { weekday:'short' }); } catch (e) { nm = ''; } }
+    days += '<span>' + uiEsc(nm) + '</span>';
+  }
+  var legend = '<span>' + uiEsc(uiT('logLess')) + '</span>';
+  for (var l = 0; l < 5; l++) { legend += '<i class="ui-heat-c l' + l + '"></i>'; }
+  legend += '<span>' + uiEsc(uiT('logMore')) + '</span>';
+  box.innerHTML = '<div class="ui-heat-top"><span>' + uiEsc(uiT('logHeat').replace('{n}', total)) + '</span></div>' +
+    '<div class="ui-heat-scroll"><div class="ui-heat-grid"><div class="ui-heat-months">' + months + '</div><div class="ui-heat-days">' + days + '</div><div class="ui-heat-weeks">' + weeks + '</div></div></div>' +
+    '<div class="ui-heat-foot">' + legend + '</div><div class="ui-heat-tip" id="uiHeatTip"></div>';
+  var sc = box.querySelector('.ui-heat-scroll');
+  if (sc) { sc.scrollLeft = sc.scrollWidth; }          /* start at today, like GitHub */
+  if (!box._heatBound) {
+    box._heatBound = true;
+    box.addEventListener('mouseover', function (e) {
+      var c = e.target.closest ? e.target.closest('.ui-heat-c[data-d]') : null, tip = document.getElementById('uiHeatTip');
+      if (!tip) { return; }
+      if (!c) { tip.classList.remove('on'); return; }
+      var n = +c.getAttribute('data-n'), ds = uiFmtDate(c.getAttribute('data-d')), r = c.getBoundingClientRect();
+      tip.textContent = (n ? uiPlural(uiT('logTip'), n).replace('{n}', n) : uiT('logTipNone')).replace('{d}', ds);
+      tip.style.left = (r.left + r.width / 2) + 'px'; tip.style.top = (r.top - 8) + 'px'; tip.classList.add('on');
+    });
+    box.addEventListener('mouseleave', function () { var t = document.getElementById('uiHeatTip'); if (t) { t.classList.remove('on'); } });
+    box.addEventListener('click', function (e) {
+      var c = e.target.closest ? e.target.closest('.ui-heat-c.hit') : null;
+      if (c) { uiLogGoDate(c.getAttribute('data-d')); }
+    });
+  }
+}
+
 function uiRenderChangelog(){
   var box = document.getElementById('uiLogList');
   var railBox = document.getElementById('uiLogRail');
   if (!box) { return; }
 
-  var html = '';
-  var rail = '';
-
+  var counts = {}, order = [], groups = {};
   for (var i = 0; i < UI_CHANGELOG.length; i++) {
-    var entry = UI_CHANGELOG[i];
-    var items = entry[uiState.lang] || entry.en || [];
-    var tag = entry.tag ? '<span class="ui-log-tag">' + uiEsc(uiT(entry.tag)) + '</span>' : '';
-    var id = uiLogId(entry.v);
+    var en = UI_CHANGELOG[i], day = en.date;
+    var cnt = uiLogItems(en).length || 1;
+    counts[day] = (counts[day] || 0) + cnt;
+    if (!groups[day]) { groups[day] = []; order.push(day); }
+    groups[day].push(i);
+  }
+  uiRenderHeat(counts);
 
-    html += '<div class="ui-log-entry" id="' + id + '" data-log-v="' + uiEsc(entry.v) + '">' +
-      '<div class="ui-log-head"><span class="ui-log-ver">v' + uiEsc(entry.v) + '</span>' + tag +
-      '<span class="ui-log-date">' + uiEsc(entry.date) + '</span></div>' +
-      '<div class="ui-log-list">';
+  var html = '', rail = '';
+  for (var g = 0; g < order.length; g++) {
+    var dk = order[g], idxs = groups[dk], lvl = Math.max(1, uiHeatLevel(counts[dk]));
+    html += '<div class="ui-tl-day" data-date="' + uiEsc(dk) + '"><div class="ui-tl-head"><span class="ui-tl-dot" style="--dc:var(--g' + lvl + ')"></span>' +
+      '<span>' + uiEsc(uiT('logOn').replace('{d}', uiFmtDate(dk))) + '</span><span class="ui-tl-n">' + uiEsc(uiPlural(uiT('logCount'), counts[dk]).replace('{n}', counts[dk])) + '</span></div><div class="ui-tl-box">';
+    for (var q = 0; q < idxs.length; q++) {
+      var entry = UI_CHANGELOG[idxs[q]], items = uiLogItems(entry);
+      var tag = entry.tag ? '<span class="ui-log-tag">' + uiEsc(uiT(entry.tag)) + '</span>' : '';
+      var id = uiLogId(entry.v);
+      html += '<div class="ui-log-entry" id="' + id + '" data-log-v="' + uiEsc(entry.v) + '">' +
+        '<div class="ui-log-head"><span class="ui-log-ver">v' + uiEsc(entry.v) + '</span>' + tag + '</div><div class="ui-log-list">';
+      for (var j = 0; j < items.length; j++) { html += '<div class="ui-log-item"><span>' + uiEsc(items[j]) + '</span></div>'; }
+      html += '</div></div>';
 
-    for (var j = 0; j < items.length; j++) {
-      html += '<div class="ui-log-item"><span>' + uiEsc(items[j]) + '</span></div>';
+      var first = items.length ? items[0] : '';
+      var summary = 'v' + entry.v + (first ? ' \u00b7 ' + first : '');
+      rail += '<button type="button" class="ui-log-rail-item' + (idxs[q] === 0 ? ' active' : '') + '"' +
+        ' data-log-v="' + uiEsc(entry.v) + '"' +
+        ' onclick="uiLogGo(\'' + uiEsc(entry.v) + '\')">' +
+        '<span class="ui-log-rail-label">' + uiEsc(summary) + '</span>' +
+        '<span class="ui-log-rail-dash"></span>' +
+        '</button>';
     }
-
     html += '</div></div>';
-
-    /* 右侧导航项：正常只显示小横线，悬停展开显示版本 + 第一条更新摘要 */
-    var first = items.length ? items[0] : '';
-    var summary = 'v' + entry.v + (first ? ' · ' + first : '');
-
-    rail += '<button type="button" class="ui-log-rail-item' + (i === 0 ? ' active' : '') + '"' +
-      ' data-log-v="' + uiEsc(entry.v) + '"' +
-      ' onclick="uiLogGo(\'' + uiEsc(entry.v) + '\')">' +
-      '<span class="ui-log-rail-label">' + uiEsc(summary) + '</span>' +
-      '<span class="ui-log-rail-dash"></span>' +
-      '</button>';
   }
-
   box.innerHTML = html;
-
-  if (railBox) {
-    railBox.innerHTML = rail;
-  }
+  if (railBox) { railBox.innerHTML = rail; }
+}
+function uiLogGoDate(key){
+  var el = document.querySelector('#uiLogList .ui-tl-day[data-date="' + key + '"]');
+  if (!el) { return; }
+  el.scrollIntoView({ behavior:'smooth', block:'start' });
+  var first = el.querySelector('.ui-log-entry');
+  if (first) { uiLogGo(first.getAttribute('data-log-v')); }
 }
 
 function uiLogGo(v){
