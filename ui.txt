@@ -1425,30 +1425,6 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   color: var(--text, var(--ui-text));
 }
 
-
-/* ── 首次启动新手引导 ───────────────────────────────────────────── */
-#slFirstGuide{position:fixed;inset:0;z-index:2147482500;pointer-events:none;font-family:var(--font,Inter,sans-serif)}
-#slFirstGuide[hidden]{display:none}
-#slFirstGuide .sl-guide-hole{position:fixed;z-index:1;border:2px solid var(--accent,#3b82f6);border-radius:13px;
-  box-shadow:0 0 0 9999px rgba(3,6,14,.76),0 0 0 5px rgba(59,130,246,.20),0 0 28px rgba(59,130,246,.48);
-  pointer-events:none;transition:all .22s cubic-bezier(.2,.8,.2,1)}
-#slFirstGuide .sl-guide-card{position:fixed;z-index:2;width:min(340px,calc(100vw - 32px));padding:19px 20px 16px;
-  color:var(--text,#f4f4f5);background:var(--surface-solid,#17171b);border:1px solid var(--border-2,rgba(255,255,255,.15));
-  border-radius:17px;box-shadow:0 18px 60px rgba(0,0,0,.48);pointer-events:auto;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-#slFirstGuide .sl-guide-kicker{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent,#3b82f6);margin-bottom:7px}
-#slFirstGuide .sl-guide-title{font-size:16px;font-weight:700;margin:0 0 7px}
-#slFirstGuide .sl-guide-desc{font-size:12.5px;line-height:1.65;color:var(--text-2,#b6b6be);margin:0}
-#slFirstGuide .sl-guide-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px}
-#slFirstGuide .sl-guide-count{font-size:11px;color:var(--text-3,#85858f);white-space:nowrap}
-#slFirstGuide .sl-guide-actions{display:flex;align-items:center;gap:8px}
-#slFirstGuide .sl-guide-btn{border:1px solid var(--border-2,rgba(255,255,255,.15));border-radius:9px;padding:8px 12px;
-  background:var(--surface-2,rgba(34,34,40,.82));color:var(--text-2,#b6b6be);font:600 11.5px var(--font,Inter,sans-serif);cursor:pointer}
-#slFirstGuide .sl-guide-btn.primary{background:var(--accent,#3b82f6);border-color:var(--accent,#3b82f6);color:#fff}
-#slFirstGuide .sl-guide-btn:hover{filter:brightness(1.1)}
-#slFirstGuide .sl-guide-dots{display:flex;gap:5px;margin-top:13px}
-#slFirstGuide .sl-guide-dots i{width:5px;height:5px;border-radius:9px;background:var(--border-2,rgba(255,255,255,.18))}
-#slFirstGuide .sl-guide-dots i.on{width:16px;background:var(--accent,#3b82f6)}
-
 #===MARKUP
 
 <div class="ui-view" id="uiSettingsView">
@@ -1888,7 +1864,7 @@ function uiFlagSvg(code){
 }
 
 var UI_T = {
-  en:{ settings:'Settings', changelog:'Update log', logHeat:'{n} changes in the last year', logLess:'Less', logMore:'More', logTip:'{n} changes on {d}', logTipNone:'No updates on {d}', logOn:'Updates on {d}', logCount:'{n} changes', back:'Back', close:'Close', navMain:'Main',
+  en:{ settings:'Settings', changelog:'Update log', gdNext:'Next', gdBack:'Back', gdSkip:'Skip', gdDone:'Got it', gdStart:'Let’s go', gdStep:'{a} / {b}', gdTry:'Try it: the highlighted area is clickable.', gdBtn:'Beginner guide', gd0t:'Welcome to STARLINE', gd0d:'Take a 1-minute tour of the app. You can skip it now and replay it any time with the compass button in the top bar.', gd1t:'Navigation', gd1d:'Use the sidebar to switch between the store, your profile, the Lucky Wheel and plugins. Games you pin to Quickplay appear below.', gd2t:'Search', gd2d:'Type a game name to filter instantly. Press Ctrl+K to open search and the FAQ from anywhere.', gd3t:'View and filter', gd3d:'Switch between cards and a list, and filter games by genre. Try it now.', gd4t:'Game cards', gd4d:'Click a card to open the game page with its description, price and the buy or launch button. Drag a card to the sidebar to pin it to Quickplay or add it to your wishlist.', gd5t:'Your profile', gd5d:'Open your profile to change your avatar and see your licenses and wishlist.', gd6t:'Top bar tools', gd6d:'Language, light or dark theme, settings, messages, announcements and the FAQ live here.', gd7t:'You are ready', gd7d:'Enjoy the store! Replay this guide any time with the compass button in the top bar.', logHeat:'{n} changes in the last year', logLess:'Less', logMore:'More', logTip:'{n} changes on {d}', logTipNone:'No updates on {d}', logOn:'Updates on {d}', logCount:'{n} changes', back:'Back', close:'Close', navMain:'Main',
     language:'Language', languageSub:'Select the language used by the interface',
     appearance:'Appearance', appearanceSub:'Choose how STARLINE looks',
     systemTheme:'System', lightTheme:'Light', darkTheme:'Dark',
@@ -1949,7 +1925,7 @@ var UI_T = {
     c_surface4:'Surface 4', c_border:'Border', c_borderStrong:'Border strong',
     c_text:'Text', c_textDim:'Text dim', c_textMute:'Text muted',
     c_accent:'Accent', c_accentHi:'Accent bright', c_accent3:'Accent 3' },
-  zh:{ settings:'设置', changelog:'更新日志', logHeat:'过去一年共 {n} 项更改', logLess:'少', logMore:'多', logTip:'{d} 有 {n} 项更改', logTipNone:'{d} 无更新', logOn:'{d} 的更新', logCount:'{n} 项更改', back:'返回', close:'关闭', navMain:'主要',
+  zh:{ settings:'设置', changelog:'更新日志', gdNext:'下一步', gdBack:'上一步', gdSkip:'跳过', gdDone:'知道了', gdStart:'开始', gdStep:'{a} / {b}', gdTry:'试一试：高亮区域可以直接操作。', gdBtn:'新手引导', gd0t:'欢迎使用 STARLINE', gd0d:'用 1 分钟了解各项功能。现在可以跳过，之后随时点击顶部栏的指南针按钮重新查看。', gd1t:'导航', gd1d:'通过侧边栏在商店、个人资料、幸运转盘和插件之间切换。固定到快速启动的游戏会显示在下方。', gd2t:'搜索', gd2d:'输入游戏名称即可即时筛选。按 Ctrl+K 可在任何位置打开搜索和常见问题。', gd3t:'视图与筛选', gd3d:'在卡片和列表之间切换，并按类型筛选游戏。现在就试试吧。', gd4t:'游戏卡片', gd4d:'点击卡片打开游戏页面，查看介绍、价格以及购买或启动按钮。把卡片拖到侧边栏可固定到快速启动或加入心愿单。', gd5t:'个人资料', gd5d:'打开个人资料可更换头像，并查看你的授权和心愿单。', gd6t:'顶部栏工具', gd6d:'语言、明暗主题、设置、消息、公告和常见问题都在这里。', gd7t:'准备就绪', gd7d:'祝你使用愉快！随时点击顶部栏的指南针按钮重新查看本引导。', logHeat:'过去一年共 {n} 项更改', logLess:'少', logMore:'多', logTip:'{d} 有 {n} 项更改', logTipNone:'{d} 无更新', logOn:'{d} 的更新', logCount:'{n} 项更改', back:'返回', close:'关闭', navMain:'主要',
     language:'语言', languageSub:'选择界面显示所使用的语言',
     appearance:'外观', appearanceSub:'选择 STARLINE 的界面风格',
     systemTheme:'跟随系统', lightTheme:'浅色', darkTheme:'深色',
@@ -2010,7 +1986,7 @@ var UI_T = {
     c_surface4:'面板 4', c_border:'边框', c_borderStrong:'边框加强',
     c_text:'正文', c_textDim:'次级文字', c_textMute:'弱化文字',
     c_accent:'强调色', c_accentHi:'强调色亮部', c_accent3:'第三强调色' },
-  ru:{ settings:'Настройки', changelog:'Журнал обновлений', logHeat:'{n} изменений за последний год', logLess:'Меньше', logMore:'Больше', logTip:'{n} изменений: {d}', logTipNone:'Нет обновлений: {d}', logOn:'Обновления за {d}', logCount:'{n} изм.', back:'Назад', close:'Закрыть', navMain:'Основное',
+  ru:{ settings:'Настройки', changelog:'Журнал обновлений', gdNext:'Далее', gdBack:'Назад', gdSkip:'Пропустить', gdDone:'Понятно', gdStart:'Начать', gdStep:'{a} / {b}', gdTry:'Попробуйте: выделенную область можно нажимать.', gdBtn:'Руководство для новичков', gd0t:'Добро пожаловать в STARLINE', gd0d:'Короткий тур по приложению займёт минуту. Его можно пропустить и позже открыть снова кнопкой-компасом в верхней панели.', gd1t:'Навигация', gd1d:'Боковая панель переключает магазин, профиль, колесо удачи и плагины. Игры, закреплённые в быстром запуске, появятся ниже.', gd2t:'Поиск', gd2d:'Введите название игры, и список мгновенно отфильтруется. Ctrl+K открывает поиск и FAQ из любого места.', gd3t:'Вид и фильтры', gd3d:'Переключайтесь между карточками и списком и фильтруйте игры по жанру. Попробуйте сейчас.', gd4t:'Карточки игр', gd4d:'Нажмите на карточку, чтобы открыть страницу игры с описанием, ценой и кнопкой покупки или запуска. Перетащите карточку в боковую панель, чтобы закрепить её или добавить в желаемое.', gd5t:'Ваш профиль', gd5d:'В профиле можно сменить аватар и посмотреть лицензии и список желаемого.', gd6t:'Инструменты сверху', gd6d:'Здесь язык, светлая и тёмная тема, настройки, сообщения, объявления и FAQ.', gd7t:'Всё готово', gd7d:'Приятного использования! Руководство всегда можно открыть снова кнопкой-компасом в верхней панели.', logHeat:'{n} изменений за последний год', logLess:'Меньше', logMore:'Больше', logTip:'{n} изменений: {d}', logTipNone:'Нет обновлений: {d}', logOn:'Обновления за {d}', logCount:'{n} изм.', back:'Назад', close:'Закрыть', navMain:'Основное',
     language:'Язык', languageSub:'Выберите язык интерфейса',
     appearance:'Оформление', appearanceSub:'Как должен выглядеть STARLINE',
     systemTheme:'Системная', lightTheme:'Светлая', darkTheme:'Тёмная',
@@ -2073,7 +2049,7 @@ var UI_T = {
     c_surface4:'Поверхность 4', c_border:'Граница', c_borderStrong:'Граница сильная',
     c_text:'Текст', c_textDim:'Текст приглушённый', c_textMute:'Текст бледный',
     c_accent:'Акцент', c_accentHi:'Акцент яркий', c_accent3:'Акцент 3' },
-  de:{ settings:'Einstellungen', changelog:'Änderungsprotokoll', logHeat:'{n} Änderungen im letzten Jahr', logLess:'Weniger', logMore:'Mehr', logTip:'{n} Änderungen am {d}', logTipNone:'Keine Updates am {d}', logOn:'Updates am {d}', logCount:'{n} Änderungen', back:'Zurück', close:'Schließen', navMain:'Hauptmenü',
+  de:{ settings:'Einstellungen', changelog:'Änderungsprotokoll', gdNext:'Weiter', gdBack:'Zurück', gdSkip:'Überspringen', gdDone:'Verstanden', gdStart:'Los geht’s', gdStep:'{a} / {b}', gdTry:'Probier es aus: Der markierte Bereich ist anklickbar.', gdBtn:'Einsteiger-Guide', gd0t:'Willkommen bei STARLINE', gd0d:'Eine einminütige Tour durch die App. Du kannst sie überspringen und jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', gd1t:'Navigation', gd1d:'Über die Seitenleiste wechselst du zwischen Store, Profil, Glücksrad und Plugins. Für den Schnellstart angeheftete Spiele erscheinen darunter.', gd2t:'Suche', gd2d:'Gib einen Spielnamen ein, um sofort zu filtern. Mit Strg+K öffnest du Suche und FAQ überall.', gd3t:'Ansicht und Filter', gd3d:'Wechsle zwischen Karten und Liste und filtere Spiele nach Genre. Probier es jetzt aus.', gd4t:'Spielkarten', gd4d:'Klicke eine Karte, um die Spielseite mit Beschreibung, Preis und Kauf- oder Start-Button zu öffnen. Ziehe eine Karte in die Seitenleiste, um sie anzuheften oder zur Wunschliste hinzuzufügen.', gd5t:'Dein Profil', gd5d:'Im Profil änderst du deinen Avatar und siehst Lizenzen und Wunschliste.', gd6t:'Werkzeuge oben', gd6d:'Sprache, helles oder dunkles Design, Einstellungen, Nachrichten, Ankündigungen und FAQ findest du hier.', gd7t:'Alles bereit', gd7d:'Viel Spaß! Den Guide kannst du jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', logHeat:'{n} Änderungen im letzten Jahr', logLess:'Weniger', logMore:'Mehr', logTip:'{n} Änderungen am {d}', logTipNone:'Keine Updates am {d}', logOn:'Updates am {d}', logCount:'{n} Änderungen', back:'Zurück', close:'Schließen', navMain:'Hauptmenü',
     language:'Sprache', languageSub:'Sprache der Oberfläche wählen',
     appearance:'Aussehen', appearanceSub:'So soll STARLINE aussehen',
     systemTheme:'System', lightTheme:'Hell', darkTheme:'Dunkel',
@@ -2135,7 +2111,7 @@ var UI_T = {
     c_surface4:'Fläche 4', c_border:'Rahmen', c_borderStrong:'Rahmen kräftig',
     c_text:'Text', c_textDim:'Text gedimmt', c_textMute:'Text blass',
     c_accent:'Akzent', c_accentHi:'Akzent hell', c_accent3:'Akzent 3' },
-  ja:{ settings:'設定', changelog:'更新履歴', logHeat:'過去1年間で {n} 件の変更', logLess:'少ない', logMore:'多い', logTip:'{d} に {n} 件の変更', logTipNone:'{d} の更新なし', logOn:'{d} の更新', logCount:'{n} 件の変更', back:'戻る', close:'閉じる', navMain:'メイン',
+  ja:{ settings:'設定', changelog:'更新履歴', gdNext:'次へ', gdBack:'戻る', gdSkip:'スキップ', gdDone:'わかりました', gdStart:'始める', gdStep:'{a} / {b}', gdTry:'試してみてください：ハイライト部分は操作できます。', gdBtn:'初心者ガイド', gd0t:'STARLINE へようこそ', gd0d:'1分でわかるアプリのツアーです。今はスキップして、あとで上部バーのコンパスボタンからいつでも見直せます。', gd1t:'ナビゲーション', gd1d:'サイドバーでストア、プロフィール、ラッキーホイール、プラグインを切り替えます。クイックプレイに固定したゲームは下に表示されます。', gd2t:'検索', gd2d:'ゲーム名を入力するとすぐに絞り込めます。Ctrl+K でどこからでも検索と FAQ を開けます。', gd3t:'表示とフィルター', gd3d:'カード表示とリスト表示を切り替え、ジャンルで絞り込めます。今すぐ試してみましょう。', gd4t:'ゲームカード', gd4d:'カードをクリックすると、説明・価格・購入または起動ボタンのあるゲームページが開きます。カードをサイドバーへドラッグすると、クイックプレイに固定したりウィッシュリストに追加できます。', gd5t:'プロフィール', gd5d:'プロフィールではアバターの変更や、ライセンスとウィッシュリストの確認ができます。', gd6t:'上部バーのツール', gd6d:'言語、ライト／ダークテーマ、設定、メッセージ、お知らせ、FAQ はここにあります。', gd7t:'準備完了', gd7d:'お楽しみください！このガイドは上部バーのコンパスボタンからいつでも再表示できます。', logHeat:'過去1年間で {n} 件の変更', logLess:'少ない', logMore:'多い', logTip:'{d} に {n} 件の変更', logTipNone:'{d} の更新なし', logOn:'{d} の更新', logCount:'{n} 件の変更', back:'戻る', close:'閉じる', navMain:'メイン',
     language:'言語', languageSub:'インターフェースの言語を選択',
     appearance:'外観', appearanceSub:'STARLINE の見た目を選択',
     systemTheme:'システム', lightTheme:'ライト', darkTheme:'ダーク',
@@ -2196,7 +2172,7 @@ var UI_T = {
     c_surface4:'サーフェス 4', c_border:'ボーダー', c_borderStrong:'ボーダー強',
     c_text:'テキスト', c_textDim:'テキスト（淡）', c_textMute:'テキスト（最淡）',
     c_accent:'アクセント', c_accentHi:'アクセント（明）', c_accent3:'アクセント 3' },
-  es:{ settings:'Ajustes', changelog:'Registro de cambios', logHeat:'{n} cambios en el último año', logLess:'Menos', logMore:'Más', logTip:'{n} cambios el {d}', logTipNone:'Sin actualizaciones el {d}', logOn:'Actualizaciones del {d}', logCount:'{n} cambios', back:'Volver', close:'Cerrar', navMain:'Principal',
+  es:{ settings:'Ajustes', changelog:'Registro de cambios', gdNext:'Siguiente', gdBack:'Atrás', gdSkip:'Omitir', gdDone:'Entendido', gdStart:'Empezar', gdStep:'{a} / {b}', gdTry:'Pruébalo: la zona resaltada es clicable.', gdBtn:'Guía para principiantes', gd0t:'Te damos la bienvenida a STARLINE', gd0d:'Un recorrido de un minuto por la app. Puedes omitirlo y repetirlo cuando quieras con el botón de brújula de la barra superior.', gd1t:'Navegación', gd1d:'Usa la barra lateral para cambiar entre la tienda, tu perfil, la ruleta de la suerte y los plugins. Los juegos fijados en Quickplay aparecen debajo.', gd2t:'Búsqueda', gd2d:'Escribe el nombre de un juego para filtrar al instante. Pulsa Ctrl+K para abrir la búsqueda y las FAQ desde cualquier lugar.', gd3t:'Vista y filtros', gd3d:'Cambia entre tarjetas y lista y filtra los juegos por género. Pruébalo ahora.', gd4t:'Tarjetas de juego', gd4d:'Haz clic en una tarjeta para abrir la página del juego con descripción, precio y el botón de compra o inicio. Arrastra una tarjeta a la barra lateral para fijarla en Quickplay o añadirla a tu lista de deseos.', gd5t:'Tu perfil', gd5d:'En tu perfil puedes cambiar el avatar y ver tus licencias y tu lista de deseos.', gd6t:'Herramientas superiores', gd6d:'Idioma, tema claro u oscuro, ajustes, mensajes, anuncios y FAQ están aquí.', gd7t:'Todo listo', gd7d:'¡Disfruta! Puedes repetir esta guía cuando quieras con el botón de brújula de la barra superior.', logHeat:'{n} cambios en el último año', logLess:'Menos', logMore:'Más', logTip:'{n} cambios el {d}', logTipNone:'Sin actualizaciones el {d}', logOn:'Actualizaciones del {d}', logCount:'{n} cambios', back:'Volver', close:'Cerrar', navMain:'Principal',
     language:'Idioma', languageSub:'Elige el idioma de la interfaz',
     appearance:'Apariencia', appearanceSub:'Elige el aspecto de STARLINE',
     systemTheme:'Sistema', lightTheme:'Claro', darkTheme:'Oscuro',
@@ -2259,7 +2235,7 @@ var UI_T = {
     c_surface4:'Superficie 4', c_border:'Borde', c_borderStrong:'Borde fuerte',
     c_text:'Texto', c_textDim:'Texto tenue', c_textMute:'Texto apagado',
     c_accent:'Acento', c_accentHi:'Acento claro', c_accent3:'Acento 3' },
-  tr:{ settings:'Ayarlar', changelog:'Güncelleme günlüğü', logHeat:'Son bir yılda {n} değişiklik', logLess:'Az', logMore:'Çok', logTip:'{d} tarihinde {n} değişiklik', logTipNone:'{d} tarihinde güncelleme yok', logOn:'{d} güncellemeleri', logCount:'{n} değişiklik', back:'Geri', close:'Kapat', navMain:'Ana menü',
+  tr:{ settings:'Ayarlar', changelog:'Güncelleme günlüğü', gdNext:'İleri', gdBack:'Geri', gdSkip:'Atla', gdDone:'Anladım', gdStart:'Başlayalım', gdStep:'{a} / {b}', gdTry:'Dene: vurgulanan alana tıklayabilirsin.', gdBtn:'Başlangıç rehberi', gd0t:'STARLINE’a hoş geldin', gd0d:'Uygulamaya bir dakikalık kısa tur. Şimdi atlayabilir, daha sonra üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', gd1t:'Gezinme', gd1d:'Kenar çubuğuyla mağaza, profil, Şans Çarkı ve eklentiler arasında geçiş yap. Hızlı Oyuna sabitlediğin oyunlar altta görünür.', gd2t:'Arama', gd2d:'Oyun adını yazarak anında filtrele. Ctrl+K ile her yerden arama ve SSS açılır.', gd3t:'Görünüm ve filtre', gd3d:'Kartlar ile liste arasında geçiş yap, oyunları türe göre filtrele. Şimdi dene.', gd4t:'Oyun kartları', gd4d:'Açıklama, fiyat ve satın alma ya da başlatma düğmesi olan oyun sayfasını açmak için karta tıkla. Kartı kenar çubuğuna sürükleyerek Hızlı Oyuna sabitle veya istek listene ekle.', gd5t:'Profilin', gd5d:'Profilinde avatarını değiştirebilir, lisanslarını ve istek listeni görebilirsin.', gd6t:'Üst çubuk araçları', gd6d:'Dil, açık veya koyu tema, ayarlar, mesajlar, duyurular ve SSS burada.', gd7t:'Hazırsın', gd7d:'İyi eğlenceler! Bu rehberi üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', logHeat:'Son bir yılda {n} değişiklik', logLess:'Az', logMore:'Çok', logTip:'{d} tarihinde {n} değişiklik', logTipNone:'{d} tarihinde güncelleme yok', logOn:'{d} güncellemeleri', logCount:'{n} değişiklik', back:'Geri', close:'Kapat', navMain:'Ana menü',
     language:'Dil', languageSub:'Arayüz dilini seçin',
     appearance:'Görünüm', appearanceSub:'STARLINE nasıl görünsün',
     systemTheme:'Sistem', lightTheme:'Açık', darkTheme:'Koyu',
@@ -2321,7 +2297,7 @@ var UI_T = {
     c_surface4:'Yüzey 4', c_border:'Kenarlık', c_borderStrong:'Kenarlık güçlü',
     c_text:'Metin', c_textDim:'Metin soluk', c_textMute:'Metin çok soluk',
     c_accent:'Vurgu', c_accentHi:'Vurgu parlak', c_accent3:'Vurgu 3' },
-  pt:{ settings:'Configurações', changelog:'Histórico de atualizações', logHeat:'{n} alterações no último ano', logLess:'Menos', logMore:'Mais', logTip:'{n} alterações em {d}', logTipNone:'Sem atualizações em {d}', logOn:'Atualizações de {d}', logCount:'{n} alterações', back:'Voltar', close:'Fechar', navMain:'Principal',
+  pt:{ settings:'Configurações', changelog:'Histórico de atualizações', gdNext:'Seguinte', gdBack:'Voltar', gdSkip:'Ignorar', gdDone:'Entendi', gdStart:'Vamos lá', gdStep:'{a} / {b}', gdTry:'Experimente: a área destacada é clicável.', gdBtn:'Guia para iniciantes', gd0t:'Bem-vindo ao STARLINE', gd0d:'Um tour de um minuto pelo app. Pode ignorá-lo agora e repeti-lo quando quiser pelo botão de bússola na barra superior.', gd1t:'Navegação', gd1d:'Use a barra lateral para alternar entre a loja, o perfil, a Roleta da Sorte e os plugins. Os jogos fixados no Quickplay aparecem abaixo.', gd2t:'Pesquisa', gd2d:'Digite o nome de um jogo para filtrar na hora. Ctrl+K abre a pesquisa e as FAQ em qualquer lugar.', gd3t:'Vista e filtros', gd3d:'Alterne entre cartões e lista e filtre os jogos por gênero. Experimente agora.', gd4t:'Cartões de jogos', gd4d:'Clique num cartão para abrir a página do jogo com descrição, preço e o botão de compra ou iniciar. Arraste um cartão para a barra lateral para fixá-lo no Quickplay ou adicioná-lo à lista de desejos.', gd5t:'Seu perfil', gd5d:'No perfil você altera o avatar e vê suas licenças e a lista de desejos.', gd6t:'Ferramentas da barra superior', gd6d:'Idioma, tema claro ou escuro, configurações, mensagens, anúncios e FAQ ficam aqui.', gd7t:'Tudo pronto', gd7d:'Divirta-se! Você pode repetir este guia quando quiser pelo botão de bússola na barra superior.', logHeat:'{n} alterações no último ano', logLess:'Menos', logMore:'Mais', logTip:'{n} alterações em {d}', logTipNone:'Sem atualizações em {d}', logOn:'Atualizações de {d}', logCount:'{n} alterações', back:'Voltar', close:'Fechar', navMain:'Principal',
     language:'Idioma', languageSub:'Escolha o idioma da interface',
     appearance:'Aparência', appearanceSub:'Escolha a aparência do STARLINE',
     systemTheme:'Sistema', lightTheme:'Claro', darkTheme:'Escuro',
@@ -2613,8 +2589,6 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 var UI_CHANGELOG = [
   { v:'3.2.3', date:'2026-11-30', tag:'latest',
     en:['A lot of new things have been added.'] },
-  { v:'3.2.2', date:'2026-11-25', 
-    en:['Fixed some features.'] },
   { v:'3.2.1', date:'2026-11-25', 
     en:['Fixed some features.'] },
   { v:'3.2.0', date:'2026-11-18', 
@@ -4102,6 +4076,134 @@ function uiLogGoDate(key){
   var first = el.querySelector('.ui-log-entry');
   if (first) { uiLogGo(first.getAttribute('data-log-v')); }
 }
+
+/* ---- first-run beginner guide: spotlight tour shown once per account, replayable from the compass button ---- */
+var UI_GUIDE_KEY = 'starline.guide.v1';
+var UI_GUIDE = [
+  { },
+  { sel:'.sidebar', pos:'right', pre:'store' },
+  { sel:'.topbar-search', pass:1, pos:'below' },
+  { sel:'.sec-tools', pass:1, pos:'below', pre:'store' },
+  { sel:'#grid .card', alt:'#grid', pos:'auto', pre:'store', scroll:1 },
+  { sel:'#tbAvatar', pos:'below' },
+  { sel:'.tb-actions', pos:'below' },
+  { }
+];
+var uiGuide = { on:false, i:0, el:null, pass:false, raf:0 };
+function uiGuideUser(){ try { return (typeof USER !== 'undefined' && USER && USER.name) ? String(USER.name) : '_'; } catch (e) { return '_'; } }
+function uiGuideSeen(){ try { var o = JSON.parse(localStorage.getItem(UI_GUIDE_KEY) || '{}') || {}; return !!o[uiGuideUser()]; } catch (e) { return false; } }
+function uiGuideMark(){ try { var o = JSON.parse(localStorage.getItem(UI_GUIDE_KEY) || '{}') || {}; o[uiGuideUser()] = Date.now(); localStorage.setItem(UI_GUIDE_KEY, JSON.stringify(o)); } catch (e) {} }
+function uiGuideEl(sel){
+  if (!sel) { return null; }
+  var el = document.querySelector(sel); if (!el) { return null; }
+  var r = el.getBoundingClientRect();
+  return (r.width > 4 && r.height > 4) ? el : null;
+}
+function uiGuideStart(force){
+  if (uiGuide.on || !document.body) { return; }
+  if (!force && uiGuideSeen()) { return; }
+  var root = document.createElement('div'); root.id = 'gdRoot'; root.className = 'gd-root';
+  root.innerHTML = '<i class="gd-sf" id="gdSf"></i><i class="gd-sh" id="gdS0"></i><i class="gd-sh" id="gdS1"></i><i class="gd-sh" id="gdS2"></i><i class="gd-sh" id="gdS3"></i><div class="gd-spot" id="gdSpot"></div><div class="gd-tip" id="gdTip" role="dialog" aria-live="polite"></div>';
+  document.body.appendChild(root);
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-gd]') : null; if (!b) { return; }
+    var a = b.getAttribute('data-gd');
+    if (a === 'next') { uiGuideShow(uiGuide.i + 1, 1); } else if (a === 'back') { uiGuideShow(uiGuide.i - 1, -1); } else if (a === 'skip') { uiGuideEnd(); }
+  });
+  uiGuide.on = true; uiGuide.root = root;
+  document.addEventListener('keydown', uiGuideKey, true);
+  window.addEventListener('resize', uiGuidePlace);
+  uiGuideShow(0, 1);
+  (function loop(){ if (!uiGuide.on) { return; } uiGuidePlace(); uiGuide.raf = requestAnimationFrame(loop); })();
+}
+function uiGuideShow(i, dir){
+  while (i >= 0 && i < UI_GUIDE.length) {
+    var s = UI_GUIDE[i];
+    if (s.pre === 'store') { var sp = document.getElementById('storePage'); if (sp && sp.hidden && typeof showStore === 'function') { try { showStore(); } catch (e) {} } }
+    if (!s.sel || uiGuideEl(s.sel) || uiGuideEl(s.alt)) { break; }
+    i += dir;                                                /* the target is not on screen: skip this step */
+  }
+  if (i >= UI_GUIDE.length) { uiGuideEnd(); return; }
+  if (i < 0) { i = 0; }
+  var st = UI_GUIDE[i];
+  uiGuide.i = i; uiGuide.el = st.sel ? (uiGuideEl(st.sel) || uiGuideEl(st.alt)) : null; uiGuide.pass = !!st.pass;
+  if (uiGuide.el && st.scroll && uiGuide.el.scrollIntoView) { uiGuide.el.scrollIntoView({ block:'center', behavior:'smooth' }); }
+  uiGuideRender();
+}
+function uiGuideRender(){
+  var tip = document.getElementById('gdTip'); if (!tip) { return; }
+  var n = UI_GUIDE.length, i = uiGuide.i, st = UI_GUIDE[i], dots = '';
+  for (var k = 0; k < n; k++) { dots += '<i class="' + (k === i ? 'on' : k < i ? 'done' : '') + '"></i>'; }
+  tip.innerHTML = '<div class="gd-n">' + uiEsc(uiT('gdStep').replace('{a}', i + 1).replace('{b}', n)) + '</div>' +
+    '<h4>' + uiEsc(uiT('gd' + i + 't')) + '</h4><p>' + uiEsc(uiT('gd' + i + 'd')) + '</p>' +
+    (st.pass ? '<div class="gd-try">' + uiEsc(uiT('gdTry')) + '</div>' : '') +
+    '<div class="gd-dots">' + dots + '</div><div class="gd-act"><button type="button" class="gd-skip" data-gd="skip">' + uiEsc(uiT('gdSkip')) + '</button><span class="sp"></span>' +
+    (i > 0 ? '<button type="button" class="gd-b" data-gd="back">' + uiEsc(uiT('gdBack')) + '</button>' : '') +
+    '<button type="button" class="gd-b pri" data-gd="next">' + uiEsc(uiT(i === 0 ? 'gdStart' : i === n - 1 ? 'gdDone' : 'gdNext')) + '</button></div>';
+  tip.classList.remove('in'); void tip.offsetWidth; tip.classList.add('in');
+  uiGuidePlace();
+}
+function uiGuidePlace(){
+  if (!uiGuide.on) { return; }
+  var spot = document.getElementById('gdSpot'), tip = document.getElementById('gdTip'), sf = document.getElementById('gdSf'); if (!spot || !tip) { return; }
+  var vw = window.innerWidth, vh = window.innerHeight, el = uiGuide.el, st = UI_GUIDE[uiGuide.i], r = null;
+  if (el && document.body.contains(el)) { var b = el.getBoundingClientRect(); if (b.width > 4 && b.height > 4) { r = b; } }
+  var sh = [0, 1, 2, 3].map(function (k) { return document.getElementById('gdS' + k); });
+  var pad = 6;
+  if (r) {
+    var x = Math.max(0, r.left - pad), y = Math.max(0, r.top - pad), w = Math.min(vw - x, r.width + pad * 2), h = Math.min(vh - y, r.height + pad * 2);
+    spot.className = 'gd-spot has'; spot.style.left = x + 'px'; spot.style.top = y + 'px'; spot.style.width = w + 'px'; spot.style.height = h + 'px';
+    if (uiGuide.pass) {                                      /* "try it" step: the highlighted area stays clickable */
+      sf.style.display = 'none';
+      var rects = [[0, 0, vw, y], [0, y + h, vw, vh - y - h], [0, y, x, h], [x + w, y, vw - x - w, h]];
+      for (var q = 0; q < 4; q++) { var sx = sh[q].style; sx.display = 'block'; sx.left = rects[q][0] + 'px'; sx.top = rects[q][1] + 'px'; sx.width = Math.max(0, rects[q][2]) + 'px'; sx.height = Math.max(0, rects[q][3]) + 'px'; }
+    } else { sf.style.display = 'block'; sh.forEach(function (e) { e.style.display = 'none'; }); }
+  } else {
+    spot.className = 'gd-spot'; spot.style.left = '50%'; spot.style.top = '50%'; spot.style.width = '0px'; spot.style.height = '0px';
+    sf.style.display = 'block'; sh.forEach(function (e) { e.style.display = 'none'; });
+  }
+  var tw = tip.offsetWidth || 340, th = tip.offsetHeight || 200, tx, ty;
+  if (!r) { tx = (vw - tw) / 2; ty = (vh - th) / 2; }
+  else if (st.pos === 'right' && r.right + tw + 28 < vw) { tx = r.right + 20; ty = r.top + Math.min(r.height / 2, 160) - th / 2; }
+  else if (r.bottom + th + 28 < vh) { ty = r.bottom + 18; tx = r.left + r.width / 2 - tw / 2; }
+  else if (r.top - th - 28 > 0) { ty = r.top - th - 18; tx = r.left + r.width / 2 - tw / 2; }
+  else { tx = (vw - tw) / 2; ty = (vh - th) / 2; }
+  tip.style.left = Math.max(12, Math.min(vw - tw - 12, tx)) + 'px'; tip.style.top = Math.max(12, Math.min(vh - th - 12, ty)) + 'px';
+}
+function uiGuideKey(e){
+  if (!uiGuide.on) { return; }
+  var k = e.key;
+  if (k === 'Escape') { uiGuideEnd(); } else if (k === 'ArrowRight' || (k === 'Enter' && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))) { uiGuideShow(uiGuide.i + 1, 1); } else if (k === 'ArrowLeft') { uiGuideShow(uiGuide.i - 1, -1); } else { return; }
+  if (!(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && (k === 'ArrowLeft' || k === 'ArrowRight'))) { e.preventDefault(); e.stopPropagation(); }
+}
+function uiGuideEnd(){
+  uiGuideMark();
+  uiGuide.on = false; if (uiGuide.raf) { cancelAnimationFrame(uiGuide.raf); uiGuide.raf = 0; }
+  document.removeEventListener('keydown', uiGuideKey, true); window.removeEventListener('resize', uiGuidePlace);
+  var r = document.getElementById('gdRoot'); if (r) { r.remove(); }
+  uiGuide.el = null;
+}
+function uiGuideBlocked(){
+  var sel = ['.cc-ovl', '.upd-ovl', '.overlay', '.req-modal', '.faq'];
+  for (var i = 0; i < sel.length; i++) {
+    var ns = document.querySelectorAll(sel[i]);
+    for (var j = 0; j < ns.length; j++) {
+      var cs = getComputedStyle(ns[j]), b = ns[j].getBoundingClientRect();
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05 && cs.pointerEvents !== 'none' && b.width > 40 && b.height > 40) { return true; }
+    }
+  }
+  return false;
+}
+(function uiGuideAuto(){                                    /* first run: wait until the store is on screen and quiet, then start */
+  if (!document.getElementById('storePage')) { return; }
+  var tries = 0, t = setInterval(function () {
+    if (++tries > 160 || uiGuideSeen()) { clearInterval(t); return; }
+    var sp = document.getElementById('storePage');
+    if (!sp || sp.hidden || document.hidden || uiGuide.on) { return; }
+    if (!document.querySelector('#grid .card') || uiGuideBlocked()) { return; }
+    clearInterval(t); setTimeout(function () { if (!uiGuideSeen()) { uiGuideStart(false); } }, 900);
+  }, 500);
+})();
 
 function uiLogGo(v){
   var id = uiLogId(v);
@@ -16918,6 +17020,34 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
 .plugin-res strong{font-size:13.5px;font-weight:700}
 .plugin-res small{font-size:11.5px;color:var(--text-3)}
 .plugin-res>svg{width:14px;height:14px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---- first-run beginner guide (spotlight tour) ---- */
+.gd-root{position:fixed;inset:0;z-index:2147483300;pointer-events:none}
+.gd-sf,.gd-sh{position:fixed;pointer-events:auto;background:transparent}
+.gd-sf{inset:0}
+.gd-spot{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:12px;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(4,7,16,.7);transition:left .38s cubic-bezier(.2,.8,.2,1),top .38s cubic-bezier(.2,.8,.2,1),width .38s cubic-bezier(.2,.8,.2,1),height .38s cubic-bezier(.2,.8,.2,1)}
+.gd-spot.has{box-shadow:0 0 0 9999px rgba(4,7,16,.7),0 0 0 2px var(--accent,#3b82f6),0 0 26px color-mix(in srgb,var(--accent,#3b82f6) 55%,transparent);animation:gdPulse 2.2s ease-in-out infinite}
+@keyframes gdPulse{50%{box-shadow:0 0 0 9999px rgba(4,7,16,.7),0 0 0 5px color-mix(in srgb,var(--accent,#3b82f6) 55%,transparent),0 0 38px color-mix(in srgb,var(--accent,#3b82f6) 70%,transparent)}}
+.gd-tip{position:fixed;left:0;top:0;width:min(340px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:16px;pointer-events:auto;
+  background:var(--surface-solid,#15171e);color:var(--text,#fff);border:1px solid var(--border-2,rgba(255,255,255,.2));box-shadow:0 22px 64px rgba(0,0,0,.55);
+  transition:left .38s cubic-bezier(.2,.8,.2,1),top .38s cubic-bezier(.2,.8,.2,1)}
+.gd-tip.in{animation:gdIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes gdIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.gd-n{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent,#3b82f6);margin-bottom:6px}
+.gd-tip h4{margin:0 0 6px;font-size:17px;font-weight:700;letter-spacing:-.2px}
+.gd-tip p{margin:0;font-size:13px;line-height:1.6;color:var(--text-2,rgba(255,255,255,.75))}
+.gd-try{display:flex;align-items:center;gap:7px;margin-top:10px;padding:7px 10px;border-radius:10px;font-size:12px;font-weight:600;color:var(--accent,#3b82f6);background:var(--accent-soft,rgba(59,130,246,.14))}
+.gd-try::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;animation:gdBlink 1.2s infinite}
+@keyframes gdBlink{50%{opacity:.25}}
+.gd-dots{display:flex;gap:5px;margin:14px 0 12px}
+.gd-dots i{width:6px;height:6px;border-radius:3px;background:var(--border-2,rgba(255,255,255,.25));transition:all .25s}
+.gd-dots i.on{width:18px;background:var(--accent,#3b82f6)}.gd-dots i.done{background:color-mix(in srgb,var(--accent,#3b82f6) 55%,transparent)}
+.gd-act{display:flex;align-items:center;gap:8px}.gd-act .sp{flex:1}
+.gd-skip{font-size:12.5px;font-weight:600;color:var(--text-3,rgba(255,255,255,.5));padding:6px 4px}.gd-skip:hover{color:var(--text,#fff)}
+.gd-b{height:34px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:600;color:var(--text,#fff);background:var(--surface-2,rgba(255,255,255,.08));border:1px solid var(--border-2,rgba(255,255,255,.2));transition:filter .15s,transform .15s}
+.gd-b:hover{filter:brightness(1.15)}.gd-b:active{transform:scale(.97)}
+.gd-b.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#3b82f6),var(--accent-2,#60a5fa))}
+@media (prefers-reduced-motion:reduce){.gd-spot,.gd-tip{transition:none !important;animation:none !important}}
 .plugin-guide{margin-top:16px;padding:22px 24px;background:var(--surface);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--border);border-radius:var(--radius-lg)}
 .plugin-guide[hidden]{display:none}
 .plugin-guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
@@ -17243,6 +17373,7 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
         <button class="tb-btn tb-faq" id="tbFaq" onclick="faqOpen()" title="FAQ" data-ui-title="faqTitle">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17.2v.01"/></svg>
         </button>
+<button class="tb-btn tb-guide" id="tbGuide" type="button" onclick="uiGuideStart(true)" title="Beginner guide" data-ui-title="gdBtn" aria-label="Beginner guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button>
         <div class="tb-avatar" id="tbAvatar" onclick="showProfile()" title="Profile" data-ui-title="profile">S</div>
         <button class="tb-btn close" onclick="uiRequestClose()" title="Close" data-ui-title="close">
           <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
@@ -25644,84 +25775,6 @@ __UI_SCRIPT__
   }
 
 
-
-  /* ── STARLINE 首次打开新手导航：完成/跳过后写入 WebView localStorage ── */
-  var SL_GUIDE_KEY = 'starline.firstRunGuide.v1';
-  var SL_GUIDE_INDEX = 0;
-  var SL_GUIDE_ROOT = null;
-  var SL_GUIDE_STEPS = [
-    { target:'#navGames', title:{en:'Game library',zh:'游戏商店',ru:'Библиотека игр',de:'Spielebibliothek',ja:'ゲームライブラリ',es:'Biblioteca de juegos',tr:'Oyun kütüphanesi',pt:'Biblioteca de jogos'},
-      desc:{en:'Your game library is here. Browse available games and open a game card to view its details.',zh:'这里是游戏商店。浏览可用游戏，点击游戏卡片即可查看详情。',ru:'Здесь находится библиотека игр. Выбирайте игру и открывайте её карточку.',de:'Hier findest du deine Spiele. Öffne eine Spielkarte für weitere Details.',ja:'ここでゲームを探せます。ゲームカードを開くと詳細を確認できます。',es:'Explora los juegos disponibles y abre una tarjeta para ver sus detalles.',tr:'Oyunlara buradan göz atabilir, kartı açarak ayrıntıları görebilirsin.',pt:'Explore os jogos disponíveis e abra um cartão para ver os detalhes.'}},
-    { target:'#searchInput', title:{en:'Quick search',zh:'快速搜索',ru:'Быстрый поиск',de:'Schnellsuche',ja:'クイック検索',es:'Búsqueda rápida',tr:'Hızlı arama',pt:'Pesquisa rápida'},
-      desc:{en:'Type a game name here to quickly filter the game library.',zh:'在这里输入游戏名称，可以快速筛选游戏列表。',ru:'Введите название игры, чтобы быстро отфильтровать список.',de:'Gib hier einen Namen ein, um die Spieleliste zu filtern.',ja:'ゲーム名を入力すると一覧を絞り込めます。',es:'Escribe el nombre de un juego para filtrar la lista.',tr:'Oyun listesini filtrelemek için buraya oyun adını yaz.',pt:'Digite o nome de um jogo para filtrar a lista.'}},
-    { target:'#worldMapOpen', title:{en:'World activity',zh:'世界在线人数',ru:'Активность в мире',de:'Weltweite Aktivität',ja:'世界のオンライン状況',es:'Actividad mundial',tr:'Dünya etkinliği',pt:'Atividade mundial'},
-      desc:{en:'Open the world map to explore online player activity by country.',zh:'打开世界地图，按国家查看玩家在线情况。',ru:'Откройте карту, чтобы увидеть онлайн-активность по странам.',de:'Öffne die Weltkarte, um Online-Spieler nach Ländern zu sehen.',ja:'世界地図を開き、国ごとのオンライン状況を確認できます。',es:'Abre el mapa para consultar jugadores conectados por país.',tr:'Ülkelere göre çevrimiçi oyuncuları haritada görüntüle.',pt:'Abra o mapa para ver jogadores online por país.'}},
-    { target:'#navProfile', title:{en:'Your profile',zh:'个人资料',ru:'Ваш профиль',de:'Dein Profil',ja:'プロフィール',es:'Tu perfil',tr:'Profilin',pt:'Seu perfil'},
-      desc:{en:'Manage your account, preferences and personal settings from your profile.',zh:'在个人资料页面管理账号、偏好设置和个人选项。',ru:'Управляйте аккаунтом и настройками профиля.',de:'Verwalte hier dein Konto und deine persönlichen Einstellungen.',ja:'プロフィールからアカウントや各種設定を管理できます。',es:'Administra tu cuenta y tus preferencias desde tu perfil.',tr:'Hesabını ve tercihlerini profilinden yönet.',pt:'Gerencie sua conta e preferências pelo perfil.'}}
-  ];
-  function slGuideText(obj){
-    var lang=(typeof uiState!=='undefined'&&uiState.lang)||'en';
-    return obj[lang]||obj.en;
-  }
-  function slGuideFinish(){
-    try{localStorage.setItem(SL_GUIDE_KEY,'1');}catch(e){}
-    if(SL_GUIDE_ROOT){SL_GUIDE_ROOT.remove();SL_GUIDE_ROOT=null;}
-    document.removeEventListener('keydown',slGuideKeydown,true);
-    window.removeEventListener('resize',slGuidePosition);
-    window.removeEventListener('scroll',slGuidePosition,true);
-  }
-  function slGuideKeydown(e){
-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();slGuideFinish();}
-  }
-  function slGuidePosition(){
-    if(!SL_GUIDE_ROOT)return;
-    var step=SL_GUIDE_STEPS[SL_GUIDE_INDEX],target=document.querySelector(step.target);
-    if(!target||!target.getClientRects().length){slGuideFinish();return;}
-    var hole=SL_GUIDE_ROOT.querySelector('.sl-guide-hole'),card=SL_GUIDE_ROOT.querySelector('.sl-guide-card');
-    var r=target.getBoundingClientRect(),pad=7;
-    hole.style.left=Math.max(4,r.left-pad)+'px';hole.style.top=Math.max(4,r.top-pad)+'px';
-    hole.style.width=Math.min(window.innerWidth-8,r.width+pad*2)+'px';
-    hole.style.height=Math.min(window.innerHeight-8,r.height+pad*2)+'px';
-    var cw=Math.min(340,window.innerWidth-32),ch=card.offsetHeight||180;
-    var left=Math.max(16,Math.min(window.innerWidth-cw-16,r.left+(r.left>window.innerWidth*.58?-cw+Math.min(r.width,90):0)));
-    var top=r.bottom+pad+14;
-    if(top+ch>window.innerHeight-12)top=r.top-ch-pad-14;
-    if(top<12)top=Math.max(12,(window.innerHeight-ch)/2);
-    card.style.left=left+'px';card.style.top=top+'px';
-  }
-  function slGuideRender(){
-    if(!SL_GUIDE_ROOT)return;
-    var step=SL_GUIDE_STEPS[SL_GUIDE_INDEX],lang=(typeof uiState!=='undefined'&&uiState.lang)||'en';
-    var isLast=SL_GUIDE_INDEX===SL_GUIDE_STEPS.length-1;
-    SL_GUIDE_ROOT.querySelector('.sl-guide-kicker').textContent=(lang==='zh'?'新手引导':'GETTING STARTED')+' · '+(SL_GUIDE_INDEX+1)+' / '+SL_GUIDE_STEPS.length;
-    SL_GUIDE_ROOT.querySelector('.sl-guide-title').textContent=slGuideText(step.title);
-    SL_GUIDE_ROOT.querySelector('.sl-guide-desc').textContent=slGuideText(step.desc);
-    SL_GUIDE_ROOT.querySelector('.sl-guide-count').textContent=(lang==='zh'?'步骤 ':'STEP ')+(SL_GUIDE_INDEX+1)+'/'+SL_GUIDE_STEPS.length;
-    SL_GUIDE_ROOT.querySelector('.sl-guide-skip').textContent=lang==='zh'?'跳过':'Skip';
-    SL_GUIDE_ROOT.querySelector('.sl-guide-next').textContent=isLast?(lang==='zh'?'完成':'Finish'):(lang==='zh'?'下一步':'Next');
-    SL_GUIDE_ROOT.querySelector('.sl-guide-dots').innerHTML=SL_GUIDE_STEPS.map(function(_,i){return '<i class="'+(i===SL_GUIDE_INDEX?'on':'')+'"></i>';}).join('');
-    requestAnimationFrame(slGuidePosition);
-  }
-  function slGuideNext(){
-    if(SL_GUIDE_INDEX>=SL_GUIDE_STEPS.length-1){slGuideFinish();return;}
-    SL_GUIDE_INDEX++;slGuideRender();
-  }
-  function slGuideMaybeStart(){
-    if(SL_GUIDE_ROOT)return;
-    try{if(localStorage.getItem(SL_GUIDE_KEY)==='1')return;}catch(e){}
-    var page=document.getElementById('storePage');
-    if(!page||page.hidden)return;
-    SL_GUIDE_ROOT=document.createElement('div');SL_GUIDE_ROOT.id='slFirstGuide';
-    SL_GUIDE_ROOT.innerHTML='<div class="sl-guide-hole"></div><section class="sl-guide-card" role="dialog" aria-modal="false" aria-label="Getting started"><div class="sl-guide-kicker"></div><h3 class="sl-guide-title"></h3><p class="sl-guide-desc"></p><div class="sl-guide-dots"></div><div class="sl-guide-foot"><span class="sl-guide-count"></span><div class="sl-guide-actions"><button type="button" class="sl-guide-btn sl-guide-skip"></button><button type="button" class="sl-guide-btn primary sl-guide-next"></button></div></div></section>';
-    document.body.appendChild(SL_GUIDE_ROOT);
-    SL_GUIDE_ROOT.querySelector('.sl-guide-skip').addEventListener('click',slGuideFinish);
-    SL_GUIDE_ROOT.querySelector('.sl-guide-next').addEventListener('click',slGuideNext);
-    document.addEventListener('keydown',slGuideKeydown,true);
-    window.addEventListener('resize',slGuidePosition);
-    window.addEventListener('scroll',slGuidePosition,true);
-    slGuideRender();
-  }
-
   function currentPage(){
     var p = document.getElementById('profilePage'), x=document.getElementById('pluginsPage');
     if(p && !p.hidden)return 'profile';
@@ -25742,8 +25795,6 @@ __UI_SCRIPT__
     if(document.getElementById('pluginViewPage'))document.getElementById('pluginViewPage').hidden = true;
     document.getElementById('storePage').hidden = false;
     setActiveNav('navGames');
-    /* 登录进入商店后再显示，避免覆盖登录界面 */
-    setTimeout(slGuideMaybeStart, 650);
   }
 
   function showProfile(){
