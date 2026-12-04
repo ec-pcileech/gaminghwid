@@ -1425,6 +1425,30 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   color: var(--text, var(--ui-text));
 }
 
+
+/* ── 首次启动新手引导 ───────────────────────────────────────────── */
+#slFirstGuide{position:fixed;inset:0;z-index:2147482500;pointer-events:none;font-family:var(--font,Inter,sans-serif)}
+#slFirstGuide[hidden]{display:none}
+#slFirstGuide .sl-guide-hole{position:fixed;z-index:1;border:2px solid var(--accent,#3b82f6);border-radius:13px;
+  box-shadow:0 0 0 9999px rgba(3,6,14,.76),0 0 0 5px rgba(59,130,246,.20),0 0 28px rgba(59,130,246,.48);
+  pointer-events:none;transition:all .22s cubic-bezier(.2,.8,.2,1)}
+#slFirstGuide .sl-guide-card{position:fixed;z-index:2;width:min(340px,calc(100vw - 32px));padding:19px 20px 16px;
+  color:var(--text,#f4f4f5);background:var(--surface-solid,#17171b);border:1px solid var(--border-2,rgba(255,255,255,.15));
+  border-radius:17px;box-shadow:0 18px 60px rgba(0,0,0,.48);pointer-events:auto;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#slFirstGuide .sl-guide-kicker{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent,#3b82f6);margin-bottom:7px}
+#slFirstGuide .sl-guide-title{font-size:16px;font-weight:700;margin:0 0 7px}
+#slFirstGuide .sl-guide-desc{font-size:12.5px;line-height:1.65;color:var(--text-2,#b6b6be);margin:0}
+#slFirstGuide .sl-guide-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px}
+#slFirstGuide .sl-guide-count{font-size:11px;color:var(--text-3,#85858f);white-space:nowrap}
+#slFirstGuide .sl-guide-actions{display:flex;align-items:center;gap:8px}
+#slFirstGuide .sl-guide-btn{border:1px solid var(--border-2,rgba(255,255,255,.15));border-radius:9px;padding:8px 12px;
+  background:var(--surface-2,rgba(34,34,40,.82));color:var(--text-2,#b6b6be);font:600 11.5px var(--font,Inter,sans-serif);cursor:pointer}
+#slFirstGuide .sl-guide-btn.primary{background:var(--accent,#3b82f6);border-color:var(--accent,#3b82f6);color:#fff}
+#slFirstGuide .sl-guide-btn:hover{filter:brightness(1.1)}
+#slFirstGuide .sl-guide-dots{display:flex;gap:5px;margin-top:13px}
+#slFirstGuide .sl-guide-dots i{width:5px;height:5px;border-radius:9px;background:var(--border-2,rgba(255,255,255,.18))}
+#slFirstGuide .sl-guide-dots i.on{width:16px;background:var(--accent,#3b82f6)}
+
 #===MARKUP
 
 <div class="ui-view" id="uiSettingsView">
@@ -25618,6 +25642,84 @@ __UI_SCRIPT__
   }
 
 
+
+  /* ── STARLINE 首次打开新手导航：完成/跳过后写入 WebView localStorage ── */
+  var SL_GUIDE_KEY = 'starline.firstRunGuide.v1';
+  var SL_GUIDE_INDEX = 0;
+  var SL_GUIDE_ROOT = null;
+  var SL_GUIDE_STEPS = [
+    { target:'#navGames', title:{en:'Game library',zh:'游戏商店',ru:'Библиотека игр',de:'Spielebibliothek',ja:'ゲームライブラリ',es:'Biblioteca de juegos',tr:'Oyun kütüphanesi',pt:'Biblioteca de jogos'},
+      desc:{en:'Your game library is here. Browse available games and open a game card to view its details.',zh:'这里是游戏商店。浏览可用游戏，点击游戏卡片即可查看详情。',ru:'Здесь находится библиотека игр. Выбирайте игру и открывайте её карточку.',de:'Hier findest du deine Spiele. Öffne eine Spielkarte für weitere Details.',ja:'ここでゲームを探せます。ゲームカードを開くと詳細を確認できます。',es:'Explora los juegos disponibles y abre una tarjeta para ver sus detalles.',tr:'Oyunlara buradan göz atabilir, kartı açarak ayrıntıları görebilirsin.',pt:'Explore os jogos disponíveis e abra um cartão para ver os detalhes.'}},
+    { target:'#searchInput', title:{en:'Quick search',zh:'快速搜索',ru:'Быстрый поиск',de:'Schnellsuche',ja:'クイック検索',es:'Búsqueda rápida',tr:'Hızlı arama',pt:'Pesquisa rápida'},
+      desc:{en:'Type a game name here to quickly filter the game library.',zh:'在这里输入游戏名称，可以快速筛选游戏列表。',ru:'Введите название игры, чтобы быстро отфильтровать список.',de:'Gib hier einen Namen ein, um die Spieleliste zu filtern.',ja:'ゲーム名を入力すると一覧を絞り込めます。',es:'Escribe el nombre de un juego para filtrar la lista.',tr:'Oyun listesini filtrelemek için buraya oyun adını yaz.',pt:'Digite o nome de um jogo para filtrar a lista.'}},
+    { target:'#worldMapOpen', title:{en:'World activity',zh:'世界在线人数',ru:'Активность в мире',de:'Weltweite Aktivität',ja:'世界のオンライン状況',es:'Actividad mundial',tr:'Dünya etkinliği',pt:'Atividade mundial'},
+      desc:{en:'Open the world map to explore online player activity by country.',zh:'打开世界地图，按国家查看玩家在线情况。',ru:'Откройте карту, чтобы увидеть онлайн-активность по странам.',de:'Öffne die Weltkarte, um Online-Spieler nach Ländern zu sehen.',ja:'世界地図を開き、国ごとのオンライン状況を確認できます。',es:'Abre el mapa para consultar jugadores conectados por país.',tr:'Ülkelere göre çevrimiçi oyuncuları haritada görüntüle.',pt:'Abra o mapa para ver jogadores online por país.'}},
+    { target:'#navProfile', title:{en:'Your profile',zh:'个人资料',ru:'Ваш профиль',de:'Dein Profil',ja:'プロフィール',es:'Tu perfil',tr:'Profilin',pt:'Seu perfil'},
+      desc:{en:'Manage your account, preferences and personal settings from your profile.',zh:'在个人资料页面管理账号、偏好设置和个人选项。',ru:'Управляйте аккаунтом и настройками профиля.',de:'Verwalte hier dein Konto und deine persönlichen Einstellungen.',ja:'プロフィールからアカウントや各種設定を管理できます。',es:'Administra tu cuenta y tus preferencias desde tu perfil.',tr:'Hesabını ve tercihlerini profilinden yönet.',pt:'Gerencie sua conta e preferências pelo perfil.'}}
+  ];
+  function slGuideText(obj){
+    var lang=(typeof uiState!=='undefined'&&uiState.lang)||'en';
+    return obj[lang]||obj.en;
+  }
+  function slGuideFinish(){
+    try{localStorage.setItem(SL_GUIDE_KEY,'1');}catch(e){}
+    if(SL_GUIDE_ROOT){SL_GUIDE_ROOT.remove();SL_GUIDE_ROOT=null;}
+    document.removeEventListener('keydown',slGuideKeydown,true);
+    window.removeEventListener('resize',slGuidePosition);
+    window.removeEventListener('scroll',slGuidePosition,true);
+  }
+  function slGuideKeydown(e){
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();slGuideFinish();}
+  }
+  function slGuidePosition(){
+    if(!SL_GUIDE_ROOT)return;
+    var step=SL_GUIDE_STEPS[SL_GUIDE_INDEX],target=document.querySelector(step.target);
+    if(!target||!target.getClientRects().length){slGuideFinish();return;}
+    var hole=SL_GUIDE_ROOT.querySelector('.sl-guide-hole'),card=SL_GUIDE_ROOT.querySelector('.sl-guide-card');
+    var r=target.getBoundingClientRect(),pad=7;
+    hole.style.left=Math.max(4,r.left-pad)+'px';hole.style.top=Math.max(4,r.top-pad)+'px';
+    hole.style.width=Math.min(window.innerWidth-8,r.width+pad*2)+'px';
+    hole.style.height=Math.min(window.innerHeight-8,r.height+pad*2)+'px';
+    var cw=Math.min(340,window.innerWidth-32),ch=card.offsetHeight||180;
+    var left=Math.max(16,Math.min(window.innerWidth-cw-16,r.left+(r.left>window.innerWidth*.58?-cw+Math.min(r.width,90):0)));
+    var top=r.bottom+pad+14;
+    if(top+ch>window.innerHeight-12)top=r.top-ch-pad-14;
+    if(top<12)top=Math.max(12,(window.innerHeight-ch)/2);
+    card.style.left=left+'px';card.style.top=top+'px';
+  }
+  function slGuideRender(){
+    if(!SL_GUIDE_ROOT)return;
+    var step=SL_GUIDE_STEPS[SL_GUIDE_INDEX],lang=(typeof uiState!=='undefined'&&uiState.lang)||'en';
+    var isLast=SL_GUIDE_INDEX===SL_GUIDE_STEPS.length-1;
+    SL_GUIDE_ROOT.querySelector('.sl-guide-kicker').textContent=(lang==='zh'?'新手引导':'GETTING STARTED')+' · '+(SL_GUIDE_INDEX+1)+' / '+SL_GUIDE_STEPS.length;
+    SL_GUIDE_ROOT.querySelector('.sl-guide-title').textContent=slGuideText(step.title);
+    SL_GUIDE_ROOT.querySelector('.sl-guide-desc').textContent=slGuideText(step.desc);
+    SL_GUIDE_ROOT.querySelector('.sl-guide-count').textContent=(lang==='zh'?'步骤 ':'STEP ')+(SL_GUIDE_INDEX+1)+'/'+SL_GUIDE_STEPS.length;
+    SL_GUIDE_ROOT.querySelector('.sl-guide-skip').textContent=lang==='zh'?'跳过':'Skip';
+    SL_GUIDE_ROOT.querySelector('.sl-guide-next').textContent=isLast?(lang==='zh'?'完成':'Finish'):(lang==='zh'?'下一步':'Next');
+    SL_GUIDE_ROOT.querySelector('.sl-guide-dots').innerHTML=SL_GUIDE_STEPS.map(function(_,i){return '<i class="'+(i===SL_GUIDE_INDEX?'on':'')+'"></i>';}).join('');
+    requestAnimationFrame(slGuidePosition);
+  }
+  function slGuideNext(){
+    if(SL_GUIDE_INDEX>=SL_GUIDE_STEPS.length-1){slGuideFinish();return;}
+    SL_GUIDE_INDEX++;slGuideRender();
+  }
+  function slGuideMaybeStart(){
+    if(SL_GUIDE_ROOT)return;
+    try{if(localStorage.getItem(SL_GUIDE_KEY)==='1')return;}catch(e){}
+    var page=document.getElementById('storePage');
+    if(!page||page.hidden)return;
+    SL_GUIDE_ROOT=document.createElement('div');SL_GUIDE_ROOT.id='slFirstGuide';
+    SL_GUIDE_ROOT.innerHTML='<div class="sl-guide-hole"></div><section class="sl-guide-card" role="dialog" aria-modal="false" aria-label="Getting started"><div class="sl-guide-kicker"></div><h3 class="sl-guide-title"></h3><p class="sl-guide-desc"></p><div class="sl-guide-dots"></div><div class="sl-guide-foot"><span class="sl-guide-count"></span><div class="sl-guide-actions"><button type="button" class="sl-guide-btn sl-guide-skip"></button><button type="button" class="sl-guide-btn primary sl-guide-next"></button></div></div></section>';
+    document.body.appendChild(SL_GUIDE_ROOT);
+    SL_GUIDE_ROOT.querySelector('.sl-guide-skip').addEventListener('click',slGuideFinish);
+    SL_GUIDE_ROOT.querySelector('.sl-guide-next').addEventListener('click',slGuideNext);
+    document.addEventListener('keydown',slGuideKeydown,true);
+    window.addEventListener('resize',slGuidePosition);
+    window.addEventListener('scroll',slGuidePosition,true);
+    slGuideRender();
+  }
+
   function currentPage(){
     var p = document.getElementById('profilePage'), x=document.getElementById('pluginsPage');
     if(p && !p.hidden)return 'profile';
@@ -25638,6 +25740,8 @@ __UI_SCRIPT__
     if(document.getElementById('pluginViewPage'))document.getElementById('pluginViewPage').hidden = true;
     document.getElementById('storePage').hidden = false;
     setActiveNav('navGames');
+    /* 登录进入商店后再显示，避免覆盖登录界面 */
+    setTimeout(slGuideMaybeStart, 650);
   }
 
   function showProfile(){
