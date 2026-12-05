@@ -2587,54 +2587,129 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.3', date:'2026-11-30', tag:'latest',
-    en:['A lot of new things have been added.'] },
-  { v:'3.2.1', date:'2026-11-25', 
-    en:['Fixed some features.'] },
-  { v:'3.2.0', date:'2026-11-18', 
-    en:['Added, fixed, and optimized some features.'] },
+  { v:'3.2.4', date:'2026-12-05', tag:'latest',
+    en:[
+      'Completely redesigned Update Log with GitHub-style contribution heatmap and green-dot timeline.',
+      'Added 24-hour activity trend chart when clicking a country on the World Globe.',
+      'Improved country detection and shape rendering accuracy on the World Globe.',
+      'Smoother auto-rotation and better hover tooltips on the globe.',
+      'Fixed layout issues on high DPI / scaled Windows displays.',
+      'Performance optimizations across settings, renew page and theme switching.'
+    ]},
+  { v:'3.2.3', date:'2026-11-30',
+    en:[
+      'Major visual refresh of the Color Picker with glass morphism design.',
+      'Added three color selection modes: Grid, Spectrum and Sliders.',
+      'New iOS-style circular color dots with refined hover and press animations.',
+      'Improved Windows 11 Fluent-style dropdowns and popups (more rounded, glass effect).',
+      'Better theme transition animations when switching between light and dark mode.',
+      'Fixed several small visual glitches in the settings panel.'
+    ]},
+  { v:'3.2.1', date:'2026-11-25',
+    en:[
+      'Added seasonal and holiday decorations for the hero banner (Halloween, Christmas, Spring, Summer, Autumn, Winter).',
+      'New festival promo strip and renew-page festival notes.',
+      'Locked / unlocked theme states for limited-time events.',
+      'Improved background effects system (snow, leaves, petals, aurora, rays, heat).',
+      'Fixed announcements panel positioning in compact top-bar mode.'
+    ]},
+  { v:'3.2.0', date:'2026-11-18',
+    en:[
+      'Completely rewritten Renew page with game cover, live background blur and better plan selection.',
+      'New left panel showing current game, remaining time and prefix chips.',
+      'Smooth sliding highlight for selected subscription plans.',
+      'Improved key input with clear / paste buttons and better validation feedback.',
+      'Added free-plan visual treatment and discount badges.',
+      'Fixed layout jumping when switching between games.'
+    ]},
   { v:'3.1.9', date:'2026-11-13',
-    en:['Added, fixed, and optimized some features.'] },
-  { v:'3.1.8', date:'2026-11-11', 
-    en:['Added, fixed, and optimized some features.'] },
+    en:[
+      'Added FAQ assistant with chat-style interface and suggested questions.',
+      'New in-app video player for tutorial / feature demos inside the FAQ.',
+      'Improved keyboard navigation and focus handling in all modal dialogs.',
+      'Better handling of long game names and descriptions throughout the UI.'
+    ]},
+  { v:'3.1.8', date:'2026-11-11',
+    en:[
+      'New custom theme editor with full color palette control.',
+      'Saved themes now appear as swatches with preview chips.',
+      'Added ability to delete custom themes.',
+      'Improved contrast and readability of text on light themes.',
+      'Fixed accent color not applying correctly to some buttons.'
+    ]},
   { v:'3.1.7', date:'2026-11-09',
-    en:['Added, fixed, and optimized some features.'] },
+    en:[
+      'Added World Globe feature showing live player distribution by country.',
+      'Real country shapes with accurate heat coloring based on player count.',
+      'IP-based location detection to highlight your own country.',
+      'Search and region filter for the country list.',
+      'Auto-rotation toggle and smooth focus animation when selecting a country.'
+    ]},
   { v:'3.1.2', date:'2026-10-24',
-    en:['A lot of new things have been added.'] },
+    en:[
+      'Major performance improvements on startup and page switching.',
+      'Reduced memory usage of background effects and particle systems.',
+      'Smoother scrolling in long lists (games, changelog, settings).',
+      'Fixed occasional stutter when opening the settings page.'
+    ]},
   { v:'3.1.1', date:'2026-10-08',
-    en:['Fixed announcements issue.'] },
+    en:[
+      'Fixed announcements panel not opening correctly in some cases.',
+      'Improved reliability of the notification badge on the top bar.'
+    ]},
   { v:'3.1.0', date:'2026-10-08',
-    en:['Faster startup and smoother navigation throughout the launcher.',
-        'Added a game submission entry so you can send in games directly.',
-        'Added an Announcements section to keep you up to date with the latest news.'] },
+    en:[
+      'Faster startup and smoother navigation throughout the launcher.',
+      'Added a game submission entry so you can request new games directly.',
+      'Added an Announcements section to keep you up to date with the latest news.',
+      'Improved handling of very long key strings on the login page.'
+    ]},
   { v:'3.0.0', date:'2026-10-05',
-    en:['Noticeably faster startup and a more responsive launcher overall.'] },
+    en:[
+      'Noticeably faster startup and a more responsive launcher overall.',
+      'Reworked internal architecture for better future expandability.'
+    ]},
   { v:'2.2.0', date:'2026-10-03',
-    en:['The login page now matches the dashboard with the same frosted glass look.',
-        'A fresh graphite dark theme with blue accents replaces the old purple palette.',
-        'Softer, blurred backgrounds on toasts, settings, renewal and detail pages.',
-        'Toasts now appear at the bottom centre, and the back button on Buy Now / Renew has a smooth animation.'] },
+    en:[
+      'The login page now matches the dashboard with the same frosted glass look.',
+      'A fresh graphite dark theme with blue accents replaces the old purple palette.',
+      'Softer, blurred backgrounds on toasts, settings, renewal and detail pages.',
+      'Toasts now appear at the bottom centre.',
+      'The back button on Buy Now / Renew pages has a smooth animation.'
+    ]},
   { v:'2.1.0', date:'2026-03-01',
-    en:['No more blank space at the bottom of the window on 80% or 90% Windows scaling.',
-        'The Buy Now button on the dashboard is now fully visible, no longer hidden behind the discount badge.',
-        'Your wishlisted games now appear first in All Games, marked with a heart.',
-        'Games you don\'t own yet now show a proper Buy Now button on their detail page.',
-        'A redesigned Renew page with clearer key grouping, plan previews and status.'] },
+    en:[
+      'No more blank space at the bottom of the window on 80% or 90% Windows scaling.',
+      'The Buy Now button on the dashboard is now fully visible, no longer hidden behind the discount badge.',
+      'Your wishlisted games now appear first in All Games, marked with a heart.',
+      'Games you don\'t own yet now show a proper Buy Now button on their detail page.',
+      'A redesigned Renew page with clearer key grouping, plan previews and status.'
+    ]},
   { v:'2.0.0', date:'2026-02-14',
-    en:['A cleaner window with no top bar — settings and the update log now open as full pages.',
-        'A brand-new settings page with language selection, light/dark/system themes and a custom theme editor.',
-        'Settings, update log and close are now available right below the login form.'] },
+    en:[
+      'A cleaner window with no top bar — settings and the update log now open as full pages.',
+      'A brand-new settings page with language selection, light/dark/system themes and a custom theme editor.',
+      'Settings, update log and close are now available right below the login form.'
+    ]},
   { v:'1.9.0', date:'2025-12-03',
-    en:['Key validation no longer freezes the login screen.',
-        'You can now paste your key or simply press Enter to submit.'] },
+    en:[
+      'Key validation no longer freezes the login screen.',
+      'You can now paste your key or simply press Enter to submit.'
+    ]},
   { v:'1.8.0', date:'2025-10-21',
-    en:['A redesigned dashboard with a sidebar and a live licence countdown.',
-        'Injection results are now shown as clear on-screen notifications.'] },
+    en:[
+      'A redesigned dashboard with a sidebar and a live licence countdown.',
+      'Injection results are now shown as clear on-screen notifications.'
+    ]},
   { v:'1.7.0', date:'2025-09-08',
-    en:['Choose from eight interface languages.',
-        'Light and dark themes for both the login page and the dashboard.'] },
+    en:[
+      'Choose from eight interface languages.',
+      'Light and dark themes for both the login page and the dashboard.'
+    ]},
   { v:'1.6.0', date:'2025-07-30',
-    en:['First release as a single-file app.'] }
+    en:[
+      'First release as a single-file app.'
+    ]}
 ];
 /* ── 自定义语言：保存在程序运行目录的 language 文件夹（每种语言一个 <id>.json）──
    JS → 宿主：UI_LANGFILE:<id>\x1f<文件内容>   写入 language\<id>.json
