@@ -588,13 +588,13 @@ pub      = NetEase Games
 rel      = Dec 6, 2024
 genres   = Hero Shooter, Third-Person
 features = Multiplayer
-featured = false
 price7   = 5.99        
 price15  = 12.99    
 price30  = 28.99
 price90  = 65.99
 priceLife= 109.99
 steamid  = 2767030
+status   = outdated
 description=Marvel Rivals is a Super Hero Team-Based PVP Shooter! Assemble an all-star Marvel squad, devise countless strategies by combining powers to form unique Team-Up skills and fight in destructible, ever-changing battlefields across the continually evolving Marvel universe!
 
 # ───────────────────────────────────────────────────────────────────────────
