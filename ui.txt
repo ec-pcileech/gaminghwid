@@ -4205,6 +4205,76 @@ function uiGuideBlocked(){
   }, 500);
 })();
 
+/* ---- resizable sidebar (drag the edge, double-click to reset), icons-only when narrow, hover tooltips ---- */
+var UI_SB_KEY = 'starline.sbw', UI_SB_DEF = 240, UI_SB_MIN = 64, UI_SB_MAX = 380, UI_SB_COMPACT = 156;
+(function uiSidebarInit(){
+  var sb = document.querySelector('.sidebar');
+  if (!sb || sb._sbInit) { return; }
+  sb._sbInit = true;
+  function clamp(w){ return Math.max(UI_SB_MIN, Math.min(UI_SB_MAX, Math.round(w))); }
+  function apply(w, save){
+    w = clamp(w);
+    document.documentElement.style.setProperty('--sb-w', w + 'px');
+    sb.classList.toggle('sb-compact', w < UI_SB_COMPACT);
+    h.setAttribute('aria-valuenow', w);
+    if (typeof uiNavThumbLayout === 'function') { uiNavThumbLayout(); }
+    if (save) { try { localStorage.setItem(UI_SB_KEY, String(w)); } catch (e) {} }
+    return w;
+  }
+  var h = document.createElement('div');
+  h.className = 'sb-resizer'; h.tabIndex = 0; h.setAttribute('role', 'separator'); h.setAttribute('aria-orientation', 'vertical');
+  h.setAttribute('aria-valuemin', UI_SB_MIN); h.setAttribute('aria-valuemax', UI_SB_MAX);
+  sb.appendChild(h);
+  var saved = 0; try { saved = parseInt(localStorage.getItem(UI_SB_KEY), 10) || 0; } catch (e) {}
+  apply(saved || UI_SB_DEF, false);
+  var drag = null;
+  function railRight(){ return document.documentElement.getAttribute('data-layout') === 'rail-r'; }
+  h.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) { return; }
+    drag = { x: e.clientX, w: sb.getBoundingClientRect().width, dir: railRight() ? -1 : 1 };
+    sb.classList.add('sb-resizing'); document.body.classList.add('sb-resizing-body');
+    try { h.setPointerCapture(e.pointerId); } catch (err) {}
+    uiSbTipHide(); e.preventDefault();
+  });
+  h.addEventListener('pointermove', function (e) { if (drag) { apply(drag.w + (e.clientX - drag.x) * drag.dir, false); } });
+  function done(){
+    if (!drag) { return; }
+    drag = null; sb.classList.remove('sb-resizing'); document.body.classList.remove('sb-resizing-body');
+    apply(sb.getBoundingClientRect().width, true);
+  }
+  h.addEventListener('pointerup', done); h.addEventListener('pointercancel', done); h.addEventListener('lostpointercapture', done);
+  h.addEventListener('dblclick', function () { apply(UI_SB_DEF, true); });
+  h.addEventListener('keydown', function (e) {
+    var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) { return; }
+    apply(sb.getBoundingClientRect().width + d * (railRight() ? -1 : 1) * 16, true); e.preventDefault();
+  });
+
+  /* tooltips: the community / add / remove icons and plugin entries always get one; in icons-only mode every item gets its label */
+  var tip = document.createElement('div'); tip.className = 'sb-tip'; tip.id = 'sbTip'; document.body.appendChild(tip);
+  window.uiSbTipHide = function(){ tip.classList.remove('on'); };
+  function labelOf(t){
+    var n = t.querySelector('.sb-sub-name, .sb-mini-txt, .sb-nav-label') || (t.matches('.sb-item, .sb-tab') ? t.querySelector(':scope > span:not(.sb-badge)') : null) || (t.matches('.dz-zone') ? t.querySelector('span') : null);
+    return n ? n.textContent.trim() : '';
+  }
+  sb.addEventListener('mouseover', function (e) {
+    if (document.body.classList.contains('dragging') || drag) { return; }
+    var t = e.target.closest ? e.target.closest('.sb-comm,.sb-add,.sb-mini-x,.sb-sub-item,.sb-tab,.sb-item,.sb-mini,.dz-zone') : null;
+    if (!t) { uiSbTipHide(); return; }
+    var ti = t.getAttribute('title');
+    if (ti) { t.setAttribute('data-tip', ti); t.removeAttribute('title'); }          /* the custom tooltip replaces the slow native one */
+    var txt = t.getAttribute('data-tip') || '';
+    if (!txt && sb.classList.contains('sb-compact')) { txt = labelOf(t); }
+    if (!txt) { uiSbTipHide(); return; }
+    var r = t.getBoundingClientRect(), left = railRight();
+    tip.textContent = txt; tip.classList.toggle('l', left);
+    tip.style.left = (left ? r.left - 10 : r.right + 10) + 'px'; tip.style.top = (r.top + r.height / 2) + 'px';
+    tip.classList.add('on');
+  });
+  sb.addEventListener('mouseleave', uiSbTipHide);
+  sb.addEventListener('pointerdown', function (e) { if (!(e.target.closest && e.target.closest('.sb-resizer'))) { uiSbTipHide(); } });
+  var nav = sb.querySelector('.sb-nav'); if (nav) { nav.addEventListener('scroll', uiSbTipHide); }
+})();
+
 function uiLogGo(v){
   var id = uiLogId(v);
   var el = document.getElementById(id);
@@ -10008,6 +10078,23 @@ function uiNavThumbLayout(){
   }
 }
 window.uiNavThumbLayout = uiNavThumbLayout;
+/* follow layout changes frame by frame (no easing) so the highlight never lags behind its tab */
+function uiNavThumbTrack(ms){
+  var nav = document.querySelector('.sb-nav');
+  if (!nav) return;
+  var until = performance.now() + (ms || 450);
+  if (nav._thumbTrack){ nav._thumbTrackUntil = until; return; }
+  nav._thumbTrack = true; nav._thumbTrackUntil = until;
+  nav.classList.add('thumb-track');
+  (function step(){
+    uiNavThumbLayout();
+    if (performance.now() < nav._thumbTrackUntil){ requestAnimationFrame(step); return; }
+    nav._thumbTrack = false;
+    nav.classList.remove('thumb-track');
+    uiNavThumbLayout();
+  })();
+}
+window.uiNavThumbTrack = uiNavThumbTrack;
 (function(){
   var seg = document.getElementById('cardFxSeg');
   if (!seg) return;
@@ -14168,6 +14255,44 @@ input{outline:none;border:none;background:none}
 .sb-nav.thumb-on>.sb-item.active{background:transparent;box-shadow:none}
 .sb-nav.thumb-on>.sb-item.active::before{display:none}
 .sb-nav.thumb-on>.sb-item.active:hover{transform:none}
+/* the drop-zone strip above the tabs expands/collapses while dragging: keep the active-tab highlight glued to its tab */
+.sb-nav.thumb-track .sb-nav-thumb,.sb-nav.thumb-track .sb-nav-thumb.ready{transition:none !important}
+/* ---- resizable sidebar: drag the edge; too narrow for labels = icons only; tooltips ---- */
+.sidebar{width:var(--sb-w,240px);min-width:64px;position:relative}
+.sb-resizer{position:absolute;top:0;bottom:0;right:0;width:7px;cursor:col-resize;z-index:30;-webkit-app-region:no-drag;touch-action:none}
+.sb-resizer::after{content:'';position:absolute;top:0;bottom:0;right:0;width:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .15s}
+.sb-resizer:hover::after,.sb-resizer:focus-visible::after,.sidebar.sb-resizing .sb-resizer::after{opacity:.75}
+html[data-layout="rail-r"] .sb-resizer{right:auto;left:0}html[data-layout="rail-r"] .sb-resizer::after{right:auto;left:0}
+body.sb-resizing-body,body.sb-resizing-body *{cursor:col-resize !important;-webkit-user-select:none;user-select:none}
+.sidebar.sb-resizing,.sidebar.sb-resizing *{transition:none !important}
+#navPlugins{flex-wrap:wrap}
+#navPlugins>span{white-space:nowrap;flex:0 1 auto}
+.sidebar.sb-compact .sb-brand{padding:18px 0 14px;justify-content:center}
+.sidebar.sb-compact .sb-brand-text{display:none}
+.sidebar.sb-compact .sb-nav{padding:8px}
+.sidebar.sb-compact .sb-item{justify-content:center;padding:10px 0;gap:0;flex-wrap:wrap}
+.sidebar.sb-compact .sb-item>span{display:none}
+.sidebar.sb-compact .sb-item>.sb-badge{position:absolute;top:2px;right:4px;margin:0;min-width:15px;height:15px;padding:0 4px;font-size:9px;line-height:15px}
+.sidebar.sb-compact #navPlugins .sb-comm{flex:0 0 100%;width:100%;margin:3px 0 0}
+.sidebar.sb-compact .sb-section{font-size:0;height:1px;padding:0;margin:9px 8px;background:var(--border)}
+.sidebar.sb-compact .sb-section-row{height:auto;margin:6px 0;background:none;justify-content:center;padding:0}
+.sidebar.sb-compact .sb-section-row>span{display:none}
+.sidebar.sb-compact .sb-mini{justify-content:center;padding:6px 0;gap:0}
+.sidebar.sb-compact .sb-mini-txt,.sidebar.sb-compact .sb-mini-x{display:none}
+.sidebar.sb-compact .sb-tab{justify-content:center;gap:0;padding-left:0;padding-right:0}
+.sidebar.sb-compact .sb-tab>span,.sidebar.sb-compact .sb-tab .sb-chev{display:none}
+.sidebar.sb-compact .sb-sub{margin-left:0;margin-right:0;padding-left:0;padding-right:0;border-left:0;border-right:0}
+.sidebar.sb-compact .sb-sub-item{justify-content:center;padding:7px 0;gap:0}.sidebar.sb-compact .sb-sub-name{display:none}
+.sidebar.sb-compact .dz-zone{justify-content:center;padding:8px 0}.sidebar.sb-compact .dz-zone>span{display:none}
+.sidebar.sb-compact .qp-drop-hint{font-size:0;height:34px;padding:0;margin:4px 6px}
+.sidebar.sb-compact .qp-drop-hint::before{content:'+';display:block;font-size:20px;line-height:31px;color:var(--text-3)}
+.sidebar.sb-compact .sb-task-txt,.sidebar.sb-compact .sb-task-pct{display:none}
+.sb-tip{position:fixed;left:0;top:0;z-index:2147483200;padding:6px 11px;border-radius:8px;background:var(--surface-solid);color:var(--text);
+  border:1px solid var(--border-2);box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;
+  opacity:0;transform:translate(-4px,-50%);transition:opacity .12s ease,transform .12s ease}
+.sb-tip.on{opacity:1;transform:translate(0,-50%)}
+.sb-tip.l{transform:translate(calc(-100% + 4px),-50%)}.sb-tip.l.on{transform:translate(-100%,-50%)}
+
 .sb-section{
   font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
   color:var(--text-3);padding:18px 13px 8px;
@@ -23324,7 +23449,7 @@ __UI_SCRIPT__
     var wished = isWished(DND.id);
     document.getElementById('dzWishTxt').textContent =
       uiT(wished ? 'dzRemove' : 'dzAdd').replace('{g}', meta.title);
-    document.getElementById('dzStrip').classList.add('show');
+    document.getElementById('dzStrip').classList.add('show'); if (typeof uiNavThumbTrack === 'function') uiNavThumbTrack(520);
 
     dndPaint(dndMetrics());
     requestAnimationFrame(function(){ if (DND && DND.ghost) DND.ghost.classList.add('lift'); });
@@ -23474,8 +23599,7 @@ __UI_SCRIPT__
     try { document.getElementById('grid').releasePointerCapture(D.pid); } catch (err) {}
     /* 拖动结束（放下 / 取消 / 飞回动画结束）后，把侧栏 tab 的滑块彻底复位：
        先无过渡地重新摆一次，再在飞回动画结束后补一次，确保最终位置与选中态一致 */
-    uiNavThumbHardReset();
-    setTimeout(uiNavThumbHardReset, 520);
+    if (typeof uiNavThumbTrack === 'function') uiNavThumbTrack(520);        /* the strip collapses over .3s: track it, then settle */
   }
 
 
