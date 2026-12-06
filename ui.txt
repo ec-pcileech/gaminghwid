@@ -3500,7 +3500,6 @@ var UI_CHANGELOG = [
     ]
   }
 ];
-
 /* ── 自定义语言：保存在程序运行目录的 language 文件夹（每种语言一个 <id>.json）──
    JS → 宿主：UI_LANGFILE:<id>\x1f<文件内容>   写入 language\<id>.json
               UI_LANGDEL:<id>                    删除 language\<id>.json
@@ -5267,7 +5266,7 @@ function uiFindCollect(q){
 function uiFindPaint(){
   try {
     if (window.CSS && CSS.highlights && window.Highlight) {
-      CSS.highlights.set('sl-find', new Highlight.apply(null, uiFind.ranges));
+      CSS.highlights.set('sl-find', Reflect.construct(Highlight, uiFind.ranges));
       if (uiFind.cur >= 0) { CSS.highlights.set('sl-find-cur', new Highlight(uiFind.ranges[uiFind.cur])); } else { CSS.highlights.delete('sl-find-cur'); }
     }
   } catch (e) {}
