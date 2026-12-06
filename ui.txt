@@ -2623,55 +2623,884 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.3', date:'2026-11-30', tag:'latest',
-    en:['A lot of new things have been added.'] },
-  { v:'3.2.1', date:'2026-11-25', 
-    en:['Fixed some features.'] },
-  { v:'3.2.0', date:'2026-11-18', 
-    en:['Added, fixed, and optimized some features.'] },
+  { v:'3.2.4', date:'2026-12-05', tag:'latest',
+    en:[
+      'Completely redesigned Update Log with GitHub-style contribution heatmap and green-dot timeline.',
+      'Added 24-hour activity trend chart when clicking a country on the World Globe.',
+      'Improved country detection and shape rendering accuracy on the World Globe.',
+      'Smoother auto-rotation and better hover tooltips on the globe.',
+      'Fixed layout issues on high DPI / scaled Windows displays.',
+      'Performance optimizations across settings, renew page and theme switching.'
+    ],
+    zh:[
+      '全新改版更新日志，采用 GitHub 风格贡献热力图与绿点时间线。',
+      '点击世界地图国家可查看 24 小时活跃趋势图。',
+      '提升世界地图国家识别与轮廓渲染精度。',
+      '更流畅的自动旋转与悬停提示。',
+      '修复高 DPI / 缩放显示下的布局问题。',
+      '设置、续费页与主题切换性能优化。'
+    ],
+    ru:[
+      'Полностью переработанный журнал обновлений с тепловой картой в стиле GitHub и временной шкалой.',
+      'Добавлен график активности за 24 часа при клике на страну на глобусе.',
+      'Улучшена точность определения стран и отрисовки контуров.',
+      'Более плавное авто-вращение и улучшенные подсказки.',
+      'Исправлены проблемы с макетом на высоких DPI / масштабировании Windows.',
+      'Оптимизация производительности настроек, страницы продления и смены темы.'
+    ],
+    de:[
+      'Komplett neu gestaltetes Update-Protokoll mit GitHub-ähnlicher Heatmap und Timeline.',
+      '24-Stunden-Aktivitätsdiagramm beim Klick auf ein Land auf dem Globus hinzugefügt.',
+      'Verbesserte Ländererkennung und Konturdarstellung auf dem Globus.',
+      'Flüssigere Auto-Rotation und bessere Hover-Tooltips.',
+      'Layout-Probleme bei hoher DPI / Windows-Skalierung behoben.',
+      'Leistungsoptimierungen in Einstellungen, Verlängerungsseite und Theme-Wechsel.'
+    ],
+    ja:[
+      'GitHub風のコントリビューションヒートマップと緑ドットのタイムラインを備えた更新ログを完全刷新。',
+      '世界地図の国をクリックすると24時間のアクティビティトレンドが表示されるようになりました。',
+      '世界地図の国判定と形状レンダリング精度を向上。',
+      '自動回転がよりスムーズになり、ホバーツールチップも改善。',
+      '高DPI / Windowsスケーリング時のレイアウト問題を修正。',
+      '設定・更新ページ・テーマ切り替えのパフォーマンスを最適化。'
+    ],
+    es:[
+      'Registro de actualizaciones completamente rediseñado con mapa de calor estilo GitHub y línea de tiempo.',
+      'Añadido gráfico de actividad de 24 horas al hacer clic en un país en el globo.',
+      'Mejorada la detección de países y la precisión de los contornos.',
+      'Rotación automática más fluida y mejores tooltips al pasar el ratón.',
+      'Corregidos problemas de diseño en pantallas de alto DPI / escalado de Windows.',
+      'Optimizaciones de rendimiento en ajustes, página de renovación y cambio de tema.'
+    ],
+    tr:[
+      'GitHub tarzı katkı ısı haritası ve yeşil nokta zaman çizelgesi ile tamamen yeniden tasarlanmış Güncelleme Günlüğü.',
+      'Dünya Küresi üzerinde bir ülkeye tıklandığında 24 saatlik aktivite grafiği eklendi.',
+      'Ülke algılama ve şekil render doğruluğu iyileştirildi.',
+      'Daha akıcı otomatik dönüş ve daha iyi fare üzerine gelme ipuçları.',
+      'Yüksek DPI / Windows ölçeklendirme düzen sorunları düzeltildi.',
+      'Ayarlar, yenileme sayfası ve tema geçişinde performans optimizasyonları.'
+    ],
+    pt:[
+      'Registro de atualizações completamente redesenhado com mapa de calor estilo GitHub e linha do tempo.',
+      'Adicionado gráfico de atividade de 24 horas ao clicar em um país no globo.',
+      'Melhorada a detecção de países e a precisão dos contornos.',
+      'Rotação automática mais suave e melhores dicas ao passar o rato.',
+      'Corrigidos problemas de layout em ecrãs de alto DPI / escalonamento do Windows.',
+      'Otimizações de desempenho nas definições, página de renovação e mudança de tema.'
+    ]
+  },
+  { v:'3.2.3', date:'2026-11-30',
+    en:[
+      'Major visual refresh of the Color Picker with glass morphism design.',
+      'Added three color selection modes: Grid, Spectrum and Sliders.',
+      'New iOS-style circular color dots with refined hover and press animations.',
+      'Improved Windows 11 Fluent-style dropdowns and popups (more rounded, glass effect).',
+      'Better theme transition animations when switching between light and dark mode.',
+      'Fixed several small visual glitches in the settings panel.'
+    ],
+    zh:[
+      '取色器视觉大升级，采用玻璃拟态设计。',
+      '新增三种取色模式：网格、光谱与滑块。',
+      '全新 iOS 风格圆形色点，悬停与按下动画更精致。',
+      '改进 Windows 11 Fluent 风格下拉与弹出菜单（更圆润、玻璃效果）。',
+      '明暗主题切换动画更流畅。',
+      '修复设置面板中的若干小视觉问题。'
+    ],
+    ru:[
+      'Крупное визуальное обновление Color Picker с эффектом стеклянного морфизма.',
+      'Добавлены три режима выбора цвета: Сетка, Спектр и Слайдеры.',
+      'Новые круглые точки цвета в стиле iOS с улучшенными анимациями.',
+      'Улучшены выпадающие списки и всплывающие окна в стиле Windows 11 Fluent.',
+      'Более плавные анимации переключения между светлой и тёмной темой.',
+      'Исправлены мелкие визуальные глюки в панели настроек.'
+    ],
+    de:[
+      'Großes visuelles Update des Color Pickers mit Glassmorphism-Design.',
+      'Drei Farbauswahlmodi hinzugefügt: Raster, Spektrum und Schieberegler.',
+      'Neue kreisförmige Farbpunkte im iOS-Stil mit verfeinerten Animationen.',
+      'Verbesserte Windows-11-Fluent-Dropdowns und Popups (runder, Glaseffekt).',
+      'Bessere Theme-Übergangsanimationen zwischen Hell- und Dunkelmodus.',
+      'Mehrere kleine visuelle Fehler im Einstellungsfenster behoben.'
+    ],
+    ja:[
+      'カラーピッカーをガラスモーフィズムデザインで大幅に刷新。',
+      'グリッド・スペクトル・スライダーの3つのカラー選択モードを追加。',
+      'iOS風の円形カラードットを新搭載し、ホバーとプレスアニメを洗練。',
+      'Windows 11 Fluentスタイルのドロップダウンとポップアップを改善（より丸く、ガラス効果）。',
+      'ライト/ダークテーマ切り替えアニメーションを向上。',
+      '設定パネルの小さな視覚的不具合をいくつか修正。'
+    ],
+    es:[
+      'Gran actualización visual del selector de color con diseño de morfismo de cristal.',
+      'Añadidos tres modos de selección de color: Cuadrícula, Espectro y Deslizadores.',
+      'Nuevos puntos de color circulares estilo iOS con animaciones refinadas.',
+      'Mejorados los desplegables y popups estilo Windows 11 Fluent (más redondeados, efecto cristal).',
+      'Mejores animaciones de transición al cambiar entre tema claro y oscuro.',
+      'Corregidos varios pequeños fallos visuales en el panel de ajustes.'
+    ],
+    tr:[
+      'Cam morphism tasarımıyla Color Picker’ın büyük görsel yenilemesi.',
+      'Üç renk seçim modu eklendi: Izgara, Spektrum ve Kaydırıcılar.',
+      'iOS tarzı dairesel renk noktaları ve geliştirilmiş animasyonlar.',
+      'Windows 11 Fluent tarzı açılır menüler ve pencereler iyileştirildi.',
+      'Açık/koyu tema geçiş animasyonları daha akıcı hale getirildi.',
+      'Ayarlar panelindeki birkaç küçük görsel hata düzeltildi.'
+    ],
+    pt:[
+      'Grande atualização visual do seletor de cores com design de morfismo de vidro.',
+      'Adicionados três modos de seleção de cor: Grelha, Espectro e Controlos deslizantes.',
+      'Novos pontos de cor circulares estilo iOS com animações refinadas.',
+      'Melhorados os menus e popups estilo Windows 11 Fluent (mais arredondados, efeito de vidro).',
+      'Melhores animações de transição ao mudar entre tema claro e escuro.',
+      'Corrigidos vários pequenos problemas visuais no painel de definições.'
+    ]
+  },
+  { v:'3.2.1', date:'2026-11-25',
+    en:[
+      'Added seasonal and holiday decorations for the hero banner (Halloween, Christmas, Spring, Summer, Autumn, Winter).',
+      'New festival promo strip and renew-page festival notes.',
+      'Locked / unlocked theme states for limited-time events.',
+      'Improved background effects system (snow, leaves, petals, aurora, rays, heat).',
+      'Fixed announcements panel positioning in compact top-bar mode.'
+    ],
+    zh:[
+      '为横幅新增季节与节日装饰（万圣节、圣诞节、春夏秋冬）。',
+      '新增节日促销条与续费页节日提示。',
+      '限时活动主题的锁定 / 解锁状态。',
+      '改进背景特效系统（雪、落叶、花瓣、极光、光线、热浪）。',
+      '修复紧凑顶栏模式下公告面板定位问题。'
+    ],
+    ru:[
+      'Добавлены сезонные и праздничные украшения для баннера (Хэллоуин, Рождество, весна, лето, осень, зима).',
+      'Новая праздничная промо-полоса и заметки на странице продления.',
+      'Состояния заблокированных / разблокированных тем для временных событий.',
+      'Улучшена система фоновых эффектов (снег, листья, лепестки, северное сияние, лучи, жара).',
+      'Исправлено позиционирование панели объявлений в компактном режиме верхней панели.'
+    ],
+    de:[
+      'Saisonale und festliche Dekorationen für das Hero-Banner hinzugefügt (Halloween, Weihnachten, Frühling, Sommer, Herbst, Winter).',
+      'Neuer Festival-Promo-Streifen und Hinweise auf der Verlängerungsseite.',
+      'Gesperrte / entsperrte Theme-Zustände für zeitlich begrenzte Events.',
+      'Verbessertes Hintergrundeffekt-System (Schnee, Blätter, Blütenblätter, Polarlicht, Strahlen, Hitze).',
+      'Positionierung des Ankündigungsfensters im kompakten Topbar-Modus behoben.'
+    ],
+    ja:[
+      'ヒーローバナーに季節・祝日の装飾を追加（ハロウィン、クリスマス、春夏秋冬）。',
+      '新しいフェスティバルプロモストリップと更新ページの注記を追加。',
+      '期間限定イベント用のテーマロック / アンロック状態。',
+      '背景エフェクトシステムを改善（雪、葉、花びら、オーロラ、光線、熱）。',
+      'コンパクトなトップバーモードでのお知らせパネルの位置を修正。'
+    ],
+    es:[
+      'Añadidas decoraciones estacionales y festivas para el banner principal (Halloween, Navidad, Primavera, Verano, Otoño, Invierno).',
+      'Nueva franja promocional de festivales y notas en la página de renovación.',
+      'Estados de tema bloqueado / desbloqueado para eventos de tiempo limitado.',
+      'Mejorado el sistema de efectos de fondo (nieve, hojas, pétalos, aurora, rayos, calor).',
+      'Corregida la posición del panel de anuncios en modo de barra superior compacta.'
+    ],
+    tr:[
+      'Kahraman banner için mevsimsel ve tatil süslemeleri eklendi (Cadılar Bayramı, Noel, İlkbahar, Yaz, Sonbahar, Kış).',
+      'Yeni festival promosyon şeridi ve yenileme sayfası notları.',
+      'Sınırlı süreli etkinlikler için kilitli / kilitsiz tema durumları.',
+      'Arka plan efektleri sistemi iyileştirildi (kar, yapraklar, yapraklar, aurora, ışınlar, ısı).',
+      'Kompakt üst çubuk modunda duyuru paneli konumlandırması düzeltildi.'
+    ],
+    pt:[
+      'Adicionadas decorações sazonais e festivas para o banner principal (Halloween, Natal, Primavera, Verão, Outono, Inverno).',
+      'Nova faixa promocional de festivais e notas na página de renovação.',
+      'Estados de tema bloqueado / desbloqueado para eventos de tempo limitado.',
+      'Melhorado o sistema de efeitos de fundo (neve, folhas, pétalas, aurora, raios, calor).',
+      'Corrigido o posicionamento do painel de anúncios no modo de barra superior compacta.'
+    ]
+  },
+  { v:'3.2.0', date:'2026-11-18',
+    en:[
+      'Completely rewritten Renew page with game cover, live background blur and better plan selection.',
+      'New left panel showing current game, remaining time and prefix chips.',
+      'Smooth sliding highlight for selected subscription plans.',
+      'Improved key input with clear / paste buttons and better validation feedback.',
+      'Added free-plan visual treatment and discount badges.',
+      'Fixed layout jumping when switching between games.'
+    ],
+    zh:[
+      '续费页全面重写，支持游戏封面、实时背景模糊与更优的套餐选择。',
+      '新增左侧面板，显示当前游戏、剩余时间与前缀标签。',
+      '选中套餐时平滑滑动高亮。',
+      '改进密钥输入，支持清除 / 粘贴按钮与更好的验证反馈。',
+      '新增免费套餐视觉处理与折扣徽章。',
+      '修复切换游戏时的布局跳动问题。'
+    ],
+    ru:[
+      'Страница продления полностью переписана: обложка игры, размытие фона и улучшенный выбор тарифов.',
+      'Новая левая панель с текущей игрой, оставшимся временем и чипами префиксов.',
+      'Плавная подсветка выбранных тарифных планов.',
+      'Улучшен ввод ключа с кнопками очистки / вставки и лучшей обратной связью.',
+      'Добавлено визуальное оформление бесплатного плана и бейджи скидок.',
+      'Исправлено «прыгание» макета при переключении игр.'
+    ],
+    de:[
+      'Verlängerungsseite komplett neu geschrieben mit Spielecover, Live-Hintergrundunschärfe und besserer Tarifauswahl.',
+      'Neues linkes Panel mit aktuellem Spiel, verbleibender Zeit und Präfix-Chips.',
+      'Sanfte gleitende Hervorhebung für ausgewählte Abonnements.',
+      'Verbesserte Schlüsseleingabe mit Löschen-/Einfügen-Buttons und besserem Feedback.',
+      'Visuelle Behandlung für den kostenlosen Plan und Rabatt-Badges hinzugefügt.',
+      'Layout-Springen beim Wechsel zwischen Spielen behoben.'
+    ],
+    ja:[
+      '更新ページを完全に書き換え、ゲームカバー・ライブ背景ぼかし・より良いプラン選択を実装。',
+      '現在のゲーム、残り時間、プレフィックスチップを表示する左パネルを追加。',
+      '選択したサブスクリプションプランのスムーズなスライドハイライト。',
+      'クリア / 貼り付けボタンと検証フィードバックを改善したキー入力。',
+      '無料プランのビジュアル処理と割引バッジを追加。',
+      'ゲーム切り替え時のレイアウトジャンプを修正。'
+    ],
+    es:[
+      'Página de renovación completamente reescrita con portada del juego, desenfoque de fondo en vivo y mejor selección de planes.',
+      'Nuevo panel izquierdo que muestra el juego actual, tiempo restante y chips de prefijo.',
+      'Resaltado deslizante suave para los planes de suscripción seleccionados.',
+      'Entrada de clave mejorada con botones de borrar / pegar y mejor validación.',
+      'Añadido tratamiento visual para el plan gratuito y badges de descuento.',
+      'Corregido el salto de diseño al cambiar entre juegos.'
+    ],
+    tr:[
+      'Yenileme sayfası tamamen yeniden yazıldı: oyun kapağı, canlı arka plan bulanıklığı ve daha iyi plan seçimi.',
+      'Mevcut oyun, kalan süre ve önek yongalarını gösteren yeni sol panel.',
+      'Seçili abonelik planları için akıcı kaydırmalı vurgu.',
+      'Temizle / yapıştır düğmeleri ve daha iyi doğrulama geri bildirimi ile geliştirilmiş anahtar girişi.',
+      'Ücretsiz plan görsel işlemi ve indirim rozetleri eklendi.',
+      'Oyunlar arasında geçiş yaparken düzen zıplaması düzeltildi.'
+    ],
+    pt:[
+      'Página de renovação completamente reescrita com capa do jogo, desfoque de fundo ao vivo e melhor seleção de planos.',
+      'Novo painel esquerdo a mostrar o jogo atual, tempo restante e chips de prefixo.',
+      'Destaque deslizante suave para os planos de subscrição selecionados.',
+      'Entrada de chave melhorada com botões de limpar / colar e melhor validação.',
+      'Adicionado tratamento visual para o plano gratuito e badges de desconto.',
+      'Corrigido o salto de layout ao mudar entre jogos.'
+    ]
+  },
   { v:'3.1.9', date:'2026-11-13',
-    en:['Added, fixed, and optimized some features.'] },
-  { v:'3.1.8', date:'2026-11-11', 
-    en:['Added, fixed, and optimized some features.'] },
+    en:[
+      'Added FAQ assistant with chat-style interface and suggested questions.',
+      'New in-app video player for tutorial / feature demos inside the FAQ.',
+      'Improved keyboard navigation and focus handling in all modal dialogs.',
+      'Better handling of long game names and descriptions throughout the UI.'
+    ],
+    zh:[
+      '新增聊天式 FAQ 助手与推荐问题。',
+      'FAQ 内置应用内视频播放器，用于教程 / 功能演示。',
+      '改进所有弹窗的键盘导航与焦点处理。',
+      '全界面更好地处理超长游戏名称与描述。'
+    ],
+    ru:[
+      'Добавлен FAQ-помощник с чат-интерфейсом и предложенными вопросами.',
+      'Новый встроенный видеоплеер для туториалов / демо функций внутри FAQ.',
+      'Улучшена навигация с клавиатуры и обработка фокуса во всех модальных окнах.',
+      'Лучшая обработка длинных названий и описаний игр по всему интерфейсу.'
+    ],
+    de:[
+      'FAQ-Assistent mit Chat-Oberfläche und vorgeschlagenen Fragen hinzugefügt.',
+      'Neuer In-App-Videoplayer für Tutorials / Feature-Demos im FAQ.',
+      'Verbesserte Tastaturnavigation und Fokusbehandlung in allen Modal-Dialogen.',
+      'Bessere Handhabung langer Spielnamen und Beschreibungen in der gesamten UI.'
+    ],
+    ja:[
+      'チャット形式のFAQアシスタントとおすすめ質問を追加。',
+      'FAQ内にチュートリアル / 機能デモ用のアプリ内動画プレーヤーを新搭載。',
+      'すべてのモーダルダイアログでキーボードナビゲーションとフォーカス処理を改善。',
+      'UI全体で長いゲーム名と説明の扱いを向上。'
+    ],
+    es:[
+      'Añadido asistente de FAQ con interfaz tipo chat y preguntas sugeridas.',
+      'Nuevo reproductor de vídeo integrado para tutoriales / demos de funciones en el FAQ.',
+      'Mejorada la navegación por teclado y el manejo del foco en todos los diálogos modales.',
+      'Mejor gestión de nombres y descripciones largas de juegos en toda la interfaz.'
+    ],
+    tr:[
+      'Sohbet tarzı arayüz ve önerilen sorularla FAQ asistanı eklendi.',
+      'FAQ içinde öğretici / özellik demoları için yeni uygulama içi video oynatıcı.',
+      'Tüm modal diyaloglarda klavye navigasyonu ve odak yönetimi iyileştirildi.',
+      'UI genelinde uzun oyun adları ve açıklamalarının daha iyi işlenmesi.'
+    ],
+    pt:[
+      'Adicionado assistente de FAQ com interface estilo chat e perguntas sugeridas.',
+      'Novo leitor de vídeo integrado para tutoriais / demos de funcionalidades no FAQ.',
+      'Melhorada a navegação por teclado e o tratamento do foco em todos os diálogos modais.',
+      'Melhor tratamento de nomes e descrições longas de jogos em toda a interface.'
+    ]
+  },
+  { v:'3.1.8', date:'2026-11-11',
+    en:[
+      'New custom theme editor with full color palette control.',
+      'Saved themes now appear as swatches with preview chips.',
+      'Added ability to delete custom themes.',
+      'Improved contrast and readability of text on light themes.',
+      'Fixed accent color not applying correctly to some buttons.'
+    ],
+    zh:[
+      '全新自定义主题编辑器，可完整控制调色板。',
+      '已保存主题以色板 + 预览条形式展示。',
+      '支持删除自定义主题。',
+      '提升浅色主题的文字对比度与可读性。',
+      '修复部分按钮未正确应用强调色的问题。'
+    ],
+    ru:[
+      'Новый редактор пользовательских тем с полным контролем палитры.',
+      'Сохранённые темы теперь отображаются как образцы с превью-полосками.',
+      'Добавлена возможность удалять пользовательские темы.',
+      'Улучшены контраст и читаемость текста в светлых темах.',
+      'Исправлено некорректное применение акцентного цвета к некоторым кнопкам.'
+    ],
+    de:[
+      'Neuer benutzerdefinierter Theme-Editor mit vollständiger Farbpalettenkontrolle.',
+      'Gespeicherte Themes erscheinen jetzt als Farbfelder mit Vorschaustreifen.',
+      'Möglichkeit zum Löschen benutzerdefinierter Themes hinzugefügt.',
+      'Kontrast und Lesbarkeit von Text in hellen Themes verbessert.',
+      'Fehler behoben, bei dem die Akzentfarbe bei manchen Buttons nicht korrekt angewendet wurde.'
+    ],
+    ja:[
+      'フルカラーパレット制御付きの新しいカスタムテーマエディタ。',
+      '保存したテーマがスウォッチ＋プレビューチップで表示されるようになりました。',
+      'カスタムテーマを削除する機能を追加。',
+      'ライトテーマの文字コントラストと可読性を向上。',
+      '一部のボタンにアクセントカラーが正しく適用されない問題を修正。'
+    ],
+    es:[
+      'Nuevo editor de temas personalizados con control total de la paleta de colores.',
+      'Los temas guardados ahora aparecen como muestras con chips de vista previa.',
+      'Añadida la posibilidad de eliminar temas personalizados.',
+      'Mejorado el contraste y la legibilidad del texto en temas claros.',
+      'Corregido que el color de acento no se aplicaba correctamente a algunos botones.'
+    ],
+    tr:[
+      'Tam renk paleti kontrolü olan yeni özel tema düzenleyici.',
+      'Kaydedilen temalar artık önizleme yongalarıyla örnekler olarak görünüyor.',
+      'Özel temaları silme özelliği eklendi.',
+      'Açık temalarda metin kontrastı ve okunabilirliği iyileştirildi.',
+      'Vurgu renginin bazı düğmelere doğru uygulanmaması sorunu düzeltildi.'
+    ],
+    pt:[
+      'Novo editor de temas personalizados com controlo total da paleta de cores.',
+      'Os temas guardados passam a aparecer como amostras com chips de pré-visualização.',
+      'Adicionada a possibilidade de eliminar temas personalizados.',
+      'Melhorado o contraste e a legibilidade do texto em temas claros.',
+      'Corrigido o problema do cor de destaque não se aplicar corretamente a alguns botões.'
+    ]
+  },
   { v:'3.1.7', date:'2026-11-09',
-    en:['Added, fixed, and optimized some features.'] },
+    en:[
+      'Added World Globe feature showing live player distribution by country.',
+      'Real country shapes with accurate heat coloring based on player count.',
+      'IP-based location detection to highlight your own country.',
+      'Search and region filter for the country list.',
+      'Auto-rotation toggle and smooth focus animation when selecting a country.'
+    ],
+    zh:[
+      '新增世界地图功能，实时显示各国玩家分布。',
+      '真实国家轮廓，并根据玩家数量精确热力上色。',
+      '基于 IP 的定位，高亮显示你所在的国家。',
+      '国家列表支持搜索与地区筛选。',
+      '自动旋转开关，选中国家时平滑聚焦动画。'
+    ],
+    ru:[
+      'Добавлен глобус мира с живым распределением игроков по странам.',
+      'Реальные контуры стран с точной тепловой раскраской по количеству игроков.',
+      'Определение местоположения по IP для подсветки вашей страны.',
+      'Поиск и фильтр по регионам в списке стран.',
+      'Переключатель авто-вращения и плавная анимация фокуса при выборе страны.'
+    ],
+    de:[
+      'Weltglobus-Funktion hinzugefügt, die die Live-Spielerverteilung nach Ländern zeigt.',
+      'Echte Länderkonturen mit genauer Wärmefärbung basierend auf der Spieleranzahl.',
+      'IP-basierte Standorterkennung zur Hervorhebung des eigenen Landes.',
+      'Suche und Regionsfilter für die Länderliste.',
+      'Auto-Rotations-Umschalter und flüssige Fokusanimation beim Auswählen eines Landes.'
+    ],
+    ja:[
+      '国別のライブプレイヤー分布を表示する世界地図機能を追加。',
+      '実際の国の形状と、プレイヤー数に基づく正確なヒートカラーリング。',
+      'IPベースの位置検出で自分の国をハイライト。',
+      '国リストの検索と地域フィルター。',
+      '自動回転トグルと、国選択時のスムーズなフォーカスアニメーション。'
+    ],
+    es:[
+      'Añadida función de Globo Mundial que muestra la distribución en vivo de jugadores por país.',
+      'Formas reales de países con coloreado de calor preciso según el número de jugadores.',
+      'Detección de ubicación basada en IP para resaltar tu propio país.',
+      'Búsqueda y filtro por región para la lista de países.',
+      'Interruptor de auto-rotación y animación de enfoque suave al seleccionar un país.'
+    ],
+    tr:[
+      'Ülkelere göre canlı oyuncu dağılımını gösteren Dünya Küresi özelliği eklendi.',
+      'Oyuncu sayısına göre doğru ısı renklendirmesiyle gerçek ülke şekilleri.',
+      'Kendi ülkenizi vurgulamak için IP tabanlı konum algılama.',
+      'Ülke listesi için arama ve bölge filtresi.',
+      'Otomatik dönüş düğmesi ve bir ülke seçildiğinde akıcı odak animasyonu.'
+    ],
+    pt:[
+      'Adicionada funcionalidade de Globo Mundial que mostra a distribuição ao vivo de jogadores por país.',
+      'Formas reais de países com coloração de calor precisa com base no número de jogadores.',
+      'Deteção de localização baseada em IP para destacar o seu próprio país.',
+      'Pesquisa e filtro por região para a lista de países.',
+      'Interruptor de rotação automática e animação de foco suave ao selecionar um país.'
+    ]
+  },
   { v:'3.1.2', date:'2026-10-24',
-    en:['A lot of new things have been added.'] },
+    en:[
+      'Major performance improvements on startup and page switching.',
+      'Reduced memory usage of background effects and particle systems.',
+      'Smoother scrolling in long lists (games, changelog, settings).',
+      'Fixed occasional stutter when opening the settings page.'
+    ],
+    zh:[
+      '启动与页面切换性能大幅提升。',
+      '降低背景特效与粒子系统的内存占用。',
+      '长列表（游戏、更新日志、设置）滚动更流畅。',
+      '修复打开设置页时偶发的卡顿。'
+    ],
+    ru:[
+      'Значительные улучшения производительности при запуске и переключении страниц.',
+      'Снижено потребление памяти фоновыми эффектами и системами частиц.',
+      'Более плавная прокрутка длинных списков (игры, журнал, настройки).',
+      'Исправлена периодическая задержка при открытии страницы настроек.'
+    ],
+    de:[
+      'Große Leistungsverbesserungen beim Start und Seitenwechsel.',
+      'Geringerer Speicherverbrauch von Hintergrundeffekten und Partikelsystemen.',
+      'Flüssigeres Scrollen in langen Listen (Spiele, Changelog, Einstellungen).',
+      'Gelegentliches Ruckeln beim Öffnen der Einstellungsseite behoben.'
+    ],
+    ja:[
+      '起動とページ切り替えのパフォーマンスを大幅に向上。',
+      '背景エフェクトとパーティクルシステムのメモリ使用量を削減。',
+      '長いリスト（ゲーム、更新ログ、設定）のスクロールをよりスムーズに。',
+      '設定ページを開くときの時折のカクつきを修正。'
+    ],
+    es:[
+      'Grandes mejoras de rendimiento en el inicio y el cambio de páginas.',
+      'Reducido el uso de memoria de los efectos de fondo y sistemas de partículas.',
+      'Desplazamiento más fluido en listas largas (juegos, registro de cambios, ajustes).',
+      'Corregido el tartamudeo ocasional al abrir la página de ajustes.'
+    ],
+    tr:[
+      'Başlatma ve sayfa değiştirmede büyük performans iyileştirmeleri.',
+      'Arka plan efektleri ve parçacık sistemlerinin bellek kullanımı azaltıldı.',
+      'Uzun listelerde (oyunlar, güncelleme günlüğü, ayarlar) daha akıcı kaydırma.',
+      'Ayarlar sayfası açılırken ara sıra oluşan takılma düzeltildi.'
+    ],
+    pt:[
+      'Grandes melhorias de desempenho no arranque e na mudança de páginas.',
+      'Reduzido o uso de memória dos efeitos de fundo e sistemas de partículas.',
+      'Deslocamento mais fluido em listas longas (jogos, registo de alterações, definições).',
+      'Corrigido o engasgamento ocasional ao abrir a página de definições.'
+    ]
+  },
   { v:'3.1.1', date:'2026-10-08',
-    en:['Fixed announcements issue.'] },
+    en:[
+      'Fixed announcements panel not opening correctly in some cases.',
+      'Improved reliability of the notification badge on the top bar.'
+    ],
+    zh:[
+      '修复部分情况下公告面板无法正确打开的问题。',
+      '提升顶栏通知徽章的可靠性。'
+    ],
+    ru:[
+      'Исправлено некорректное открытие панели объявлений в некоторых случаях.',
+      'Повышена надёжность бейджа уведомлений на верхней панели.'
+    ],
+    de:[
+      'Behoben, dass das Ankündigungsfenster in manchen Fällen nicht korrekt geöffnet wurde.',
+      'Zuverlässigkeit des Benachrichtigungs-Badges in der oberen Leiste verbessert.'
+    ],
+    ja:[
+      '一部のケースでお知らせパネルが正しく開かない問題を修正。',
+      'トップバーの通知バッジの信頼性を向上。'
+    ],
+    es:[
+      'Corregido que el panel de anuncios no se abría correctamente en algunos casos.',
+      'Mejorada la fiabilidad de la insignia de notificación en la barra superior.'
+    ],
+    tr:[
+      'Bazı durumlarda duyuru panelinin doğru açılmaması sorunu düzeltildi.',
+      'Üst çubuktaki bildirim rozetinin güvenilirliği artırıldı.'
+    ],
+    pt:[
+      'Corrigido o painel de anúncios que não abria corretamente em alguns casos.',
+      'Melhorada a fiabilidade do crachá de notificação na barra superior.'
+    ]
+  },
   { v:'3.1.0', date:'2026-10-08',
-    en:['Faster startup and smoother navigation throughout the launcher.',
-        'Added a game submission entry so you can send in games directly.',
-        'Added an Announcements section to keep you up to date with the latest news.'] },
+    en:[
+      'Faster startup and smoother navigation throughout the launcher.',
+      'Added a game submission entry so you can request new games directly.',
+      'Added an Announcements section to keep you up to date with the latest news.',
+      'Improved handling of very long key strings on the login page.'
+    ],
+    zh:[
+      '启动更快，整个启动器导航更流畅。',
+      '新增游戏提交入口，可直接请求新游戏。',
+      '新增公告区域，及时了解最新消息。',
+      '改进登录页对超长密钥的处理。'
+    ],
+    ru:[
+      'Более быстрый запуск и более плавная навигация по всему лаунчеру.',
+      'Добавлена возможность отправлять запросы на новые игры.',
+      'Добавлен раздел объявлений для актуальных новостей.',
+      'Улучшена обработка очень длинных ключей на странице входа.'
+    ],
+    de:[
+      'Schnellerer Start und flüssigere Navigation im gesamten Launcher.',
+      'Eintrag zur Spielvorschläge hinzugefügt, um neue Spiele direkt anzufordern.',
+      'Ankündigungsbereich hinzugefügt, um über die neuesten Nachrichten informiert zu bleiben.',
+      'Verbesserte Handhabung sehr langer Schlüsselzeichenfolgen auf der Anmeldeseite.'
+    ],
+    ja:[
+      '起動が速くなり、ランチャー全体のナビゲーションがよりスムーズに。',
+      '新しいゲームを直接リクエストできるゲーム投稿エントリを追加。',
+      '最新ニュースを確認できるお知らせセクションを追加。',
+      'ログインページでの非常に長いキー文字列の処理を改善。'
+    ],
+    es:[
+      'Inicio más rápido y navegación más fluida en todo el launcher.',
+      'Añadida entrada de envío de juegos para solicitar nuevos juegos directamente.',
+      'Añadida sección de Anuncios para mantenerte al día con las últimas noticias.',
+      'Mejorado el manejo de cadenas de clave muy largas en la página de inicio de sesión.'
+    ],
+    tr:[
+      'Daha hızlı başlatma ve launcher genelinde daha akıcı navigasyon.',
+      'Yeni oyunları doğrudan talep edebilmeniz için oyun gönderimi girişi eklendi.',
+      'En son haberlerden haberdar olmanız için Duyurular bölümü eklendi.',
+      'Giriş sayfasında çok uzun anahtar dizelerinin işlenmesi iyileştirildi.'
+    ],
+    pt:[
+      'Arranque mais rápido e navegação mais fluida em todo o launcher.',
+      'Adicionada entrada de submissão de jogos para pedir novos jogos diretamente.',
+      'Adicionada secção de Anúncios para se manter atualizado com as últimas notícias.',
+      'Melhorado o tratamento de cadeias de chave muito longas na página de início de sessão.'
+    ]
+  },
   { v:'3.0.0', date:'2026-10-05',
-    en:['Noticeably faster startup and a more responsive launcher overall.'] },
+    en:[
+      'Noticeably faster startup and a more responsive launcher overall.',
+      'Reworked internal architecture for better future expandability.'
+    ],
+    zh:[
+      '启动明显更快，整体响应更灵敏。',
+      '重构内部架构，便于未来扩展。'
+    ],
+    ru:[
+      'Заметно более быстрый запуск и более отзывчивый лаунчер в целом.',
+      'Переработана внутренняя архитектура для лучшей расширяемости в будущем.'
+    ],
+    de:[
+      'Deutlich schnellerer Start und insgesamt reaktionsschnellerer Launcher.',
+      'Interne Architektur überarbeitet für bessere zukünftige Erweiterbarkeit.'
+    ],
+    ja:[
+      '起動が明らかに速くなり、ランチャー全体の応答性が向上。',
+      '将来の拡張性を高めるために内部アーキテクチャを再構築。'
+    ],
+    es:[
+      'Inicio notablemente más rápido y un launcher más receptivo en general.',
+      'Arquitectura interna reelaborada para una mejor expandibilidad futura.'
+    ],
+    tr:[
+      'Gözle görülür şekilde daha hızlı başlatma ve genel olarak daha duyarlı bir launcher.',
+      'Gelecekteki genişletilebilirlik için iç mimari yeniden çalışıldı.'
+    ],
+    pt:[
+      'Arranque notavelmente mais rápido e um launcher mais responsivo no geral.',
+      'Arquitetura interna reformulada para melhor expandibilidade futura.'
+    ]
+  },
   { v:'2.2.0', date:'2026-10-03',
-    en:['The login page now matches the dashboard with the same frosted glass look.',
-        'A fresh graphite dark theme with blue accents replaces the old purple palette.',
-        'Softer, blurred backgrounds on toasts, settings, renewal and detail pages.',
-        'Toasts now appear at the bottom centre, and the back button on Buy Now / Renew has a smooth animation.'] },
+    en:[
+      'The login page now matches the dashboard with the same frosted glass look.',
+      'A fresh graphite dark theme with blue accents replaces the old purple palette.',
+      'Softer, blurred backgrounds on toasts, settings, renewal and detail pages.',
+      'Toasts now appear at the bottom centre.',
+      'The back button on Buy Now / Renew pages has a smooth animation.'
+    ],
+    zh:[
+      '登录页现与仪表盘统一为磨砂玻璃风格。',
+      '全新石墨深色主题搭配蓝色强调色，取代旧紫色调。',
+      '提示、设置、续费与详情页背景更柔和模糊。',
+      '提示现显示在底部中央。',
+      '立即购买 / 续费页的返回按钮增加平滑动画。'
+    ],
+    ru:[
+      'Страница входа теперь соответствует панели с тем же эффектом матового стекла.',
+      'Новая графитовая тёмная тема с синими акцентами заменяет старую фиолетовую палитру.',
+      'Более мягкие размытые фоны на тостах, настройках, продлении и страницах деталей.',
+      'Тосты теперь появляются внизу по центру.',
+      'Кнопка «Назад» на страницах «Купить сейчас» / «Продлить» имеет плавную анимацию.'
+    ],
+    de:[
+      'Die Anmeldeseite passt jetzt zum Dashboard mit dem gleichen Milchglas-Look.',
+      'Ein frisches Graphit-Dunkel-Theme mit blauen Akzenten ersetzt die alte Lila-Palette.',
+      'Weichere, unscharfe Hintergründe bei Toasts, Einstellungen, Verlängerung und Detailseiten.',
+      'Toasts erscheinen jetzt unten in der Mitte.',
+      'Der Zurück-Button auf den Seiten „Jetzt kaufen“ / „Verlängern“ hat eine flüssige Animation.'
+    ],
+    ja:[
+      'ログインページがダッシュボードと同じフロストガラス調に統一されました。',
+      '古い紫のパレットに代わり、青アクセントの新しいグラファイトダークテーマを採用。',
+      'トースト、設定、更新、詳細ページの背景をより柔らかくぼかしました。',
+      'トーストが下部中央に表示されるようになりました。',
+      '今すぐ購入 / 更新ページの戻るボタンにスムーズなアニメーションを追加。'
+    ],
+    es:[
+      'La página de inicio de sesión ahora coincide con el panel con el mismo aspecto de cristal esmerilado.',
+      'Un nuevo tema oscuro de grafito con acentos azules reemplaza la antigua paleta púrpura.',
+      'Fondos más suaves y difuminados en toasts, ajustes, renovación y páginas de detalle.',
+      'Los toasts ahora aparecen en el centro inferior.',
+      'El botón Atrás en las páginas Comprar ahora / Renovar tiene una animación suave.'
+    ],
+    tr:[
+      'Giriş sayfası artık panoyla aynı buzlu cam görünümüne sahip.',
+      'Eski mor paletin yerini mavi vurgulu taze grafit koyu tema aldı.',
+      'Toast’lar, ayarlar, yenileme ve detay sayfalarında daha yumuşak, bulanık arka planlar.',
+      'Toast’lar artık alt ortada görünüyor.',
+      'Şimdi Satın Al / Yenile sayfalarındaki geri düğmesinin akıcı bir animasyonu var.'
+    ],
+    pt:[
+      'A página de início de sessão agora corresponde ao painel com o mesmo aspeto de vidro fosco.',
+      'Um novo tema escuro de grafite com acentos azuis substitui a antiga paleta roxa.',
+      'Fundos mais suaves e desfocados em toasts, definições, renovação e páginas de detalhe.',
+      'Os toasts passam a aparecer no centro inferior.',
+      'O botão Voltar nas páginas Comprar agora / Renovar tem uma animação suave.'
+    ]
+  },
   { v:'2.1.0', date:'2026-03-01',
-    en:['No more blank space at the bottom of the window on 80% or 90% Windows scaling.',
-        'The Buy Now button on the dashboard is now fully visible, no longer hidden behind the discount badge.',
-        'Your wishlisted games now appear first in All Games, marked with a heart.',
-        'Games you don\'t own yet now show a proper Buy Now button on their detail page.',
-        'A redesigned Renew page with clearer key grouping, plan previews and status.'] },
+    en:[
+      'No more blank space at the bottom of the window on 80% or 90% Windows scaling.',
+      'The Buy Now button on the dashboard is now fully visible, no longer hidden behind the discount badge.',
+      'Your wishlisted games now appear first in All Games, marked with a heart.',
+      'Games you don\'t own yet now show a proper Buy Now button on their detail page.',
+      'A redesigned Renew page with clearer key grouping, plan previews and status.'
+    ],
+    zh:[
+      '修复 Windows 80% / 90% 缩放时窗口底部空白问题。',
+      '仪表盘「立即购买」按钮完全可见，不再被折扣徽章遮挡。',
+      '愿望单游戏现在优先显示在「全部游戏」中，并带心形标记。',
+      '尚未拥有的游戏在详情页显示正确的「立即购买」按钮。',
+      '续费页重新设计，密钥分组、套餐预览与状态更清晰。'
+    ],
+    ru:[
+      'Больше нет пустого пространства внизу окна при масштабировании Windows 80% или 90%.',
+      'Кнопка «Купить сейчас» на панели теперь полностью видна и не скрыта за бейджем скидки.',
+      'Игры из списка желаемого теперь отображаются первыми во «Всех играх» с пометкой сердца.',
+      'Игры, которыми вы ещё не владеете, теперь показывают правильную кнопку «Купить сейчас» на странице деталей.',
+      'Переработанная страница продления с более понятной группировкой ключей, превью тарифов и статусом.'
+    ],
+    de:[
+      'Kein leerer Raum mehr am unteren Fensterrand bei 80 % oder 90 % Windows-Skalierung.',
+      'Der „Jetzt kaufen“-Button im Dashboard ist jetzt vollständig sichtbar und nicht mehr hinter dem Rabatt-Badge versteckt.',
+      'Ihre Wunschlisten-Spiele erscheinen jetzt zuerst in „Alle Spiele“, markiert mit einem Herz.',
+      'Spiele, die Sie noch nicht besitzen, zeigen jetzt einen richtigen „Jetzt kaufen“-Button auf der Detailseite.',
+      'Neu gestaltete Verlängerungsseite mit klarerer Schlüsselgruppierung, Tarifvorschauen und Status.'
+    ],
+    ja:[
+      'Windowsの80%または90%スケーリング時にウィンドウ下部の空白がなくなりました。',
+      'ダッシュボードの「今すぐ購入」ボタンが完全に表示され、割引バッジに隠れなくなりました。',
+      'ウィッシュリストのゲームが「すべてのゲーム」で最初に表示され、ハートマークが付きます。',
+      'まだ所有していないゲームの詳細ページに正しい「今すぐ購入」ボタンが表示されるようになりました。',
+      'キーのグループ化、プランプレビュー、ステータスがより明確な更新ページを再設計。'
+    ],
+    es:[
+      'Ya no hay espacio en blanco en la parte inferior de la ventana con escalado de Windows al 80 % o 90 %.',
+      'El botón Comprar ahora del panel ahora es completamente visible y ya no está oculto detrás de la insignia de descuento.',
+      'Tus juegos de la lista de deseos ahora aparecen primero en Todos los juegos, marcados con un corazón.',
+      'Los juegos que aún no posees ahora muestran un botón Comprar ahora adecuado en su página de detalles.',
+      'Página de renovación rediseñada con agrupación de claves más clara, vistas previas de planes y estado.'
+    ],
+    tr:[
+      'Windows %80 veya %90 ölçeklendirmede pencerenin altında artık boş alan yok.',
+      'Paneldeki Şimdi Satın Al düğmesi artık tamamen görünür ve indirim rozetinin arkasında gizli değil.',
+      'İstek listesindeki oyunlarınız artık Tüm Oyunlar’da ilk sırada görünüyor ve kalp ile işaretleniyor.',
+      'Henüz sahip olmadığınız oyunlar artık detay sayfalarında doğru bir Şimdi Satın Al düğmesi gösteriyor.',
+      'Daha net anahtar gruplandırması, plan önizlemeleri ve durum ile yeniden tasarlanmış Yenileme sayfası.'
+    ],
+    pt:[
+      'Já não há espaço em branco na parte inferior da janela com escalonamento do Windows a 80 % ou 90 %.',
+      'O botão Comprar agora no painel está agora totalmente visível e já não fica escondido atrás do crachá de desconto.',
+      'Os jogos da sua lista de desejos aparecem agora primeiro em Todos os jogos, marcados com um coração.',
+      'Os jogos que ainda não possui mostram agora um botão Comprar agora adequado na página de detalhes.',
+      'Página de renovação redesenhada com agrupamento de chaves mais claro, pré-visualizações de planos e estado.'
+    ]
+  },
   { v:'2.0.0', date:'2026-02-14',
-    en:['A cleaner window with no top bar — settings and the update log now open as full pages.',
-        'A brand-new settings page with language selection, light/dark/system themes and a custom theme editor.',
-        'Settings, update log and close are now available right below the login form.'] },
+    en:[
+      'A cleaner window with no top bar — settings and the update log now open as full pages.',
+      'A brand-new settings page with language selection, light/dark/system themes and a custom theme editor.',
+      'Settings, update log and close are now available right below the login form.'
+    ],
+    zh:[
+      '更干净的窗口，无顶栏——设置与更新日志现以全页打开。',
+      '全新设置页，支持语言选择、明/暗/系统主题与自定义主题编辑器。',
+      '设置、更新日志与关闭按钮现位于登录表单下方。'
+    ],
+    ru:[
+      'Более чистое окно без верхней панели — настройки и журнал обновлений теперь открываются как полные страницы.',
+      'Совершенно новая страница настроек с выбором языка, темами светлая/тёмная/системная и редактором пользовательских тем.',
+      'Настройки, журнал обновлений и закрытие теперь доступны прямо под формой входа.'
+    ],
+    de:[
+      'Ein saubereres Fenster ohne obere Leiste — Einstellungen und Update-Protokoll öffnen sich jetzt als volle Seiten.',
+      'Eine brandneue Einstellungsseite mit Sprachauswahl, Hell-/Dunkel-/System-Themes und einem benutzerdefinierten Theme-Editor.',
+      'Einstellungen, Update-Protokoll und Schließen sind jetzt direkt unter dem Anmeldeformular verfügbar.'
+    ],
+    ja:[
+      'トップバーのないよりクリーンなウィンドウ — 設定と更新ログが全ページで開くようになりました。',
+      '言語選択、ライト/ダーク/システムテーマ、カスタムテーマエディタを備えた全新設定ページ。',
+      '設定、更新ログ、閉じるがログインフォームのすぐ下に表示されるようになりました。'
+    ],
+    es:[
+      'Una ventana más limpia sin barra superior: los ajustes y el registro de actualizaciones ahora se abren como páginas completas.',
+      'Una página de ajustes completamente nueva con selección de idioma, temas claro/oscuro/sistema y un editor de temas personalizados.',
+      'Ajustes, registro de actualizaciones y cerrar están ahora disponibles justo debajo del formulario de inicio de sesión.'
+    ],
+    tr:[
+      'Üst çubuksuz daha temiz bir pencere — ayarlar ve güncelleme günlüğü artık tam sayfa olarak açılıyor.',
+      'Dil seçimi, açık/koyu/sistem temaları ve özel tema düzenleyici içeren yepyeni bir ayarlar sayfası.',
+      'Ayarlar, güncelleme günlüğü ve kapatma artık giriş formunun hemen altında mevcut.'
+    ],
+    pt:[
+      'Uma janela mais limpa sem barra superior — as definições e o registo de atualizações passam a abrir como páginas completas.',
+      'Uma página de definições completamente nova com seleção de idioma, temas claro/escuro/sistema e um editor de temas personalizados.',
+      'Definições, registo de atualizações e fechar estão agora disponíveis mesmo por baixo do formulário de início de sessão.'
+    ]
+  },
   { v:'1.9.0', date:'2025-12-03',
-    en:['Key validation no longer freezes the login screen.',
-        'You can now paste your key or simply press Enter to submit.'] },
+    en:[
+      'Key validation no longer freezes the login screen.',
+      'You can now paste your key or simply press Enter to submit.'
+    ],
+    zh:[
+      '密钥验证不再冻结登录界面。',
+      '现在可以粘贴密钥或直接按 Enter 提交。'
+    ],
+    ru:[
+      'Проверка ключа больше не зависает на экране входа.',
+      'Теперь можно вставить ключ или просто нажать Enter для отправки.'
+    ],
+    de:[
+      'Die Schlüsselvalidierung friert den Anmeldebildschirm nicht mehr ein.',
+      'Sie können jetzt Ihren Schlüssel einfügen oder einfach Enter drücken, um abzusenden.'
+    ],
+    ja:[
+      'キー検証でログイン画面がフリーズしなくなりました。',
+      'キーを貼り付けるか、Enterキーを押すだけで送信できるようになりました。'
+    ],
+    es:[
+      'La validación de la clave ya no congela la pantalla de inicio de sesión.',
+      'Ahora puedes pegar tu clave o simplemente pulsar Enter para enviar.'
+    ],
+    tr:[
+      'Anahtar doğrulama artık giriş ekranını dondurmuyor.',
+      'Artık anahtarınızı yapıştırabilir veya göndermek için Enter’a basabilirsiniz.'
+    ],
+    pt:[
+      'A validação da chave já não congela o ecrã de início de sessão.',
+      'Agora pode colar a sua chave ou simplesmente premir Enter para enviar.'
+    ]
+  },
   { v:'1.8.0', date:'2025-10-21',
-    en:['A redesigned dashboard with a sidebar and a live licence countdown.',
-        'Injection results are now shown as clear on-screen notifications.'] },
+    en:[
+      'A redesigned dashboard with a sidebar and a live licence countdown.',
+      'Injection results are now shown as clear on-screen notifications.'
+    ],
+    zh:[
+      '重新设计的仪表盘，带侧边栏与实时许可倒计时。',
+      '注入结果现在以清晰的屏幕通知显示。'
+    ],
+    ru:[
+      'Переработанная панель с боковой панелью и живым обратным отсчётом лицензии.',
+      'Результаты инъекции теперь отображаются как понятные уведомления на экране.'
+    ],
+    de:[
+      'Neu gestaltetes Dashboard mit Seitenleiste und Live-Lizenz-Countdown.',
+      'Injektionsergebnisse werden jetzt als klare Bildschirmbenachrichtigungen angezeigt.'
+    ],
+    ja:[
+      'サイドバーとライセンスのライブカウントダウンを備えた再設計されたダッシュボード。',
+      'インジェクション結果が明確な画面上の通知として表示されるようになりました。'
+    ],
+    es:[
+      'Panel rediseñado con barra lateral y cuenta regresiva de licencia en vivo.',
+      'Los resultados de inyección ahora se muestran como notificaciones claras en pantalla.'
+    ],
+    tr:[
+      'Kenar çubuğu ve canlı lisans geri sayımı olan yeniden tasarlanmış panel.',
+      'Enjeksiyon sonuçları artık net ekran bildirimleri olarak gösteriliyor.'
+    ],
+    pt:[
+      'Painel redesenhado com barra lateral e contagem regressiva de licença ao vivo.',
+      'Os resultados da injeção passam a ser mostrados como notificações claras no ecrã.'
+    ]
+  },
   { v:'1.7.0', date:'2025-09-08',
-    en:['Choose from eight interface languages.',
-        'Light and dark themes for both the login page and the dashboard.'] },
+    en:[
+      'Choose from eight interface languages.',
+      'Light and dark themes for both the login page and the dashboard.'
+    ],
+    zh:[
+      '可选择八种界面语言。',
+      '登录页与仪表盘均支持明暗主题。'
+    ],
+    ru:[
+      'Выбор из восьми языков интерфейса.',
+      'Светлая и тёмная темы для страницы входа и панели.'
+    ],
+    de:[
+      'Auswahl aus acht Schnittstellensprachen.',
+      'Helle und dunkle Themes für Anmeldeseite und Dashboard.'
+    ],
+    ja:[
+      '8つのインターフェース言語から選択可能。',
+      'ログインページとダッシュボードの両方でライト/ダークテーマに対応。'
+    ],
+    es:[
+      'Elige entre ocho idiomas de interfaz.',
+      'Temas claro y oscuro tanto para la página de inicio de sesión como para el panel.'
+    ],
+    tr:[
+      'Sekiz arayüz dilinden birini seçin.',
+      'Hem giriş sayfası hem de panel için açık ve koyu temalar.'
+    ],
+    pt:[
+      'Escolha entre oito idiomas de interface.',
+      'Temas claro e escuro tanto para a página de início de sessão como para o painel.'
+    ]
+  },
   { v:'1.6.0', date:'2025-07-30',
-    en:['First release as a single-file app.'] }
+    en:[
+      'First release as a single-file app.'
+    ],
+    zh:[
+      '作为单文件应用的首次发布。'
+    ],
+    ru:[
+      'Первый релиз в виде однофайлового приложения.'
+    ],
+    de:[
+      'Erste Veröffentlichung als Einzeldatei-App.'
+    ],
+    ja:[
+      '単一ファイルアプリとしての初回リリース。'
+    ],
+    es:[
+      'Primera versión como aplicación de un solo archivo.'
+    ],
+    tr:[
+      'Tek dosyalı uygulama olarak ilk sürüm.'
+    ],
+    pt:[
+      'Primeira versão como aplicação de ficheiro único.'
+    ]
+  }
 ];
+
 /* ── 自定义语言：保存在程序运行目录的 language 文件夹（每种语言一个 <id>.json）──
    JS → 宿主：UI_LANGFILE:<id>\x1f<文件内容>   写入 language\<id>.json
               UI_LANGDEL:<id>                    删除 language\<id>.json
