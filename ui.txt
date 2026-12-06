@@ -2623,7 +2623,73 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.4', date:'2026-12-05', tag:'latest',
+  { v:'3.2.5', date:'2026-12-06', tag:'latest',
+    en:[
+      'Added a themed Find in page bar (Ctrl+F / F3) that replaces the browser find UI, with match case, prev/next and in-page highlights.',
+      'Added a themed download tray with progress, pause/resume, cancel, open file and show-in-folder actions.',
+      'Find bar and download cards follow light/dark theme tokens and Fluent glass styling.',
+      'Keyboard flow: Enter / Shift+Enter / F3 to cycle matches; Esc closes the find bar.',
+      'Download cards report speed and remaining time, and dismiss cleanly when finished or cancelled.',
+      'Minor stability and layout polish around overlays that sit above the store UI.'
+    ],
+    zh:[
+      '新增主题化「在页面中查找」栏（Ctrl+F / F3），替代浏览器自带查找，支持区分大小写、上一个/下一个与页内高亮。',
+      '新增主题化下载托盘，支持进度、暂停/继续、取消、打开文件与在文件夹中显示。',
+      '查找栏与下载卡片跟随明暗主题变量与 Fluent 玻璃风格。',
+      '键盘操作：Enter / Shift+Enter / F3 切换匹配项，Esc 关闭查找栏。',
+      '下载卡片显示速度与剩余时间，完成或取消后可干净关闭。',
+      '优化覆盖在商店界面之上的浮层稳定性与布局。'
+    ],
+    ru:[
+      'Добавлена тематическая панель «Найти на странице» (Ctrl+F / F3) вместо системного поиска, с учётом регистра, назад/вперёд и подсветкой.',
+      'Добавлен тематический лоток загрузок с прогрессом, паузой/продолжением, отменой, открытием файла и показом в папке.',
+      'Панель поиска и карточки загрузок следуют светлой/тёмной теме и Fluent-стеклу.',
+      'Клавиатура: Enter / Shift+Enter / F3 — переключение совпадений; Esc закрывает поиск.',
+      'Карточки загрузок показывают скорость и оставшееся время и корректно закрываются.',
+      'Улучшена стабильность и вёрстка оверлеев поверх интерфейса магазина.'
+    ],
+    de:[
+      'Themige „Auf Seite suchen“-Leiste (Ctrl+F / F3) ersetzt die Browser-Suche, inkl. Groß-/Kleinschreibung, vorher/nächster und Hervorhebung.',
+      'Themiges Download-Tray mit Fortschritt, Pause/Fortsetzen, Abbrechen, Datei öffnen und im Ordner zeigen.',
+      'Suchleiste und Download-Karten folgen Hell-/Dunkel-Tokens und Fluent-Glas.',
+      'Tastatur: Enter / Shift+Enter / F3 wechselt Treffer; Esc schließt die Suche.',
+      'Download-Karten zeigen Geschwindigkeit und Restzeit und schließen sauber.',
+      'Stabilität und Layout von Overlays über der Shop-Oberfläche verbessert.'
+    ],
+    ja:[
+      'ブラウザ標準の検索の代わりに、テーマ対応のページ内検索バー（Ctrl+F / F3）を追加。大文字小文字の区別、前へ/次へ、ハイライトに対応。',
+      '進捗・一時停止/再開・キャンセル・ファイルを開く・フォルダーで表示に対応したテーマ付きダウンロードトレイを追加。',
+      '検索バーとダウンロードカードはライト/ダークのテーマ変数と Fluent ガラスに追従。',
+      'キーボード: Enter / Shift+Enter / F3 で一致を移動、Esc で検索バーを閉じる。',
+      'ダウンロードカードは速度と残り時間を表示し、完了・キャンセル後にきれいに閉じる。',
+      'ストア UI 上のオーバーレイの安定性とレイアウトを調整。'
+    ],
+    es:[
+      'Barra temática «Buscar en la página» (Ctrl+F / F3) que sustituye la búsqueda del navegador, con mayúsculas, anterior/siguiente y resaltado.',
+      'Bandeja de descargas temática con progreso, pausa/reanudar, cancelar, abrir archivo y mostrar en carpeta.',
+      'La barra de búsqueda y las tarjetas de descarga siguen el tema claro/oscuro y el estilo cristal Fluent.',
+      'Teclado: Enter / Shift+Enter / F3 para recorrer coincidencias; Esc cierra la búsqueda.',
+      'Las tarjetas muestran velocidad y tiempo restante y se cierran limpiamente.',
+      'Mejoras de estabilidad y diseño de superposiciones sobre la tienda.'
+    ],
+    tr:[
+      'Tarayıcı aramasının yerine geçen temalı «Sayfada bul» çubuğu (Ctrl+F / F3); büyük/küçük harf, önceki/sonraki ve vurgulama.',
+      'İlerleme, duraklat/sürdür, iptal, dosyayı aç ve klasörde göster destekli temalı indirme tepsisi.',
+      'Arama çubuğu ve indirme kartları açık/koyu tema ve Fluent cam stiline uyum sağlar.',
+      'Klavye: Enter / Shift+Enter / F3 eşleşmeler arasında gezer; Esc aramayı kapatır.',
+      'İndirme kartları hız ve kalan süreyi gösterir, bitince veya iptalde düzgün kapanır.',
+      'Mağaza arayüzü üzerindeki katmanların kararlılığı ve düzeni iyileştirildi.'
+    ],
+    pt:[
+      'Barra temática «Localizar na página» (Ctrl+F / F3) no lugar da pesquisa do browser, com maiúsculas, anterior/seguinte e destaque.',
+      'Tabuleiro de transferências temático com progresso, pausar/retomar, cancelar, abrir ficheiro e mostrar na pasta.',
+      'A barra de pesquisa e os cartões de transferência seguem o tema claro/escuro e o vidro Fluent.',
+      'Teclado: Enter / Shift+Enter / F3 percorre correspondências; Esc fecha a pesquisa.',
+      'Os cartões mostram velocidade e tempo restante e fecham de forma limpa.',
+      'Melhor estabilidade e layout dos overlays sobre a loja.'
+    ]
+  },
+{ v:'3.2.4', date:'2026-12-05',
     en:[
       'Completely redesigned Update Log with GitHub-style contribution heatmap and green-dot timeline.',
       'Added 24-hour activity trend chart when clicking a country on the World Globe.',
