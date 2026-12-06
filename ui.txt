@@ -676,6 +676,42 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .ui-log-item{display:flex;gap:9px;font-size:12.5px;color:var(--ui-text-dim)}
 .ui-log-item::before{content:'';width:4px;height:4px;border-radius:50%;flex-shrink:0;
   background:var(--ui-accent);margin-top:7px}
+/* ---- themed find-in-page (Ctrl+F) and download tray: replace the browser's own find bar / download flyout ---- */
+.sl-find{position:fixed;top:14px;right:18px;z-index:2147483250;display:flex;align-items:center;gap:4px;padding:6px 7px 6px 12px;border-radius:14px;
+  background:var(--surface-solid,#15171e);border:1px solid var(--border-2,rgba(255,255,255,.2));box-shadow:0 14px 40px rgba(0,0,0,.45);color:var(--text,#fff);font-size:13px;
+  opacity:0;transform:translateY(-12px) scale(.98);pointer-events:none;transition:opacity .16s ease,transform .22s cubic-bezier(.2,.8,.2,1),border-color .15s,box-shadow .15s}
+.sl-find.on{opacity:1;transform:none;pointer-events:auto}
+.sl-find:focus-within{border-color:var(--accent,#3b82f6);box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 0 3px var(--accent-soft,rgba(59,130,246,.16))}
+.sl-find.none:focus-within{border-color:var(--err,#ef4444);box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 0 3px rgba(239,68,68,.18)}
+.sl-find>svg{width:15px;height:15px;flex:none;color:var(--text-3,rgba(255,255,255,.5));margin-right:4px}
+.sl-find input{width:200px;height:30px;padding:0 6px;border:0 !important;outline:0;background:transparent !important;box-shadow:none !important;color:inherit;font:inherit;border-radius:0 !important}
+.sl-find input::placeholder{color:var(--text-3,rgba(255,255,255,.5))}
+.sl-find-n{min-width:56px;text-align:right;font-size:12px;color:var(--text-3,rgba(255,255,255,.5));font-variant-numeric:tabular-nums;padding-right:4px}
+.sl-find.none .sl-find-n{color:var(--err,#ef4444)}
+.sl-find-sep{width:1px;height:18px;margin:0 3px;background:var(--border,rgba(255,255,255,.12))}
+.sl-find-b{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:var(--text-2,rgba(255,255,255,.75));transition:background .12s,color .12s}
+.sl-find-b svg{width:15px;height:15px}.sl-find-b:hover{background:var(--surface-2,rgba(255,255,255,.09));color:var(--text,#fff)}
+.sl-find-b.on{background:var(--accent-soft,rgba(59,130,246,.16));color:var(--accent,#3b82f6)}.sl-find-b:disabled{opacity:.35;pointer-events:none}
+::highlight(sl-find){background-color:color-mix(in srgb,var(--accent,#3b82f6) 36%,transparent);color:inherit}
+::highlight(sl-find-cur){background-color:var(--accent,#3b82f6);color:#fff}
+.sl-dl{position:fixed;right:18px;bottom:18px;z-index:2147483240;width:min(360px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.sl-dl-card{pointer-events:auto;padding:12px 14px;border-radius:14px;background:var(--surface-solid,#15171e);border:1px solid var(--border-2,rgba(255,255,255,.2));box-shadow:0 14px 40px rgba(0,0,0,.45);color:var(--text,#fff);animation:slDlIn .3s cubic-bezier(.2,.8,.2,1);transition:opacity .25s,transform .25s}
+.sl-dl-card.out{opacity:0;transform:translateX(18px)}
+@keyframes slDlIn{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.sl-dl-top{display:flex;align-items:center;gap:10px}
+.sl-dl-ico{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft,rgba(59,130,246,.16));color:var(--accent,#3b82f6)}.sl-dl-ico svg{width:17px;height:17px}
+.sl-dl-card.done .sl-dl-ico{background:rgba(16,185,129,.16);color:var(--ok,#10b981)}.sl-dl-card.fail .sl-dl-ico{background:rgba(239,68,68,.16);color:var(--err,#ef4444)}
+.sl-dl-txt{flex:1;min-width:0}.sl-dl-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-dl-sub{margin-top:1px;font-size:11.5px;color:var(--text-3,rgba(255,255,255,.5));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.sl-dl-x{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--text-3,rgba(255,255,255,.5))}.sl-dl-x:hover{background:var(--surface-2,rgba(255,255,255,.09));color:var(--text,#fff)}.sl-dl-x svg{width:13px;height:13px}
+.sl-dl-bar{height:5px;margin-top:10px;border-radius:3px;overflow:hidden;background:var(--surface-3,rgba(255,255,255,.12))}
+.sl-dl-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--accent,#3b82f6),var(--accent-2,#60a5fa));transition:width .25s linear}
+.sl-dl-card.done .sl-dl-bar i{background:var(--ok,#10b981);width:100% !important}.sl-dl-card.fail .sl-dl-bar i{background:var(--err,#ef4444)}.sl-dl-card.paused .sl-dl-bar i{background:var(--text-3,rgba(255,255,255,.5))}
+.sl-dl-card.wait .sl-dl-bar i{width:35% !important;animation:slDlInd 1.1s ease-in-out infinite}@keyframes slDlInd{0%{margin-left:-35%}100%{margin-left:100%}}
+.sl-dl-act{display:flex;gap:6px;margin-top:10px}
+.sl-dl-btn{height:28px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:600;color:var(--text,#fff);background:var(--surface-2,rgba(255,255,255,.09));border:1px solid var(--border-2,rgba(255,255,255,.2));transition:filter .12s}
+.sl-dl-btn:hover{filter:brightness(1.18)}.sl-dl-btn.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#3b82f6),var(--accent-2,#60a5fa))}
+@media (prefers-reduced-motion:reduce){.sl-find,.sl-dl-card,.sl-dl-bar i{transition:none !important;animation:none !important}}
 /* ---- update log: GitHub-style contribution heatmap + green-dot timeline ---- */
 #uiChangelogView{--g0:rgba(127,127,127,.16);--g1:#0e4429;--g2:#006d32;--g3:#26a641;--g4:#39d353}
 :root[data-theme="light"] #uiChangelogView{--g0:rgba(0,0,0,.07);--g1:#9be9a8;--g2:#40c463;--g3:#30a14e;--g4:#216e39}
@@ -1864,7 +1900,7 @@ function uiFlagSvg(code){
 }
 
 var UI_T = {
-  en:{ settings:'Settings', changelog:'Update log', gdNext:'Next', gdBack:'Back', gdSkip:'Skip', gdDone:'Got it', gdStart:'Let’s go', gdStep:'{a} / {b}', gdTry:'Try it: the highlighted area is clickable.', gdBtn:'Beginner guide', gd0t:'Welcome to STARLINE', gd0d:'Take a 1-minute tour of the app. You can skip it now and replay it any time with the compass button in the top bar.', gd1t:'Navigation', gd1d:'Use the sidebar to switch between the store, your profile, the Lucky Wheel and plugins. Games you pin to Quickplay appear below.', gd2t:'Search', gd2d:'Type a game name to filter instantly. Press Ctrl+K to open search and the FAQ from anywhere.', gd3t:'View and filter', gd3d:'Switch between cards and a list, and filter games by genre. Try it now.', gd4t:'Game cards', gd4d:'Click a card to open the game page with its description, price and the buy or launch button. Drag a card to the sidebar to pin it to Quickplay or add it to your wishlist.', gd5t:'Your profile', gd5d:'Open your profile to change your avatar and see your licenses and wishlist.', gd6t:'Top bar tools', gd6d:'Language, light or dark theme, settings, messages, announcements and the FAQ live here.', gd7t:'You are ready', gd7d:'Enjoy the store! Replay this guide any time with the compass button in the top bar.', logHeat:'{n} changes in the last year', logLess:'Less', logMore:'More', logTip:'{n} changes on {d}', logTipNone:'No updates on {d}', logOn:'Updates on {d}', logCount:'{n} changes', back:'Back', close:'Close', navMain:'Main',
+  en:{ settings:'Settings', changelog:'Update log', findPh:'Find in page', findNone:'No results', findPrev:'Previous (Shift+Enter)', findNext:'Next (Enter)', findCase:'Match case', findClose:'Close (Esc)', dlWait:'Starting…', dlOf:'{a} of {b}', dlLeft:'{t} left', dlPause:'Pause', dlResume:'Resume', dlCancel:'Cancel', dlOpen:'Open', dlShow:'Show in folder', dlDone:'Download complete', dlFail:'Download failed', dlCancelled:'Cancelled', dlPaused:'Paused', gdNext:'Next', gdBack:'Back', gdSkip:'Skip', gdDone:'Got it', gdStart:'Let’s go', gdStep:'{a} / {b}', gdTry:'Try it: the highlighted area is clickable.', gdBtn:'Beginner guide', gd0t:'Welcome to STARLINE', gd0d:'Take a 1-minute tour of the app. You can skip it now and replay it any time with the compass button in the top bar.', gd1t:'Navigation', gd1d:'Use the sidebar to switch between the store, your profile, the Lucky Wheel and plugins. Games you pin to Quickplay appear below.', gd2t:'Search', gd2d:'Type a game name to filter instantly. Press Ctrl+K to open search and the FAQ from anywhere.', gd3t:'View and filter', gd3d:'Switch between cards and a list, and filter games by genre. Try it now.', gd4t:'Game cards', gd4d:'Click a card to open the game page with its description, price and the buy or launch button. Drag a card to the sidebar to pin it to Quickplay or add it to your wishlist.', gd5t:'Your profile', gd5d:'Open your profile to change your avatar and see your licenses and wishlist.', gd6t:'Top bar tools', gd6d:'Language, light or dark theme, settings, messages, announcements and the FAQ live here.', gd7t:'You are ready', gd7d:'Enjoy the store! Replay this guide any time with the compass button in the top bar.', logHeat:'{n} changes in the last year', logLess:'Less', logMore:'More', logTip:'{n} changes on {d}', logTipNone:'No updates on {d}', logOn:'Updates on {d}', logCount:'{n} changes', back:'Back', close:'Close', navMain:'Main',
     language:'Language', languageSub:'Select the language used by the interface',
     appearance:'Appearance', appearanceSub:'Choose how STARLINE looks',
     systemTheme:'System', lightTheme:'Light', darkTheme:'Dark',
@@ -1925,7 +1961,7 @@ var UI_T = {
     c_surface4:'Surface 4', c_border:'Border', c_borderStrong:'Border strong',
     c_text:'Text', c_textDim:'Text dim', c_textMute:'Text muted',
     c_accent:'Accent', c_accentHi:'Accent bright', c_accent3:'Accent 3' },
-  zh:{ settings:'设置', changelog:'更新日志', gdNext:'下一步', gdBack:'上一步', gdSkip:'跳过', gdDone:'知道了', gdStart:'开始', gdStep:'{a} / {b}', gdTry:'试一试：高亮区域可以直接操作。', gdBtn:'新手引导', gd0t:'欢迎使用 STARLINE', gd0d:'用 1 分钟了解各项功能。现在可以跳过，之后随时点击顶部栏的指南针按钮重新查看。', gd1t:'导航', gd1d:'通过侧边栏在商店、个人资料、幸运转盘和插件之间切换。固定到快速启动的游戏会显示在下方。', gd2t:'搜索', gd2d:'输入游戏名称即可即时筛选。按 Ctrl+K 可在任何位置打开搜索和常见问题。', gd3t:'视图与筛选', gd3d:'在卡片和列表之间切换，并按类型筛选游戏。现在就试试吧。', gd4t:'游戏卡片', gd4d:'点击卡片打开游戏页面，查看介绍、价格以及购买或启动按钮。把卡片拖到侧边栏可固定到快速启动或加入心愿单。', gd5t:'个人资料', gd5d:'打开个人资料可更换头像，并查看你的授权和心愿单。', gd6t:'顶部栏工具', gd6d:'语言、明暗主题、设置、消息、公告和常见问题都在这里。', gd7t:'准备就绪', gd7d:'祝你使用愉快！随时点击顶部栏的指南针按钮重新查看本引导。', logHeat:'过去一年共 {n} 项更改', logLess:'少', logMore:'多', logTip:'{d} 有 {n} 项更改', logTipNone:'{d} 无更新', logOn:'{d} 的更新', logCount:'{n} 项更改', back:'返回', close:'关闭', navMain:'主要',
+  zh:{ settings:'设置', changelog:'更新日志', findPh:'在页面中查找', findNone:'无结果', findPrev:'上一个（Shift+Enter）', findNext:'下一个（Enter）', findCase:'区分大小写', findClose:'关闭（Esc）', dlWait:'正在开始…', dlOf:'{a} / {b}', dlLeft:'剩余 {t}', dlPause:'暂停', dlResume:'继续', dlCancel:'取消', dlOpen:'打开', dlShow:'在文件夹中显示', dlDone:'下载完成', dlFail:'下载失败', dlCancelled:'已取消', dlPaused:'已暂停', gdNext:'下一步', gdBack:'上一步', gdSkip:'跳过', gdDone:'知道了', gdStart:'开始', gdStep:'{a} / {b}', gdTry:'试一试：高亮区域可以直接操作。', gdBtn:'新手引导', gd0t:'欢迎使用 STARLINE', gd0d:'用 1 分钟了解各项功能。现在可以跳过，之后随时点击顶部栏的指南针按钮重新查看。', gd1t:'导航', gd1d:'通过侧边栏在商店、个人资料、幸运转盘和插件之间切换。固定到快速启动的游戏会显示在下方。', gd2t:'搜索', gd2d:'输入游戏名称即可即时筛选。按 Ctrl+K 可在任何位置打开搜索和常见问题。', gd3t:'视图与筛选', gd3d:'在卡片和列表之间切换，并按类型筛选游戏。现在就试试吧。', gd4t:'游戏卡片', gd4d:'点击卡片打开游戏页面，查看介绍、价格以及购买或启动按钮。把卡片拖到侧边栏可固定到快速启动或加入心愿单。', gd5t:'个人资料', gd5d:'打开个人资料可更换头像，并查看你的授权和心愿单。', gd6t:'顶部栏工具', gd6d:'语言、明暗主题、设置、消息、公告和常见问题都在这里。', gd7t:'准备就绪', gd7d:'祝你使用愉快！随时点击顶部栏的指南针按钮重新查看本引导。', logHeat:'过去一年共 {n} 项更改', logLess:'少', logMore:'多', logTip:'{d} 有 {n} 项更改', logTipNone:'{d} 无更新', logOn:'{d} 的更新', logCount:'{n} 项更改', back:'返回', close:'关闭', navMain:'主要',
     language:'语言', languageSub:'选择界面显示所使用的语言',
     appearance:'外观', appearanceSub:'选择 STARLINE 的界面风格',
     systemTheme:'跟随系统', lightTheme:'浅色', darkTheme:'深色',
@@ -1986,7 +2022,7 @@ var UI_T = {
     c_surface4:'面板 4', c_border:'边框', c_borderStrong:'边框加强',
     c_text:'正文', c_textDim:'次级文字', c_textMute:'弱化文字',
     c_accent:'强调色', c_accentHi:'强调色亮部', c_accent3:'第三强调色' },
-  ru:{ settings:'Настройки', changelog:'Журнал обновлений', gdNext:'Далее', gdBack:'Назад', gdSkip:'Пропустить', gdDone:'Понятно', gdStart:'Начать', gdStep:'{a} / {b}', gdTry:'Попробуйте: выделенную область можно нажимать.', gdBtn:'Руководство для новичков', gd0t:'Добро пожаловать в STARLINE', gd0d:'Короткий тур по приложению займёт минуту. Его можно пропустить и позже открыть снова кнопкой-компасом в верхней панели.', gd1t:'Навигация', gd1d:'Боковая панель переключает магазин, профиль, колесо удачи и плагины. Игры, закреплённые в быстром запуске, появятся ниже.', gd2t:'Поиск', gd2d:'Введите название игры, и список мгновенно отфильтруется. Ctrl+K открывает поиск и FAQ из любого места.', gd3t:'Вид и фильтры', gd3d:'Переключайтесь между карточками и списком и фильтруйте игры по жанру. Попробуйте сейчас.', gd4t:'Карточки игр', gd4d:'Нажмите на карточку, чтобы открыть страницу игры с описанием, ценой и кнопкой покупки или запуска. Перетащите карточку в боковую панель, чтобы закрепить её или добавить в желаемое.', gd5t:'Ваш профиль', gd5d:'В профиле можно сменить аватар и посмотреть лицензии и список желаемого.', gd6t:'Инструменты сверху', gd6d:'Здесь язык, светлая и тёмная тема, настройки, сообщения, объявления и FAQ.', gd7t:'Всё готово', gd7d:'Приятного использования! Руководство всегда можно открыть снова кнопкой-компасом в верхней панели.', logHeat:'{n} изменений за последний год', logLess:'Меньше', logMore:'Больше', logTip:'{n} изменений: {d}', logTipNone:'Нет обновлений: {d}', logOn:'Обновления за {d}', logCount:'{n} изм.', back:'Назад', close:'Закрыть', navMain:'Основное',
+  ru:{ settings:'Настройки', changelog:'Журнал обновлений', findPh:'Поиск на странице', findNone:'Нет результатов', findPrev:'Назад (Shift+Enter)', findNext:'Далее (Enter)', findCase:'С учётом регистра', findClose:'Закрыть (Esc)', dlWait:'Запуск…', dlOf:'{a} из {b}', dlLeft:'осталось {t}', dlPause:'Пауза', dlResume:'Продолжить', dlCancel:'Отмена', dlOpen:'Открыть', dlShow:'Показать в папке', dlDone:'Загрузка завершена', dlFail:'Ошибка загрузки', dlCancelled:'Отменено', dlPaused:'Приостановлено', gdNext:'Далее', gdBack:'Назад', gdSkip:'Пропустить', gdDone:'Понятно', gdStart:'Начать', gdStep:'{a} / {b}', gdTry:'Попробуйте: выделенную область можно нажимать.', gdBtn:'Руководство для новичков', gd0t:'Добро пожаловать в STARLINE', gd0d:'Короткий тур по приложению займёт минуту. Его можно пропустить и позже открыть снова кнопкой-компасом в верхней панели.', gd1t:'Навигация', gd1d:'Боковая панель переключает магазин, профиль, колесо удачи и плагины. Игры, закреплённые в быстром запуске, появятся ниже.', gd2t:'Поиск', gd2d:'Введите название игры, и список мгновенно отфильтруется. Ctrl+K открывает поиск и FAQ из любого места.', gd3t:'Вид и фильтры', gd3d:'Переключайтесь между карточками и списком и фильтруйте игры по жанру. Попробуйте сейчас.', gd4t:'Карточки игр', gd4d:'Нажмите на карточку, чтобы открыть страницу игры с описанием, ценой и кнопкой покупки или запуска. Перетащите карточку в боковую панель, чтобы закрепить её или добавить в желаемое.', gd5t:'Ваш профиль', gd5d:'В профиле можно сменить аватар и посмотреть лицензии и список желаемого.', gd6t:'Инструменты сверху', gd6d:'Здесь язык, светлая и тёмная тема, настройки, сообщения, объявления и FAQ.', gd7t:'Всё готово', gd7d:'Приятного использования! Руководство всегда можно открыть снова кнопкой-компасом в верхней панели.', logHeat:'{n} изменений за последний год', logLess:'Меньше', logMore:'Больше', logTip:'{n} изменений: {d}', logTipNone:'Нет обновлений: {d}', logOn:'Обновления за {d}', logCount:'{n} изм.', back:'Назад', close:'Закрыть', navMain:'Основное',
     language:'Язык', languageSub:'Выберите язык интерфейса',
     appearance:'Оформление', appearanceSub:'Как должен выглядеть STARLINE',
     systemTheme:'Системная', lightTheme:'Светлая', darkTheme:'Тёмная',
@@ -2049,7 +2085,7 @@ var UI_T = {
     c_surface4:'Поверхность 4', c_border:'Граница', c_borderStrong:'Граница сильная',
     c_text:'Текст', c_textDim:'Текст приглушённый', c_textMute:'Текст бледный',
     c_accent:'Акцент', c_accentHi:'Акцент яркий', c_accent3:'Акцент 3' },
-  de:{ settings:'Einstellungen', changelog:'Änderungsprotokoll', gdNext:'Weiter', gdBack:'Zurück', gdSkip:'Überspringen', gdDone:'Verstanden', gdStart:'Los geht’s', gdStep:'{a} / {b}', gdTry:'Probier es aus: Der markierte Bereich ist anklickbar.', gdBtn:'Einsteiger-Guide', gd0t:'Willkommen bei STARLINE', gd0d:'Eine einminütige Tour durch die App. Du kannst sie überspringen und jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', gd1t:'Navigation', gd1d:'Über die Seitenleiste wechselst du zwischen Store, Profil, Glücksrad und Plugins. Für den Schnellstart angeheftete Spiele erscheinen darunter.', gd2t:'Suche', gd2d:'Gib einen Spielnamen ein, um sofort zu filtern. Mit Strg+K öffnest du Suche und FAQ überall.', gd3t:'Ansicht und Filter', gd3d:'Wechsle zwischen Karten und Liste und filtere Spiele nach Genre. Probier es jetzt aus.', gd4t:'Spielkarten', gd4d:'Klicke eine Karte, um die Spielseite mit Beschreibung, Preis und Kauf- oder Start-Button zu öffnen. Ziehe eine Karte in die Seitenleiste, um sie anzuheften oder zur Wunschliste hinzuzufügen.', gd5t:'Dein Profil', gd5d:'Im Profil änderst du deinen Avatar und siehst Lizenzen und Wunschliste.', gd6t:'Werkzeuge oben', gd6d:'Sprache, helles oder dunkles Design, Einstellungen, Nachrichten, Ankündigungen und FAQ findest du hier.', gd7t:'Alles bereit', gd7d:'Viel Spaß! Den Guide kannst du jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', logHeat:'{n} Änderungen im letzten Jahr', logLess:'Weniger', logMore:'Mehr', logTip:'{n} Änderungen am {d}', logTipNone:'Keine Updates am {d}', logOn:'Updates am {d}', logCount:'{n} Änderungen', back:'Zurück', close:'Schließen', navMain:'Hauptmenü',
+  de:{ settings:'Einstellungen', changelog:'Änderungsprotokoll', findPh:'Auf Seite suchen', findNone:'Keine Treffer', findPrev:'Zurück (Umschalt+Enter)', findNext:'Weiter (Enter)', findCase:'Groß-/Kleinschreibung', findClose:'Schließen (Esc)', dlWait:'Wird gestartet…', dlOf:'{a} von {b}', dlLeft:'noch {t}', dlPause:'Pause', dlResume:'Fortsetzen', dlCancel:'Abbrechen', dlOpen:'Öffnen', dlShow:'Im Ordner anzeigen', dlDone:'Download abgeschlossen', dlFail:'Download fehlgeschlagen', dlCancelled:'Abgebrochen', dlPaused:'Pausiert', gdNext:'Weiter', gdBack:'Zurück', gdSkip:'Überspringen', gdDone:'Verstanden', gdStart:'Los geht’s', gdStep:'{a} / {b}', gdTry:'Probier es aus: Der markierte Bereich ist anklickbar.', gdBtn:'Einsteiger-Guide', gd0t:'Willkommen bei STARLINE', gd0d:'Eine einminütige Tour durch die App. Du kannst sie überspringen und jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', gd1t:'Navigation', gd1d:'Über die Seitenleiste wechselst du zwischen Store, Profil, Glücksrad und Plugins. Für den Schnellstart angeheftete Spiele erscheinen darunter.', gd2t:'Suche', gd2d:'Gib einen Spielnamen ein, um sofort zu filtern. Mit Strg+K öffnest du Suche und FAQ überall.', gd3t:'Ansicht und Filter', gd3d:'Wechsle zwischen Karten und Liste und filtere Spiele nach Genre. Probier es jetzt aus.', gd4t:'Spielkarten', gd4d:'Klicke eine Karte, um die Spielseite mit Beschreibung, Preis und Kauf- oder Start-Button zu öffnen. Ziehe eine Karte in die Seitenleiste, um sie anzuheften oder zur Wunschliste hinzuzufügen.', gd5t:'Dein Profil', gd5d:'Im Profil änderst du deinen Avatar und siehst Lizenzen und Wunschliste.', gd6t:'Werkzeuge oben', gd6d:'Sprache, helles oder dunkles Design, Einstellungen, Nachrichten, Ankündigungen und FAQ findest du hier.', gd7t:'Alles bereit', gd7d:'Viel Spaß! Den Guide kannst du jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', logHeat:'{n} Änderungen im letzten Jahr', logLess:'Weniger', logMore:'Mehr', logTip:'{n} Änderungen am {d}', logTipNone:'Keine Updates am {d}', logOn:'Updates am {d}', logCount:'{n} Änderungen', back:'Zurück', close:'Schließen', navMain:'Hauptmenü',
     language:'Sprache', languageSub:'Sprache der Oberfläche wählen',
     appearance:'Aussehen', appearanceSub:'So soll STARLINE aussehen',
     systemTheme:'System', lightTheme:'Hell', darkTheme:'Dunkel',
@@ -2111,7 +2147,7 @@ var UI_T = {
     c_surface4:'Fläche 4', c_border:'Rahmen', c_borderStrong:'Rahmen kräftig',
     c_text:'Text', c_textDim:'Text gedimmt', c_textMute:'Text blass',
     c_accent:'Akzent', c_accentHi:'Akzent hell', c_accent3:'Akzent 3' },
-  ja:{ settings:'設定', changelog:'更新履歴', gdNext:'次へ', gdBack:'戻る', gdSkip:'スキップ', gdDone:'わかりました', gdStart:'始める', gdStep:'{a} / {b}', gdTry:'試してみてください：ハイライト部分は操作できます。', gdBtn:'初心者ガイド', gd0t:'STARLINE へようこそ', gd0d:'1分でわかるアプリのツアーです。今はスキップして、あとで上部バーのコンパスボタンからいつでも見直せます。', gd1t:'ナビゲーション', gd1d:'サイドバーでストア、プロフィール、ラッキーホイール、プラグインを切り替えます。クイックプレイに固定したゲームは下に表示されます。', gd2t:'検索', gd2d:'ゲーム名を入力するとすぐに絞り込めます。Ctrl+K でどこからでも検索と FAQ を開けます。', gd3t:'表示とフィルター', gd3d:'カード表示とリスト表示を切り替え、ジャンルで絞り込めます。今すぐ試してみましょう。', gd4t:'ゲームカード', gd4d:'カードをクリックすると、説明・価格・購入または起動ボタンのあるゲームページが開きます。カードをサイドバーへドラッグすると、クイックプレイに固定したりウィッシュリストに追加できます。', gd5t:'プロフィール', gd5d:'プロフィールではアバターの変更や、ライセンスとウィッシュリストの確認ができます。', gd6t:'上部バーのツール', gd6d:'言語、ライト／ダークテーマ、設定、メッセージ、お知らせ、FAQ はここにあります。', gd7t:'準備完了', gd7d:'お楽しみください！このガイドは上部バーのコンパスボタンからいつでも再表示できます。', logHeat:'過去1年間で {n} 件の変更', logLess:'少ない', logMore:'多い', logTip:'{d} に {n} 件の変更', logTipNone:'{d} の更新なし', logOn:'{d} の更新', logCount:'{n} 件の変更', back:'戻る', close:'閉じる', navMain:'メイン',
+  ja:{ settings:'設定', changelog:'更新履歴', findPh:'ページ内を検索', findNone:'見つかりません', findPrev:'前へ（Shift+Enter）', findNext:'次へ（Enter）', findCase:'大文字と小文字を区別', findClose:'閉じる（Esc）', dlWait:'開始中…', dlOf:'{a} / {b}', dlLeft:'残り {t}', dlPause:'一時停止', dlResume:'再開', dlCancel:'キャンセル', dlOpen:'開く', dlShow:'フォルダーで表示', dlDone:'ダウンロード完了', dlFail:'ダウンロード失敗', dlCancelled:'キャンセル済み', dlPaused:'一時停止中', gdNext:'次へ', gdBack:'戻る', gdSkip:'スキップ', gdDone:'わかりました', gdStart:'始める', gdStep:'{a} / {b}', gdTry:'試してみてください：ハイライト部分は操作できます。', gdBtn:'初心者ガイド', gd0t:'STARLINE へようこそ', gd0d:'1分でわかるアプリのツアーです。今はスキップして、あとで上部バーのコンパスボタンからいつでも見直せます。', gd1t:'ナビゲーション', gd1d:'サイドバーでストア、プロフィール、ラッキーホイール、プラグインを切り替えます。クイックプレイに固定したゲームは下に表示されます。', gd2t:'検索', gd2d:'ゲーム名を入力するとすぐに絞り込めます。Ctrl+K でどこからでも検索と FAQ を開けます。', gd3t:'表示とフィルター', gd3d:'カード表示とリスト表示を切り替え、ジャンルで絞り込めます。今すぐ試してみましょう。', gd4t:'ゲームカード', gd4d:'カードをクリックすると、説明・価格・購入または起動ボタンのあるゲームページが開きます。カードをサイドバーへドラッグすると、クイックプレイに固定したりウィッシュリストに追加できます。', gd5t:'プロフィール', gd5d:'プロフィールではアバターの変更や、ライセンスとウィッシュリストの確認ができます。', gd6t:'上部バーのツール', gd6d:'言語、ライト／ダークテーマ、設定、メッセージ、お知らせ、FAQ はここにあります。', gd7t:'準備完了', gd7d:'お楽しみください！このガイドは上部バーのコンパスボタンからいつでも再表示できます。', logHeat:'過去1年間で {n} 件の変更', logLess:'少ない', logMore:'多い', logTip:'{d} に {n} 件の変更', logTipNone:'{d} の更新なし', logOn:'{d} の更新', logCount:'{n} 件の変更', back:'戻る', close:'閉じる', navMain:'メイン',
     language:'言語', languageSub:'インターフェースの言語を選択',
     appearance:'外観', appearanceSub:'STARLINE の見た目を選択',
     systemTheme:'システム', lightTheme:'ライト', darkTheme:'ダーク',
@@ -2172,7 +2208,7 @@ var UI_T = {
     c_surface4:'サーフェス 4', c_border:'ボーダー', c_borderStrong:'ボーダー強',
     c_text:'テキスト', c_textDim:'テキスト（淡）', c_textMute:'テキスト（最淡）',
     c_accent:'アクセント', c_accentHi:'アクセント（明）', c_accent3:'アクセント 3' },
-  es:{ settings:'Ajustes', changelog:'Registro de cambios', gdNext:'Siguiente', gdBack:'Atrás', gdSkip:'Omitir', gdDone:'Entendido', gdStart:'Empezar', gdStep:'{a} / {b}', gdTry:'Pruébalo: la zona resaltada es clicable.', gdBtn:'Guía para principiantes', gd0t:'Te damos la bienvenida a STARLINE', gd0d:'Un recorrido de un minuto por la app. Puedes omitirlo y repetirlo cuando quieras con el botón de brújula de la barra superior.', gd1t:'Navegación', gd1d:'Usa la barra lateral para cambiar entre la tienda, tu perfil, la ruleta de la suerte y los plugins. Los juegos fijados en Quickplay aparecen debajo.', gd2t:'Búsqueda', gd2d:'Escribe el nombre de un juego para filtrar al instante. Pulsa Ctrl+K para abrir la búsqueda y las FAQ desde cualquier lugar.', gd3t:'Vista y filtros', gd3d:'Cambia entre tarjetas y lista y filtra los juegos por género. Pruébalo ahora.', gd4t:'Tarjetas de juego', gd4d:'Haz clic en una tarjeta para abrir la página del juego con descripción, precio y el botón de compra o inicio. Arrastra una tarjeta a la barra lateral para fijarla en Quickplay o añadirla a tu lista de deseos.', gd5t:'Tu perfil', gd5d:'En tu perfil puedes cambiar el avatar y ver tus licencias y tu lista de deseos.', gd6t:'Herramientas superiores', gd6d:'Idioma, tema claro u oscuro, ajustes, mensajes, anuncios y FAQ están aquí.', gd7t:'Todo listo', gd7d:'¡Disfruta! Puedes repetir esta guía cuando quieras con el botón de brújula de la barra superior.', logHeat:'{n} cambios en el último año', logLess:'Menos', logMore:'Más', logTip:'{n} cambios el {d}', logTipNone:'Sin actualizaciones el {d}', logOn:'Actualizaciones del {d}', logCount:'{n} cambios', back:'Volver', close:'Cerrar', navMain:'Principal',
+  es:{ settings:'Ajustes', changelog:'Registro de cambios', findPh:'Buscar en la página', findNone:'Sin resultados', findPrev:'Anterior (Mayús+Intro)', findNext:'Siguiente (Intro)', findCase:'Coincidir mayúsculas', findClose:'Cerrar (Esc)', dlWait:'Iniciando…', dlOf:'{a} de {b}', dlLeft:'faltan {t}', dlPause:'Pausar', dlResume:'Reanudar', dlCancel:'Cancelar', dlOpen:'Abrir', dlShow:'Mostrar en carpeta', dlDone:'Descarga completada', dlFail:'Descarga fallida', dlCancelled:'Cancelada', dlPaused:'En pausa', gdNext:'Siguiente', gdBack:'Atrás', gdSkip:'Omitir', gdDone:'Entendido', gdStart:'Empezar', gdStep:'{a} / {b}', gdTry:'Pruébalo: la zona resaltada es clicable.', gdBtn:'Guía para principiantes', gd0t:'Te damos la bienvenida a STARLINE', gd0d:'Un recorrido de un minuto por la app. Puedes omitirlo y repetirlo cuando quieras con el botón de brújula de la barra superior.', gd1t:'Navegación', gd1d:'Usa la barra lateral para cambiar entre la tienda, tu perfil, la ruleta de la suerte y los plugins. Los juegos fijados en Quickplay aparecen debajo.', gd2t:'Búsqueda', gd2d:'Escribe el nombre de un juego para filtrar al instante. Pulsa Ctrl+K para abrir la búsqueda y las FAQ desde cualquier lugar.', gd3t:'Vista y filtros', gd3d:'Cambia entre tarjetas y lista y filtra los juegos por género. Pruébalo ahora.', gd4t:'Tarjetas de juego', gd4d:'Haz clic en una tarjeta para abrir la página del juego con descripción, precio y el botón de compra o inicio. Arrastra una tarjeta a la barra lateral para fijarla en Quickplay o añadirla a tu lista de deseos.', gd5t:'Tu perfil', gd5d:'En tu perfil puedes cambiar el avatar y ver tus licencias y tu lista de deseos.', gd6t:'Herramientas superiores', gd6d:'Idioma, tema claro u oscuro, ajustes, mensajes, anuncios y FAQ están aquí.', gd7t:'Todo listo', gd7d:'¡Disfruta! Puedes repetir esta guía cuando quieras con el botón de brújula de la barra superior.', logHeat:'{n} cambios en el último año', logLess:'Menos', logMore:'Más', logTip:'{n} cambios el {d}', logTipNone:'Sin actualizaciones el {d}', logOn:'Actualizaciones del {d}', logCount:'{n} cambios', back:'Volver', close:'Cerrar', navMain:'Principal',
     language:'Idioma', languageSub:'Elige el idioma de la interfaz',
     appearance:'Apariencia', appearanceSub:'Elige el aspecto de STARLINE',
     systemTheme:'Sistema', lightTheme:'Claro', darkTheme:'Oscuro',
@@ -2235,7 +2271,7 @@ var UI_T = {
     c_surface4:'Superficie 4', c_border:'Borde', c_borderStrong:'Borde fuerte',
     c_text:'Texto', c_textDim:'Texto tenue', c_textMute:'Texto apagado',
     c_accent:'Acento', c_accentHi:'Acento claro', c_accent3:'Acento 3' },
-  tr:{ settings:'Ayarlar', changelog:'Güncelleme günlüğü', gdNext:'İleri', gdBack:'Geri', gdSkip:'Atla', gdDone:'Anladım', gdStart:'Başlayalım', gdStep:'{a} / {b}', gdTry:'Dene: vurgulanan alana tıklayabilirsin.', gdBtn:'Başlangıç rehberi', gd0t:'STARLINE’a hoş geldin', gd0d:'Uygulamaya bir dakikalık kısa tur. Şimdi atlayabilir, daha sonra üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', gd1t:'Gezinme', gd1d:'Kenar çubuğuyla mağaza, profil, Şans Çarkı ve eklentiler arasında geçiş yap. Hızlı Oyuna sabitlediğin oyunlar altta görünür.', gd2t:'Arama', gd2d:'Oyun adını yazarak anında filtrele. Ctrl+K ile her yerden arama ve SSS açılır.', gd3t:'Görünüm ve filtre', gd3d:'Kartlar ile liste arasında geçiş yap, oyunları türe göre filtrele. Şimdi dene.', gd4t:'Oyun kartları', gd4d:'Açıklama, fiyat ve satın alma ya da başlatma düğmesi olan oyun sayfasını açmak için karta tıkla. Kartı kenar çubuğuna sürükleyerek Hızlı Oyuna sabitle veya istek listene ekle.', gd5t:'Profilin', gd5d:'Profilinde avatarını değiştirebilir, lisanslarını ve istek listeni görebilirsin.', gd6t:'Üst çubuk araçları', gd6d:'Dil, açık veya koyu tema, ayarlar, mesajlar, duyurular ve SSS burada.', gd7t:'Hazırsın', gd7d:'İyi eğlenceler! Bu rehberi üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', logHeat:'Son bir yılda {n} değişiklik', logLess:'Az', logMore:'Çok', logTip:'{d} tarihinde {n} değişiklik', logTipNone:'{d} tarihinde güncelleme yok', logOn:'{d} güncellemeleri', logCount:'{n} değişiklik', back:'Geri', close:'Kapat', navMain:'Ana menü',
+  tr:{ settings:'Ayarlar', changelog:'Güncelleme günlüğü', findPh:'Sayfada ara', findNone:'Sonuç yok', findPrev:'Önceki (Shift+Enter)', findNext:'Sonraki (Enter)', findCase:'Büyük/küçük harf', findClose:'Kapat (Esc)', dlWait:'Başlatılıyor…', dlOf:'{a} / {b}', dlLeft:'{t} kaldı', dlPause:'Duraklat', dlResume:'Sürdür', dlCancel:'İptal', dlOpen:'Aç', dlShow:'Klasörde göster', dlDone:'İndirme tamamlandı', dlFail:'İndirme başarısız', dlCancelled:'İptal edildi', dlPaused:'Duraklatıldı', gdNext:'İleri', gdBack:'Geri', gdSkip:'Atla', gdDone:'Anladım', gdStart:'Başlayalım', gdStep:'{a} / {b}', gdTry:'Dene: vurgulanan alana tıklayabilirsin.', gdBtn:'Başlangıç rehberi', gd0t:'STARLINE’a hoş geldin', gd0d:'Uygulamaya bir dakikalık kısa tur. Şimdi atlayabilir, daha sonra üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', gd1t:'Gezinme', gd1d:'Kenar çubuğuyla mağaza, profil, Şans Çarkı ve eklentiler arasında geçiş yap. Hızlı Oyuna sabitlediğin oyunlar altta görünür.', gd2t:'Arama', gd2d:'Oyun adını yazarak anında filtrele. Ctrl+K ile her yerden arama ve SSS açılır.', gd3t:'Görünüm ve filtre', gd3d:'Kartlar ile liste arasında geçiş yap, oyunları türe göre filtrele. Şimdi dene.', gd4t:'Oyun kartları', gd4d:'Açıklama, fiyat ve satın alma ya da başlatma düğmesi olan oyun sayfasını açmak için karta tıkla. Kartı kenar çubuğuna sürükleyerek Hızlı Oyuna sabitle veya istek listene ekle.', gd5t:'Profilin', gd5d:'Profilinde avatarını değiştirebilir, lisanslarını ve istek listeni görebilirsin.', gd6t:'Üst çubuk araçları', gd6d:'Dil, açık veya koyu tema, ayarlar, mesajlar, duyurular ve SSS burada.', gd7t:'Hazırsın', gd7d:'İyi eğlenceler! Bu rehberi üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', logHeat:'Son bir yılda {n} değişiklik', logLess:'Az', logMore:'Çok', logTip:'{d} tarihinde {n} değişiklik', logTipNone:'{d} tarihinde güncelleme yok', logOn:'{d} güncellemeleri', logCount:'{n} değişiklik', back:'Geri', close:'Kapat', navMain:'Ana menü',
     language:'Dil', languageSub:'Arayüz dilini seçin',
     appearance:'Görünüm', appearanceSub:'STARLINE nasıl görünsün',
     systemTheme:'Sistem', lightTheme:'Açık', darkTheme:'Koyu',
@@ -2297,7 +2333,7 @@ var UI_T = {
     c_surface4:'Yüzey 4', c_border:'Kenarlık', c_borderStrong:'Kenarlık güçlü',
     c_text:'Metin', c_textDim:'Metin soluk', c_textMute:'Metin çok soluk',
     c_accent:'Vurgu', c_accentHi:'Vurgu parlak', c_accent3:'Vurgu 3' },
-  pt:{ settings:'Configurações', changelog:'Histórico de atualizações', gdNext:'Seguinte', gdBack:'Voltar', gdSkip:'Ignorar', gdDone:'Entendi', gdStart:'Vamos lá', gdStep:'{a} / {b}', gdTry:'Experimente: a área destacada é clicável.', gdBtn:'Guia para iniciantes', gd0t:'Bem-vindo ao STARLINE', gd0d:'Um tour de um minuto pelo app. Pode ignorá-lo agora e repeti-lo quando quiser pelo botão de bússola na barra superior.', gd1t:'Navegação', gd1d:'Use a barra lateral para alternar entre a loja, o perfil, a Roleta da Sorte e os plugins. Os jogos fixados no Quickplay aparecem abaixo.', gd2t:'Pesquisa', gd2d:'Digite o nome de um jogo para filtrar na hora. Ctrl+K abre a pesquisa e as FAQ em qualquer lugar.', gd3t:'Vista e filtros', gd3d:'Alterne entre cartões e lista e filtre os jogos por gênero. Experimente agora.', gd4t:'Cartões de jogos', gd4d:'Clique num cartão para abrir a página do jogo com descrição, preço e o botão de compra ou iniciar. Arraste um cartão para a barra lateral para fixá-lo no Quickplay ou adicioná-lo à lista de desejos.', gd5t:'Seu perfil', gd5d:'No perfil você altera o avatar e vê suas licenças e a lista de desejos.', gd6t:'Ferramentas da barra superior', gd6d:'Idioma, tema claro ou escuro, configurações, mensagens, anúncios e FAQ ficam aqui.', gd7t:'Tudo pronto', gd7d:'Divirta-se! Você pode repetir este guia quando quiser pelo botão de bússola na barra superior.', logHeat:'{n} alterações no último ano', logLess:'Menos', logMore:'Mais', logTip:'{n} alterações em {d}', logTipNone:'Sem atualizações em {d}', logOn:'Atualizações de {d}', logCount:'{n} alterações', back:'Voltar', close:'Fechar', navMain:'Principal',
+  pt:{ settings:'Configurações', changelog:'Histórico de atualizações', findPh:'Localizar na página', findNone:'Sem resultados', findPrev:'Anterior (Shift+Enter)', findNext:'Seguinte (Enter)', findCase:'Diferenciar maiúsculas', findClose:'Fechar (Esc)', dlWait:'A iniciar…', dlOf:'{a} de {b}', dlLeft:'faltam {t}', dlPause:'Pausar', dlResume:'Retomar', dlCancel:'Cancelar', dlOpen:'Abrir', dlShow:'Mostrar na pasta', dlDone:'Download concluído', dlFail:'Falha no download', dlCancelled:'Cancelado', dlPaused:'Em pausa', gdNext:'Seguinte', gdBack:'Voltar', gdSkip:'Ignorar', gdDone:'Entendi', gdStart:'Vamos lá', gdStep:'{a} / {b}', gdTry:'Experimente: a área destacada é clicável.', gdBtn:'Guia para iniciantes', gd0t:'Bem-vindo ao STARLINE', gd0d:'Um tour de um minuto pelo app. Pode ignorá-lo agora e repeti-lo quando quiser pelo botão de bússola na barra superior.', gd1t:'Navegação', gd1d:'Use a barra lateral para alternar entre a loja, o perfil, a Roleta da Sorte e os plugins. Os jogos fixados no Quickplay aparecem abaixo.', gd2t:'Pesquisa', gd2d:'Digite o nome de um jogo para filtrar na hora. Ctrl+K abre a pesquisa e as FAQ em qualquer lugar.', gd3t:'Vista e filtros', gd3d:'Alterne entre cartões e lista e filtre os jogos por gênero. Experimente agora.', gd4t:'Cartões de jogos', gd4d:'Clique num cartão para abrir a página do jogo com descrição, preço e o botão de compra ou iniciar. Arraste um cartão para a barra lateral para fixá-lo no Quickplay ou adicioná-lo à lista de desejos.', gd5t:'Seu perfil', gd5d:'No perfil você altera o avatar e vê suas licenças e a lista de desejos.', gd6t:'Ferramentas da barra superior', gd6d:'Idioma, tema claro ou escuro, configurações, mensagens, anúncios e FAQ ficam aqui.', gd7t:'Tudo pronto', gd7d:'Divirta-se! Você pode repetir este guia quando quiser pelo botão de bússola na barra superior.', logHeat:'{n} alterações no último ano', logLess:'Menos', logMore:'Mais', logTip:'{n} alterações em {d}', logTipNone:'Sem atualizações em {d}', logOn:'Atualizações de {d}', logCount:'{n} alterações', back:'Voltar', close:'Fechar', navMain:'Principal',
     language:'Idioma', languageSub:'Escolha o idioma da interface',
     appearance:'Aparência', appearanceSub:'Escolha a aparência do STARLINE',
     systemTheme:'Sistema', lightTheme:'Claro', darkTheme:'Escuro',
@@ -2587,882 +2623,54 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.4', date:'2026-12-05', tag:'latest',
-    en:[
-      'Completely redesigned Update Log with GitHub-style contribution heatmap and green-dot timeline.',
-      'Added 24-hour activity trend chart when clicking a country on the World Globe.',
-      'Improved country detection and shape rendering accuracy on the World Globe.',
-      'Smoother auto-rotation and better hover tooltips on the globe.',
-      'Fixed layout issues on high DPI / scaled Windows displays.',
-      'Performance optimizations across settings, renew page and theme switching.'
-    ],
-    zh:[
-      '全新改版更新日志，采用 GitHub 风格贡献热力图与绿点时间线。',
-      '点击世界地图国家可查看 24 小时活跃趋势图。',
-      '提升世界地图国家识别与轮廓渲染精度。',
-      '更流畅的自动旋转与悬停提示。',
-      '修复高 DPI / 缩放显示下的布局问题。',
-      '设置、续费页与主题切换性能优化。'
-    ],
-    ru:[
-      'Полностью переработанный журнал обновлений с тепловой картой в стиле GitHub и временной шкалой.',
-      'Добавлен график активности за 24 часа при клике на страну на глобусе.',
-      'Улучшена точность определения стран и отрисовки контуров.',
-      'Более плавное авто-вращение и улучшенные подсказки.',
-      'Исправлены проблемы с макетом на высоких DPI / масштабировании Windows.',
-      'Оптимизация производительности настроек, страницы продления и смены темы.'
-    ],
-    de:[
-      'Komplett neu gestaltetes Update-Protokoll mit GitHub-ähnlicher Heatmap und Timeline.',
-      '24-Stunden-Aktivitätsdiagramm beim Klick auf ein Land auf dem Globus hinzugefügt.',
-      'Verbesserte Ländererkennung und Konturdarstellung auf dem Globus.',
-      'Flüssigere Auto-Rotation und bessere Hover-Tooltips.',
-      'Layout-Probleme bei hoher DPI / Windows-Skalierung behoben.',
-      'Leistungsoptimierungen in Einstellungen, Verlängerungsseite und Theme-Wechsel.'
-    ],
-    ja:[
-      'GitHub風のコントリビューションヒートマップと緑ドットのタイムラインを備えた更新ログを完全刷新。',
-      '世界地図の国をクリックすると24時間のアクティビティトレンドが表示されるようになりました。',
-      '世界地図の国判定と形状レンダリング精度を向上。',
-      '自動回転がよりスムーズになり、ホバーツールチップも改善。',
-      '高DPI / Windowsスケーリング時のレイアウト問題を修正。',
-      '設定・更新ページ・テーマ切り替えのパフォーマンスを最適化。'
-    ],
-    es:[
-      'Registro de actualizaciones completamente rediseñado con mapa de calor estilo GitHub y línea de tiempo.',
-      'Añadido gráfico de actividad de 24 horas al hacer clic en un país en el globo.',
-      'Mejorada la detección de países y la precisión de los contornos.',
-      'Rotación automática más fluida y mejores tooltips al pasar el ratón.',
-      'Corregidos problemas de diseño en pantallas de alto DPI / escalado de Windows.',
-      'Optimizaciones de rendimiento en ajustes, página de renovación y cambio de tema.'
-    ],
-    tr:[
-      'GitHub tarzı katkı ısı haritası ve yeşil nokta zaman çizelgesi ile tamamen yeniden tasarlanmış Güncelleme Günlüğü.',
-      'Dünya Küresi üzerinde bir ülkeye tıklandığında 24 saatlik aktivite grafiği eklendi.',
-      'Ülke algılama ve şekil render doğruluğu iyileştirildi.',
-      'Daha akıcı otomatik dönüş ve daha iyi fare üzerine gelme ipuçları.',
-      'Yüksek DPI / Windows ölçeklendirme düzen sorunları düzeltildi.',
-      'Ayarlar, yenileme sayfası ve tema geçişinde performans optimizasyonları.'
-    ],
-    pt:[
-      'Registro de atualizações completamente redesenhado com mapa de calor estilo GitHub e linha do tempo.',
-      'Adicionado gráfico de atividade de 24 horas ao clicar em um país no globo.',
-      'Melhorada a detecção de países e a precisão dos contornos.',
-      'Rotação automática mais suave e melhores dicas ao passar o rato.',
-      'Corrigidos problemas de layout em ecrãs de alto DPI / escalonamento do Windows.',
-      'Otimizações de desempenho nas definições, página de renovação e mudança de tema.'
-    ]
-  },
-  { v:'3.2.3', date:'2026-11-30',
-    en:[
-      'Major visual refresh of the Color Picker with glass morphism design.',
-      'Added three color selection modes: Grid, Spectrum and Sliders.',
-      'New iOS-style circular color dots with refined hover and press animations.',
-      'Improved Windows 11 Fluent-style dropdowns and popups (more rounded, glass effect).',
-      'Better theme transition animations when switching between light and dark mode.',
-      'Fixed several small visual glitches in the settings panel.'
-    ],
-    zh:[
-      '取色器视觉大升级，采用玻璃拟态设计。',
-      '新增三种取色模式：网格、光谱与滑块。',
-      '全新 iOS 风格圆形色点，悬停与按下动画更精致。',
-      '改进 Windows 11 Fluent 风格下拉与弹出菜单（更圆润、玻璃效果）。',
-      '明暗主题切换动画更流畅。',
-      '修复设置面板中的若干小视觉问题。'
-    ],
-    ru:[
-      'Крупное визуальное обновление Color Picker с эффектом стеклянного морфизма.',
-      'Добавлены три режима выбора цвета: Сетка, Спектр и Слайдеры.',
-      'Новые круглые точки цвета в стиле iOS с улучшенными анимациями.',
-      'Улучшены выпадающие списки и всплывающие окна в стиле Windows 11 Fluent.',
-      'Более плавные анимации переключения между светлой и тёмной темой.',
-      'Исправлены мелкие визуальные глюки в панели настроек.'
-    ],
-    de:[
-      'Großes visuelles Update des Color Pickers mit Glassmorphism-Design.',
-      'Drei Farbauswahlmodi hinzugefügt: Raster, Spektrum und Schieberegler.',
-      'Neue kreisförmige Farbpunkte im iOS-Stil mit verfeinerten Animationen.',
-      'Verbesserte Windows-11-Fluent-Dropdowns und Popups (runder, Glaseffekt).',
-      'Bessere Theme-Übergangsanimationen zwischen Hell- und Dunkelmodus.',
-      'Mehrere kleine visuelle Fehler im Einstellungsfenster behoben.'
-    ],
-    ja:[
-      'カラーピッカーをガラスモーフィズムデザインで大幅に刷新。',
-      'グリッド・スペクトル・スライダーの3つのカラー選択モードを追加。',
-      'iOS風の円形カラードットを新搭載し、ホバーとプレスアニメを洗練。',
-      'Windows 11 Fluentスタイルのドロップダウンとポップアップを改善（より丸く、ガラス効果）。',
-      'ライト/ダークテーマ切り替えアニメーションを向上。',
-      '設定パネルの小さな視覚的不具合をいくつか修正。'
-    ],
-    es:[
-      'Gran actualización visual del selector de color con diseño de morfismo de cristal.',
-      'Añadidos tres modos de selección de color: Cuadrícula, Espectro y Deslizadores.',
-      'Nuevos puntos de color circulares estilo iOS con animaciones refinadas.',
-      'Mejorados los desplegables y popups estilo Windows 11 Fluent (más redondeados, efecto cristal).',
-      'Mejores animaciones de transición al cambiar entre tema claro y oscuro.',
-      'Corregidos varios pequeños fallos visuales en el panel de ajustes.'
-    ],
-    tr:[
-      'Cam morphism tasarımıyla Color Picker’ın büyük görsel yenilemesi.',
-      'Üç renk seçim modu eklendi: Izgara, Spektrum ve Kaydırıcılar.',
-      'iOS tarzı dairesel renk noktaları ve geliştirilmiş animasyonlar.',
-      'Windows 11 Fluent tarzı açılır menüler ve pencereler iyileştirildi.',
-      'Açık/koyu tema geçiş animasyonları daha akıcı hale getirildi.',
-      'Ayarlar panelindeki birkaç küçük görsel hata düzeltildi.'
-    ],
-    pt:[
-      'Grande atualização visual do seletor de cores com design de morfismo de vidro.',
-      'Adicionados três modos de seleção de cor: Grelha, Espectro e Controlos deslizantes.',
-      'Novos pontos de cor circulares estilo iOS com animações refinadas.',
-      'Melhorados os menus e popups estilo Windows 11 Fluent (mais arredondados, efeito de vidro).',
-      'Melhores animações de transição ao mudar entre tema claro e escuro.',
-      'Corrigidos vários pequenos problemas visuais no painel de definições.'
-    ]
-  },
-  { v:'3.2.1', date:'2026-11-25',
-    en:[
-      'Added seasonal and holiday decorations for the hero banner (Halloween, Christmas, Spring, Summer, Autumn, Winter).',
-      'New festival promo strip and renew-page festival notes.',
-      'Locked / unlocked theme states for limited-time events.',
-      'Improved background effects system (snow, leaves, petals, aurora, rays, heat).',
-      'Fixed announcements panel positioning in compact top-bar mode.'
-    ],
-    zh:[
-      '为横幅新增季节与节日装饰（万圣节、圣诞节、春夏秋冬）。',
-      '新增节日促销条与续费页节日提示。',
-      '限时活动主题的锁定 / 解锁状态。',
-      '改进背景特效系统（雪、落叶、花瓣、极光、光线、热浪）。',
-      '修复紧凑顶栏模式下公告面板定位问题。'
-    ],
-    ru:[
-      'Добавлены сезонные и праздничные украшения для баннера (Хэллоуин, Рождество, весна, лето, осень, зима).',
-      'Новая праздничная промо-полоса и заметки на странице продления.',
-      'Состояния заблокированных / разблокированных тем для временных событий.',
-      'Улучшена система фоновых эффектов (снег, листья, лепестки, северное сияние, лучи, жара).',
-      'Исправлено позиционирование панели объявлений в компактном режиме верхней панели.'
-    ],
-    de:[
-      'Saisonale und festliche Dekorationen für das Hero-Banner hinzugefügt (Halloween, Weihnachten, Frühling, Sommer, Herbst, Winter).',
-      'Neuer Festival-Promo-Streifen und Hinweise auf der Verlängerungsseite.',
-      'Gesperrte / entsperrte Theme-Zustände für zeitlich begrenzte Events.',
-      'Verbessertes Hintergrundeffekt-System (Schnee, Blätter, Blütenblätter, Polarlicht, Strahlen, Hitze).',
-      'Positionierung des Ankündigungsfensters im kompakten Topbar-Modus behoben.'
-    ],
-    ja:[
-      'ヒーローバナーに季節・祝日の装飾を追加（ハロウィン、クリスマス、春夏秋冬）。',
-      '新しいフェスティバルプロモストリップと更新ページの注記を追加。',
-      '期間限定イベント用のテーマロック / アンロック状態。',
-      '背景エフェクトシステムを改善（雪、葉、花びら、オーロラ、光線、熱）。',
-      'コンパクトなトップバーモードでのお知らせパネルの位置を修正。'
-    ],
-    es:[
-      'Añadidas decoraciones estacionales y festivas para el banner principal (Halloween, Navidad, Primavera, Verano, Otoño, Invierno).',
-      'Nueva franja promocional de festivales y notas en la página de renovación.',
-      'Estados de tema bloqueado / desbloqueado para eventos de tiempo limitado.',
-      'Mejorado el sistema de efectos de fondo (nieve, hojas, pétalos, aurora, rayos, calor).',
-      'Corregida la posición del panel de anuncios en modo de barra superior compacta.'
-    ],
-    tr:[
-      'Kahraman banner için mevsimsel ve tatil süslemeleri eklendi (Cadılar Bayramı, Noel, İlkbahar, Yaz, Sonbahar, Kış).',
-      'Yeni festival promosyon şeridi ve yenileme sayfası notları.',
-      'Sınırlı süreli etkinlikler için kilitli / kilitsiz tema durumları.',
-      'Arka plan efektleri sistemi iyileştirildi (kar, yapraklar, yapraklar, aurora, ışınlar, ısı).',
-      'Kompakt üst çubuk modunda duyuru paneli konumlandırması düzeltildi.'
-    ],
-    pt:[
-      'Adicionadas decorações sazonais e festivas para o banner principal (Halloween, Natal, Primavera, Verão, Outono, Inverno).',
-      'Nova faixa promocional de festivais e notas na página de renovação.',
-      'Estados de tema bloqueado / desbloqueado para eventos de tempo limitado.',
-      'Melhorado o sistema de efeitos de fundo (neve, folhas, pétalas, aurora, raios, calor).',
-      'Corrigido o posicionamento do painel de anúncios no modo de barra superior compacta.'
-    ]
-  },
-  { v:'3.2.0', date:'2026-11-18',
-    en:[
-      'Completely rewritten Renew page with game cover, live background blur and better plan selection.',
-      'New left panel showing current game, remaining time and prefix chips.',
-      'Smooth sliding highlight for selected subscription plans.',
-      'Improved key input with clear / paste buttons and better validation feedback.',
-      'Added free-plan visual treatment and discount badges.',
-      'Fixed layout jumping when switching between games.'
-    ],
-    zh:[
-      '续费页全面重写，支持游戏封面、实时背景模糊与更优的套餐选择。',
-      '新增左侧面板，显示当前游戏、剩余时间与前缀标签。',
-      '选中套餐时平滑滑动高亮。',
-      '改进密钥输入，支持清除 / 粘贴按钮与更好的验证反馈。',
-      '新增免费套餐视觉处理与折扣徽章。',
-      '修复切换游戏时的布局跳动问题。'
-    ],
-    ru:[
-      'Страница продления полностью переписана: обложка игры, размытие фона и улучшенный выбор тарифов.',
-      'Новая левая панель с текущей игрой, оставшимся временем и чипами префиксов.',
-      'Плавная подсветка выбранных тарифных планов.',
-      'Улучшен ввод ключа с кнопками очистки / вставки и лучшей обратной связью.',
-      'Добавлено визуальное оформление бесплатного плана и бейджи скидок.',
-      'Исправлено «прыгание» макета при переключении игр.'
-    ],
-    de:[
-      'Verlängerungsseite komplett neu geschrieben mit Spielecover, Live-Hintergrundunschärfe und besserer Tarifauswahl.',
-      'Neues linkes Panel mit aktuellem Spiel, verbleibender Zeit und Präfix-Chips.',
-      'Sanfte gleitende Hervorhebung für ausgewählte Abonnements.',
-      'Verbesserte Schlüsseleingabe mit Löschen-/Einfügen-Buttons und besserem Feedback.',
-      'Visuelle Behandlung für den kostenlosen Plan und Rabatt-Badges hinzugefügt.',
-      'Layout-Springen beim Wechsel zwischen Spielen behoben.'
-    ],
-    ja:[
-      '更新ページを完全に書き換え、ゲームカバー・ライブ背景ぼかし・より良いプラン選択を実装。',
-      '現在のゲーム、残り時間、プレフィックスチップを表示する左パネルを追加。',
-      '選択したサブスクリプションプランのスムーズなスライドハイライト。',
-      'クリア / 貼り付けボタンと検証フィードバックを改善したキー入力。',
-      '無料プランのビジュアル処理と割引バッジを追加。',
-      'ゲーム切り替え時のレイアウトジャンプを修正。'
-    ],
-    es:[
-      'Página de renovación completamente reescrita con portada del juego, desenfoque de fondo en vivo y mejor selección de planes.',
-      'Nuevo panel izquierdo que muestra el juego actual, tiempo restante y chips de prefijo.',
-      'Resaltado deslizante suave para los planes de suscripción seleccionados.',
-      'Entrada de clave mejorada con botones de borrar / pegar y mejor validación.',
-      'Añadido tratamiento visual para el plan gratuito y badges de descuento.',
-      'Corregido el salto de diseño al cambiar entre juegos.'
-    ],
-    tr:[
-      'Yenileme sayfası tamamen yeniden yazıldı: oyun kapağı, canlı arka plan bulanıklığı ve daha iyi plan seçimi.',
-      'Mevcut oyun, kalan süre ve önek yongalarını gösteren yeni sol panel.',
-      'Seçili abonelik planları için akıcı kaydırmalı vurgu.',
-      'Temizle / yapıştır düğmeleri ve daha iyi doğrulama geri bildirimi ile geliştirilmiş anahtar girişi.',
-      'Ücretsiz plan görsel işlemi ve indirim rozetleri eklendi.',
-      'Oyunlar arasında geçiş yaparken düzen zıplaması düzeltildi.'
-    ],
-    pt:[
-      'Página de renovação completamente reescrita com capa do jogo, desfoque de fundo ao vivo e melhor seleção de planos.',
-      'Novo painel esquerdo a mostrar o jogo atual, tempo restante e chips de prefixo.',
-      'Destaque deslizante suave para os planos de subscrição selecionados.',
-      'Entrada de chave melhorada com botões de limpar / colar e melhor validação.',
-      'Adicionado tratamento visual para o plano gratuito e badges de desconto.',
-      'Corrigido o salto de layout ao mudar entre jogos.'
-    ]
-  },
+  { v:'3.2.3', date:'2026-11-30', tag:'latest',
+    en:['A lot of new things have been added.'] },
+  { v:'3.2.1', date:'2026-11-25', 
+    en:['Fixed some features.'] },
+  { v:'3.2.0', date:'2026-11-18', 
+    en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.9', date:'2026-11-13',
-    en:[
-      'Added FAQ assistant with chat-style interface and suggested questions.',
-      'New in-app video player for tutorial / feature demos inside the FAQ.',
-      'Improved keyboard navigation and focus handling in all modal dialogs.',
-      'Better handling of long game names and descriptions throughout the UI.'
-    ],
-    zh:[
-      '新增聊天式 FAQ 助手与推荐问题。',
-      'FAQ 内置应用内视频播放器，用于教程 / 功能演示。',
-      '改进所有弹窗的键盘导航与焦点处理。',
-      '全界面更好地处理超长游戏名称与描述。'
-    ],
-    ru:[
-      'Добавлен FAQ-помощник с чат-интерфейсом и предложенными вопросами.',
-      'Новый встроенный видеоплеер для туториалов / демо функций внутри FAQ.',
-      'Улучшена навигация с клавиатуры и обработка фокуса во всех модальных окнах.',
-      'Лучшая обработка длинных названий и описаний игр по всему интерфейсу.'
-    ],
-    de:[
-      'FAQ-Assistent mit Chat-Oberfläche und vorgeschlagenen Fragen hinzugefügt.',
-      'Neuer In-App-Videoplayer für Tutorials / Feature-Demos im FAQ.',
-      'Verbesserte Tastaturnavigation und Fokusbehandlung in allen Modal-Dialogen.',
-      'Bessere Handhabung langer Spielnamen und Beschreibungen in der gesamten UI.'
-    ],
-    ja:[
-      'チャット形式のFAQアシスタントとおすすめ質問を追加。',
-      'FAQ内にチュートリアル / 機能デモ用のアプリ内動画プレーヤーを新搭載。',
-      'すべてのモーダルダイアログでキーボードナビゲーションとフォーカス処理を改善。',
-      'UI全体で長いゲーム名と説明の扱いを向上。'
-    ],
-    es:[
-      'Añadido asistente de FAQ con interfaz tipo chat y preguntas sugeridas.',
-      'Nuevo reproductor de vídeo integrado para tutoriales / demos de funciones en el FAQ.',
-      'Mejorada la navegación por teclado y el manejo del foco en todos los diálogos modales.',
-      'Mejor gestión de nombres y descripciones largas de juegos en toda la interfaz.'
-    ],
-    tr:[
-      'Sohbet tarzı arayüz ve önerilen sorularla FAQ asistanı eklendi.',
-      'FAQ içinde öğretici / özellik demoları için yeni uygulama içi video oynatıcı.',
-      'Tüm modal diyaloglarda klavye navigasyonu ve odak yönetimi iyileştirildi.',
-      'UI genelinde uzun oyun adları ve açıklamalarının daha iyi işlenmesi.'
-    ],
-    pt:[
-      'Adicionado assistente de FAQ com interface estilo chat e perguntas sugeridas.',
-      'Novo leitor de vídeo integrado para tutoriais / demos de funcionalidades no FAQ.',
-      'Melhorada a navegação por teclado e o tratamento do foco em todos os diálogos modais.',
-      'Melhor tratamento de nomes e descrições longas de jogos em toda a interface.'
-    ]
-  },
-  { v:'3.1.8', date:'2026-11-11',
-    en:[
-      'New custom theme editor with full color palette control.',
-      'Saved themes now appear as swatches with preview chips.',
-      'Added ability to delete custom themes.',
-      'Improved contrast and readability of text on light themes.',
-      'Fixed accent color not applying correctly to some buttons.'
-    ],
-    zh:[
-      '全新自定义主题编辑器，可完整控制调色板。',
-      '已保存主题以色板 + 预览条形式展示。',
-      '支持删除自定义主题。',
-      '提升浅色主题的文字对比度与可读性。',
-      '修复部分按钮未正确应用强调色的问题。'
-    ],
-    ru:[
-      'Новый редактор пользовательских тем с полным контролем палитры.',
-      'Сохранённые темы теперь отображаются как образцы с превью-полосками.',
-      'Добавлена возможность удалять пользовательские темы.',
-      'Улучшены контраст и читаемость текста в светлых темах.',
-      'Исправлено некорректное применение акцентного цвета к некоторым кнопкам.'
-    ],
-    de:[
-      'Neuer benutzerdefinierter Theme-Editor mit vollständiger Farbpalettenkontrolle.',
-      'Gespeicherte Themes erscheinen jetzt als Farbfelder mit Vorschaustreifen.',
-      'Möglichkeit zum Löschen benutzerdefinierter Themes hinzugefügt.',
-      'Kontrast und Lesbarkeit von Text in hellen Themes verbessert.',
-      'Fehler behoben, bei dem die Akzentfarbe bei manchen Buttons nicht korrekt angewendet wurde.'
-    ],
-    ja:[
-      'フルカラーパレット制御付きの新しいカスタムテーマエディタ。',
-      '保存したテーマがスウォッチ＋プレビューチップで表示されるようになりました。',
-      'カスタムテーマを削除する機能を追加。',
-      'ライトテーマの文字コントラストと可読性を向上。',
-      '一部のボタンにアクセントカラーが正しく適用されない問題を修正。'
-    ],
-    es:[
-      'Nuevo editor de temas personalizados con control total de la paleta de colores.',
-      'Los temas guardados ahora aparecen como muestras con chips de vista previa.',
-      'Añadida la posibilidad de eliminar temas personalizados.',
-      'Mejorado el contraste y la legibilidad del texto en temas claros.',
-      'Corregido que el color de acento no se aplicaba correctamente a algunos botones.'
-    ],
-    tr:[
-      'Tam renk paleti kontrolü olan yeni özel tema düzenleyici.',
-      'Kaydedilen temalar artık önizleme yongalarıyla örnekler olarak görünüyor.',
-      'Özel temaları silme özelliği eklendi.',
-      'Açık temalarda metin kontrastı ve okunabilirliği iyileştirildi.',
-      'Vurgu renginin bazı düğmelere doğru uygulanmaması sorunu düzeltildi.'
-    ],
-    pt:[
-      'Novo editor de temas personalizados com controlo total da paleta de cores.',
-      'Os temas guardados passam a aparecer como amostras com chips de pré-visualização.',
-      'Adicionada a possibilidade de eliminar temas personalizados.',
-      'Melhorado o contraste e a legibilidade do texto em temas claros.',
-      'Corrigido o problema do cor de destaque não se aplicar corretamente a alguns botões.'
-    ]
-  },
+    en:['Added, fixed, and optimized some features.'] },
+  { v:'3.1.8', date:'2026-11-11', 
+    en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.7', date:'2026-11-09',
-    en:[
-      'Added World Globe feature showing live player distribution by country.',
-      'Real country shapes with accurate heat coloring based on player count.',
-      'IP-based location detection to highlight your own country.',
-      'Search and region filter for the country list.',
-      'Auto-rotation toggle and smooth focus animation when selecting a country.'
-    ],
-    zh:[
-      '新增世界地图功能，实时显示各国玩家分布。',
-      '真实国家轮廓，并根据玩家数量精确热力上色。',
-      '基于 IP 的定位，高亮显示你所在的国家。',
-      '国家列表支持搜索与地区筛选。',
-      '自动旋转开关，选中国家时平滑聚焦动画。'
-    ],
-    ru:[
-      'Добавлен глобус мира с живым распределением игроков по странам.',
-      'Реальные контуры стран с точной тепловой раскраской по количеству игроков.',
-      'Определение местоположения по IP для подсветки вашей страны.',
-      'Поиск и фильтр по регионам в списке стран.',
-      'Переключатель авто-вращения и плавная анимация фокуса при выборе страны.'
-    ],
-    de:[
-      'Weltglobus-Funktion hinzugefügt, die die Live-Spielerverteilung nach Ländern zeigt.',
-      'Echte Länderkonturen mit genauer Wärmefärbung basierend auf der Spieleranzahl.',
-      'IP-basierte Standorterkennung zur Hervorhebung des eigenen Landes.',
-      'Suche und Regionsfilter für die Länderliste.',
-      'Auto-Rotations-Umschalter und flüssige Fokusanimation beim Auswählen eines Landes.'
-    ],
-    ja:[
-      '国別のライブプレイヤー分布を表示する世界地図機能を追加。',
-      '実際の国の形状と、プレイヤー数に基づく正確なヒートカラーリング。',
-      'IPベースの位置検出で自分の国をハイライト。',
-      '国リストの検索と地域フィルター。',
-      '自動回転トグルと、国選択時のスムーズなフォーカスアニメーション。'
-    ],
-    es:[
-      'Añadida función de Globo Mundial que muestra la distribución en vivo de jugadores por país.',
-      'Formas reales de países con coloreado de calor preciso según el número de jugadores.',
-      'Detección de ubicación basada en IP para resaltar tu propio país.',
-      'Búsqueda y filtro por región para la lista de países.',
-      'Interruptor de auto-rotación y animación de enfoque suave al seleccionar un país.'
-    ],
-    tr:[
-      'Ülkelere göre canlı oyuncu dağılımını gösteren Dünya Küresi özelliği eklendi.',
-      'Oyuncu sayısına göre doğru ısı renklendirmesiyle gerçek ülke şekilleri.',
-      'Kendi ülkenizi vurgulamak için IP tabanlı konum algılama.',
-      'Ülke listesi için arama ve bölge filtresi.',
-      'Otomatik dönüş düğmesi ve bir ülke seçildiğinde akıcı odak animasyonu.'
-    ],
-    pt:[
-      'Adicionada funcionalidade de Globo Mundial que mostra a distribuição ao vivo de jogadores por país.',
-      'Formas reais de países com coloração de calor precisa com base no número de jogadores.',
-      'Deteção de localização baseada em IP para destacar o seu próprio país.',
-      'Pesquisa e filtro por região para a lista de países.',
-      'Interruptor de rotação automática e animação de foco suave ao selecionar um país.'
-    ]
-  },
+    en:['Added, fixed, and optimized some features.'] },
   { v:'3.1.2', date:'2026-10-24',
-    en:[
-      'Major performance improvements on startup and page switching.',
-      'Reduced memory usage of background effects and particle systems.',
-      'Smoother scrolling in long lists (games, changelog, settings).',
-      'Fixed occasional stutter when opening the settings page.'
-    ],
-    zh:[
-      '启动与页面切换性能大幅提升。',
-      '降低背景特效与粒子系统的内存占用。',
-      '长列表（游戏、更新日志、设置）滚动更流畅。',
-      '修复打开设置页时偶发的卡顿。'
-    ],
-    ru:[
-      'Значительные улучшения производительности при запуске и переключении страниц.',
-      'Снижено потребление памяти фоновыми эффектами и системами частиц.',
-      'Более плавная прокрутка длинных списков (игры, журнал, настройки).',
-      'Исправлена периодическая задержка при открытии страницы настроек.'
-    ],
-    de:[
-      'Große Leistungsverbesserungen beim Start und Seitenwechsel.',
-      'Geringerer Speicherverbrauch von Hintergrundeffekten und Partikelsystemen.',
-      'Flüssigeres Scrollen in langen Listen (Spiele, Changelog, Einstellungen).',
-      'Gelegentliches Ruckeln beim Öffnen der Einstellungsseite behoben.'
-    ],
-    ja:[
-      '起動とページ切り替えのパフォーマンスを大幅に向上。',
-      '背景エフェクトとパーティクルシステムのメモリ使用量を削減。',
-      '長いリスト（ゲーム、更新ログ、設定）のスクロールをよりスムーズに。',
-      '設定ページを開くときの時折のカクつきを修正。'
-    ],
-    es:[
-      'Grandes mejoras de rendimiento en el inicio y el cambio de páginas.',
-      'Reducido el uso de memoria de los efectos de fondo y sistemas de partículas.',
-      'Desplazamiento más fluido en listas largas (juegos, registro de cambios, ajustes).',
-      'Corregido el tartamudeo ocasional al abrir la página de ajustes.'
-    ],
-    tr:[
-      'Başlatma ve sayfa değiştirmede büyük performans iyileştirmeleri.',
-      'Arka plan efektleri ve parçacık sistemlerinin bellek kullanımı azaltıldı.',
-      'Uzun listelerde (oyunlar, güncelleme günlüğü, ayarlar) daha akıcı kaydırma.',
-      'Ayarlar sayfası açılırken ara sıra oluşan takılma düzeltildi.'
-    ],
-    pt:[
-      'Grandes melhorias de desempenho no arranque e na mudança de páginas.',
-      'Reduzido o uso de memória dos efeitos de fundo e sistemas de partículas.',
-      'Deslocamento mais fluido em listas longas (jogos, registo de alterações, definições).',
-      'Corrigido o engasgamento ocasional ao abrir a página de definições.'
-    ]
-  },
+    en:['A lot of new things have been added.'] },
   { v:'3.1.1', date:'2026-10-08',
-    en:[
-      'Fixed announcements panel not opening correctly in some cases.',
-      'Improved reliability of the notification badge on the top bar.'
-    ],
-    zh:[
-      '修复部分情况下公告面板无法正确打开的问题。',
-      '提升顶栏通知徽章的可靠性。'
-    ],
-    ru:[
-      'Исправлено некорректное открытие панели объявлений в некоторых случаях.',
-      'Повышена надёжность бейджа уведомлений на верхней панели.'
-    ],
-    de:[
-      'Behoben, dass das Ankündigungsfenster in manchen Fällen nicht korrekt geöffnet wurde.',
-      'Zuverlässigkeit des Benachrichtigungs-Badges in der oberen Leiste verbessert.'
-    ],
-    ja:[
-      '一部のケースでお知らせパネルが正しく開かない問題を修正。',
-      'トップバーの通知バッジの信頼性を向上。'
-    ],
-    es:[
-      'Corregido que el panel de anuncios no se abría correctamente en algunos casos.',
-      'Mejorada la fiabilidad de la insignia de notificación en la barra superior.'
-    ],
-    tr:[
-      'Bazı durumlarda duyuru panelinin doğru açılmaması sorunu düzeltildi.',
-      'Üst çubuktaki bildirim rozetinin güvenilirliği artırıldı.'
-    ],
-    pt:[
-      'Corrigido o painel de anúncios que não abria corretamente em alguns casos.',
-      'Melhorada a fiabilidade do crachá de notificação na barra superior.'
-    ]
-  },
+    en:['Fixed announcements issue.'] },
   { v:'3.1.0', date:'2026-10-08',
-    en:[
-      'Faster startup and smoother navigation throughout the launcher.',
-      'Added a game submission entry so you can request new games directly.',
-      'Added an Announcements section to keep you up to date with the latest news.',
-      'Improved handling of very long key strings on the login page.'
-    ],
-    zh:[
-      '启动更快，整个启动器导航更流畅。',
-      '新增游戏提交入口，可直接请求新游戏。',
-      '新增公告区域，及时了解最新消息。',
-      '改进登录页对超长密钥的处理。'
-    ],
-    ru:[
-      'Более быстрый запуск и более плавная навигация по всему лаунчеру.',
-      'Добавлена возможность отправлять запросы на новые игры.',
-      'Добавлен раздел объявлений для актуальных новостей.',
-      'Улучшена обработка очень длинных ключей на странице входа.'
-    ],
-    de:[
-      'Schnellerer Start und flüssigere Navigation im gesamten Launcher.',
-      'Eintrag zur Spielvorschläge hinzugefügt, um neue Spiele direkt anzufordern.',
-      'Ankündigungsbereich hinzugefügt, um über die neuesten Nachrichten informiert zu bleiben.',
-      'Verbesserte Handhabung sehr langer Schlüsselzeichenfolgen auf der Anmeldeseite.'
-    ],
-    ja:[
-      '起動が速くなり、ランチャー全体のナビゲーションがよりスムーズに。',
-      '新しいゲームを直接リクエストできるゲーム投稿エントリを追加。',
-      '最新ニュースを確認できるお知らせセクションを追加。',
-      'ログインページでの非常に長いキー文字列の処理を改善。'
-    ],
-    es:[
-      'Inicio más rápido y navegación más fluida en todo el launcher.',
-      'Añadida entrada de envío de juegos para solicitar nuevos juegos directamente.',
-      'Añadida sección de Anuncios para mantenerte al día con las últimas noticias.',
-      'Mejorado el manejo de cadenas de clave muy largas en la página de inicio de sesión.'
-    ],
-    tr:[
-      'Daha hızlı başlatma ve launcher genelinde daha akıcı navigasyon.',
-      'Yeni oyunları doğrudan talep edebilmeniz için oyun gönderimi girişi eklendi.',
-      'En son haberlerden haberdar olmanız için Duyurular bölümü eklendi.',
-      'Giriş sayfasında çok uzun anahtar dizelerinin işlenmesi iyileştirildi.'
-    ],
-    pt:[
-      'Arranque mais rápido e navegação mais fluida em todo o launcher.',
-      'Adicionada entrada de submissão de jogos para pedir novos jogos diretamente.',
-      'Adicionada secção de Anúncios para se manter atualizado com as últimas notícias.',
-      'Melhorado o tratamento de cadeias de chave muito longas na página de início de sessão.'
-    ]
-  },
+    en:['Faster startup and smoother navigation throughout the launcher.',
+        'Added a game submission entry so you can send in games directly.',
+        'Added an Announcements section to keep you up to date with the latest news.'] },
   { v:'3.0.0', date:'2026-10-05',
-    en:[
-      'Noticeably faster startup and a more responsive launcher overall.',
-      'Reworked internal architecture for better future expandability.'
-    ],
-    zh:[
-      '启动明显更快，整体响应更灵敏。',
-      '重构内部架构，便于未来扩展。'
-    ],
-    ru:[
-      'Заметно более быстрый запуск и более отзывчивый лаунчер в целом.',
-      'Переработана внутренняя архитектура для лучшей расширяемости в будущем.'
-    ],
-    de:[
-      'Deutlich schnellerer Start und insgesamt reaktionsschnellerer Launcher.',
-      'Interne Architektur überarbeitet für bessere zukünftige Erweiterbarkeit.'
-    ],
-    ja:[
-      '起動が明らかに速くなり、ランチャー全体の応答性が向上。',
-      '将来の拡張性を高めるために内部アーキテクチャを再構築。'
-    ],
-    es:[
-      'Inicio notablemente más rápido y un launcher más receptivo en general.',
-      'Arquitectura interna reelaborada para una mejor expandibilidad futura.'
-    ],
-    tr:[
-      'Gözle görülür şekilde daha hızlı başlatma ve genel olarak daha duyarlı bir launcher.',
-      'Gelecekteki genişletilebilirlik için iç mimari yeniden çalışıldı.'
-    ],
-    pt:[
-      'Arranque notavelmente mais rápido e um launcher mais responsivo no geral.',
-      'Arquitetura interna reformulada para melhor expandibilidade futura.'
-    ]
-  },
+    en:['Noticeably faster startup and a more responsive launcher overall.'] },
   { v:'2.2.0', date:'2026-10-03',
-    en:[
-      'The login page now matches the dashboard with the same frosted glass look.',
-      'A fresh graphite dark theme with blue accents replaces the old purple palette.',
-      'Softer, blurred backgrounds on toasts, settings, renewal and detail pages.',
-      'Toasts now appear at the bottom centre.',
-      'The back button on Buy Now / Renew pages has a smooth animation.'
-    ],
-    zh:[
-      '登录页现与仪表盘统一为磨砂玻璃风格。',
-      '全新石墨深色主题搭配蓝色强调色，取代旧紫色调。',
-      '提示、设置、续费与详情页背景更柔和模糊。',
-      '提示现显示在底部中央。',
-      '立即购买 / 续费页的返回按钮增加平滑动画。'
-    ],
-    ru:[
-      'Страница входа теперь соответствует панели с тем же эффектом матового стекла.',
-      'Новая графитовая тёмная тема с синими акцентами заменяет старую фиолетовую палитру.',
-      'Более мягкие размытые фоны на тостах, настройках, продлении и страницах деталей.',
-      'Тосты теперь появляются внизу по центру.',
-      'Кнопка «Назад» на страницах «Купить сейчас» / «Продлить» имеет плавную анимацию.'
-    ],
-    de:[
-      'Die Anmeldeseite passt jetzt zum Dashboard mit dem gleichen Milchglas-Look.',
-      'Ein frisches Graphit-Dunkel-Theme mit blauen Akzenten ersetzt die alte Lila-Palette.',
-      'Weichere, unscharfe Hintergründe bei Toasts, Einstellungen, Verlängerung und Detailseiten.',
-      'Toasts erscheinen jetzt unten in der Mitte.',
-      'Der Zurück-Button auf den Seiten „Jetzt kaufen“ / „Verlängern“ hat eine flüssige Animation.'
-    ],
-    ja:[
-      'ログインページがダッシュボードと同じフロストガラス調に統一されました。',
-      '古い紫のパレットに代わり、青アクセントの新しいグラファイトダークテーマを採用。',
-      'トースト、設定、更新、詳細ページの背景をより柔らかくぼかしました。',
-      'トーストが下部中央に表示されるようになりました。',
-      '今すぐ購入 / 更新ページの戻るボタンにスムーズなアニメーションを追加。'
-    ],
-    es:[
-      'La página de inicio de sesión ahora coincide con el panel con el mismo aspecto de cristal esmerilado.',
-      'Un nuevo tema oscuro de grafito con acentos azules reemplaza la antigua paleta púrpura.',
-      'Fondos más suaves y difuminados en toasts, ajustes, renovación y páginas de detalle.',
-      'Los toasts ahora aparecen en el centro inferior.',
-      'El botón Atrás en las páginas Comprar ahora / Renovar tiene una animación suave.'
-    ],
-    tr:[
-      'Giriş sayfası artık panoyla aynı buzlu cam görünümüne sahip.',
-      'Eski mor paletin yerini mavi vurgulu taze grafit koyu tema aldı.',
-      'Toast’lar, ayarlar, yenileme ve detay sayfalarında daha yumuşak, bulanık arka planlar.',
-      'Toast’lar artık alt ortada görünüyor.',
-      'Şimdi Satın Al / Yenile sayfalarındaki geri düğmesinin akıcı bir animasyonu var.'
-    ],
-    pt:[
-      'A página de início de sessão agora corresponde ao painel com o mesmo aspeto de vidro fosco.',
-      'Um novo tema escuro de grafite com acentos azuis substitui a antiga paleta roxa.',
-      'Fundos mais suaves e desfocados em toasts, definições, renovação e páginas de detalhe.',
-      'Os toasts passam a aparecer no centro inferior.',
-      'O botão Voltar nas páginas Comprar agora / Renovar tem uma animação suave.'
-    ]
-  },
+    en:['The login page now matches the dashboard with the same frosted glass look.',
+        'A fresh graphite dark theme with blue accents replaces the old purple palette.',
+        'Softer, blurred backgrounds on toasts, settings, renewal and detail pages.',
+        'Toasts now appear at the bottom centre, and the back button on Buy Now / Renew has a smooth animation.'] },
   { v:'2.1.0', date:'2026-03-01',
-    en:[
-      'No more blank space at the bottom of the window on 80% or 90% Windows scaling.',
-      'The Buy Now button on the dashboard is now fully visible, no longer hidden behind the discount badge.',
-      'Your wishlisted games now appear first in All Games, marked with a heart.',
-      'Games you don\'t own yet now show a proper Buy Now button on their detail page.',
-      'A redesigned Renew page with clearer key grouping, plan previews and status.'
-    ],
-    zh:[
-      '修复 Windows 80% / 90% 缩放时窗口底部空白问题。',
-      '仪表盘「立即购买」按钮完全可见，不再被折扣徽章遮挡。',
-      '愿望单游戏现在优先显示在「全部游戏」中，并带心形标记。',
-      '尚未拥有的游戏在详情页显示正确的「立即购买」按钮。',
-      '续费页重新设计，密钥分组、套餐预览与状态更清晰。'
-    ],
-    ru:[
-      'Больше нет пустого пространства внизу окна при масштабировании Windows 80% или 90%.',
-      'Кнопка «Купить сейчас» на панели теперь полностью видна и не скрыта за бейджем скидки.',
-      'Игры из списка желаемого теперь отображаются первыми во «Всех играх» с пометкой сердца.',
-      'Игры, которыми вы ещё не владеете, теперь показывают правильную кнопку «Купить сейчас» на странице деталей.',
-      'Переработанная страница продления с более понятной группировкой ключей, превью тарифов и статусом.'
-    ],
-    de:[
-      'Kein leerer Raum mehr am unteren Fensterrand bei 80 % oder 90 % Windows-Skalierung.',
-      'Der „Jetzt kaufen“-Button im Dashboard ist jetzt vollständig sichtbar und nicht mehr hinter dem Rabatt-Badge versteckt.',
-      'Ihre Wunschlisten-Spiele erscheinen jetzt zuerst in „Alle Spiele“, markiert mit einem Herz.',
-      'Spiele, die Sie noch nicht besitzen, zeigen jetzt einen richtigen „Jetzt kaufen“-Button auf der Detailseite.',
-      'Neu gestaltete Verlängerungsseite mit klarerer Schlüsselgruppierung, Tarifvorschauen und Status.'
-    ],
-    ja:[
-      'Windowsの80%または90%スケーリング時にウィンドウ下部の空白がなくなりました。',
-      'ダッシュボードの「今すぐ購入」ボタンが完全に表示され、割引バッジに隠れなくなりました。',
-      'ウィッシュリストのゲームが「すべてのゲーム」で最初に表示され、ハートマークが付きます。',
-      'まだ所有していないゲームの詳細ページに正しい「今すぐ購入」ボタンが表示されるようになりました。',
-      'キーのグループ化、プランプレビュー、ステータスがより明確な更新ページを再設計。'
-    ],
-    es:[
-      'Ya no hay espacio en blanco en la parte inferior de la ventana con escalado de Windows al 80 % o 90 %.',
-      'El botón Comprar ahora del panel ahora es completamente visible y ya no está oculto detrás de la insignia de descuento.',
-      'Tus juegos de la lista de deseos ahora aparecen primero en Todos los juegos, marcados con un corazón.',
-      'Los juegos que aún no posees ahora muestran un botón Comprar ahora adecuado en su página de detalles.',
-      'Página de renovación rediseñada con agrupación de claves más clara, vistas previas de planes y estado.'
-    ],
-    tr:[
-      'Windows %80 veya %90 ölçeklendirmede pencerenin altında artık boş alan yok.',
-      'Paneldeki Şimdi Satın Al düğmesi artık tamamen görünür ve indirim rozetinin arkasında gizli değil.',
-      'İstek listesindeki oyunlarınız artık Tüm Oyunlar’da ilk sırada görünüyor ve kalp ile işaretleniyor.',
-      'Henüz sahip olmadığınız oyunlar artık detay sayfalarında doğru bir Şimdi Satın Al düğmesi gösteriyor.',
-      'Daha net anahtar gruplandırması, plan önizlemeleri ve durum ile yeniden tasarlanmış Yenileme sayfası.'
-    ],
-    pt:[
-      'Já não há espaço em branco na parte inferior da janela com escalonamento do Windows a 80 % ou 90 %.',
-      'O botão Comprar agora no painel está agora totalmente visível e já não fica escondido atrás do crachá de desconto.',
-      'Os jogos da sua lista de desejos aparecem agora primeiro em Todos os jogos, marcados com um coração.',
-      'Os jogos que ainda não possui mostram agora um botão Comprar agora adequado na página de detalhes.',
-      'Página de renovação redesenhada com agrupamento de chaves mais claro, pré-visualizações de planos e estado.'
-    ]
-  },
+    en:['No more blank space at the bottom of the window on 80% or 90% Windows scaling.',
+        'The Buy Now button on the dashboard is now fully visible, no longer hidden behind the discount badge.',
+        'Your wishlisted games now appear first in All Games, marked with a heart.',
+        'Games you don\'t own yet now show a proper Buy Now button on their detail page.',
+        'A redesigned Renew page with clearer key grouping, plan previews and status.'] },
   { v:'2.0.0', date:'2026-02-14',
-    en:[
-      'A cleaner window with no top bar — settings and the update log now open as full pages.',
-      'A brand-new settings page with language selection, light/dark/system themes and a custom theme editor.',
-      'Settings, update log and close are now available right below the login form.'
-    ],
-    zh:[
-      '更干净的窗口，无顶栏——设置与更新日志现以全页打开。',
-      '全新设置页，支持语言选择、明/暗/系统主题与自定义主题编辑器。',
-      '设置、更新日志与关闭按钮现位于登录表单下方。'
-    ],
-    ru:[
-      'Более чистое окно без верхней панели — настройки и журнал обновлений теперь открываются как полные страницы.',
-      'Совершенно новая страница настроек с выбором языка, темами светлая/тёмная/системная и редактором пользовательских тем.',
-      'Настройки, журнал обновлений и закрытие теперь доступны прямо под формой входа.'
-    ],
-    de:[
-      'Ein saubereres Fenster ohne obere Leiste — Einstellungen und Update-Protokoll öffnen sich jetzt als volle Seiten.',
-      'Eine brandneue Einstellungsseite mit Sprachauswahl, Hell-/Dunkel-/System-Themes und einem benutzerdefinierten Theme-Editor.',
-      'Einstellungen, Update-Protokoll und Schließen sind jetzt direkt unter dem Anmeldeformular verfügbar.'
-    ],
-    ja:[
-      'トップバーのないよりクリーンなウィンドウ — 設定と更新ログが全ページで開くようになりました。',
-      '言語選択、ライト/ダーク/システムテーマ、カスタムテーマエディタを備えた全新設定ページ。',
-      '設定、更新ログ、閉じるがログインフォームのすぐ下に表示されるようになりました。'
-    ],
-    es:[
-      'Una ventana más limpia sin barra superior: los ajustes y el registro de actualizaciones ahora se abren como páginas completas.',
-      'Una página de ajustes completamente nueva con selección de idioma, temas claro/oscuro/sistema y un editor de temas personalizados.',
-      'Ajustes, registro de actualizaciones y cerrar están ahora disponibles justo debajo del formulario de inicio de sesión.'
-    ],
-    tr:[
-      'Üst çubuksuz daha temiz bir pencere — ayarlar ve güncelleme günlüğü artık tam sayfa olarak açılıyor.',
-      'Dil seçimi, açık/koyu/sistem temaları ve özel tema düzenleyici içeren yepyeni bir ayarlar sayfası.',
-      'Ayarlar, güncelleme günlüğü ve kapatma artık giriş formunun hemen altında mevcut.'
-    ],
-    pt:[
-      'Uma janela mais limpa sem barra superior — as definições e o registo de atualizações passam a abrir como páginas completas.',
-      'Uma página de definições completamente nova com seleção de idioma, temas claro/escuro/sistema e um editor de temas personalizados.',
-      'Definições, registo de atualizações e fechar estão agora disponíveis mesmo por baixo do formulário de início de sessão.'
-    ]
-  },
+    en:['A cleaner window with no top bar — settings and the update log now open as full pages.',
+        'A brand-new settings page with language selection, light/dark/system themes and a custom theme editor.',
+        'Settings, update log and close are now available right below the login form.'] },
   { v:'1.9.0', date:'2025-12-03',
-    en:[
-      'Key validation no longer freezes the login screen.',
-      'You can now paste your key or simply press Enter to submit.'
-    ],
-    zh:[
-      '密钥验证不再冻结登录界面。',
-      '现在可以粘贴密钥或直接按 Enter 提交。'
-    ],
-    ru:[
-      'Проверка ключа больше не зависает на экране входа.',
-      'Теперь можно вставить ключ или просто нажать Enter для отправки.'
-    ],
-    de:[
-      'Die Schlüsselvalidierung friert den Anmeldebildschirm nicht mehr ein.',
-      'Sie können jetzt Ihren Schlüssel einfügen oder einfach Enter drücken, um abzusenden.'
-    ],
-    ja:[
-      'キー検証でログイン画面がフリーズしなくなりました。',
-      'キーを貼り付けるか、Enterキーを押すだけで送信できるようになりました。'
-    ],
-    es:[
-      'La validación de la clave ya no congela la pantalla de inicio de sesión.',
-      'Ahora puedes pegar tu clave o simplemente pulsar Enter para enviar.'
-    ],
-    tr:[
-      'Anahtar doğrulama artık giriş ekranını dondurmuyor.',
-      'Artık anahtarınızı yapıştırabilir veya göndermek için Enter’a basabilirsiniz.'
-    ],
-    pt:[
-      'A validação da chave já não congela o ecrã de início de sessão.',
-      'Agora pode colar a sua chave ou simplesmente premir Enter para enviar.'
-    ]
-  },
+    en:['Key validation no longer freezes the login screen.',
+        'You can now paste your key or simply press Enter to submit.'] },
   { v:'1.8.0', date:'2025-10-21',
-    en:[
-      'A redesigned dashboard with a sidebar and a live licence countdown.',
-      'Injection results are now shown as clear on-screen notifications.'
-    ],
-    zh:[
-      '重新设计的仪表盘，带侧边栏与实时许可倒计时。',
-      '注入结果现在以清晰的屏幕通知显示。'
-    ],
-    ru:[
-      'Переработанная панель с боковой панелью и живым обратным отсчётом лицензии.',
-      'Результаты инъекции теперь отображаются как понятные уведомления на экране.'
-    ],
-    de:[
-      'Neu gestaltetes Dashboard mit Seitenleiste und Live-Lizenz-Countdown.',
-      'Injektionsergebnisse werden jetzt als klare Bildschirmbenachrichtigungen angezeigt.'
-    ],
-    ja:[
-      'サイドバーとライセンスのライブカウントダウンを備えた再設計されたダッシュボード。',
-      'インジェクション結果が明確な画面上の通知として表示されるようになりました。'
-    ],
-    es:[
-      'Panel rediseñado con barra lateral y cuenta regresiva de licencia en vivo.',
-      'Los resultados de inyección ahora se muestran como notificaciones claras en pantalla.'
-    ],
-    tr:[
-      'Kenar çubuğu ve canlı lisans geri sayımı olan yeniden tasarlanmış panel.',
-      'Enjeksiyon sonuçları artık net ekran bildirimleri olarak gösteriliyor.'
-    ],
-    pt:[
-      'Painel redesenhado com barra lateral e contagem regressiva de licença ao vivo.',
-      'Os resultados da injeção passam a ser mostrados como notificações claras no ecrã.'
-    ]
-  },
+    en:['A redesigned dashboard with a sidebar and a live licence countdown.',
+        'Injection results are now shown as clear on-screen notifications.'] },
   { v:'1.7.0', date:'2025-09-08',
-    en:[
-      'Choose from eight interface languages.',
-      'Light and dark themes for both the login page and the dashboard.'
-    ],
-    zh:[
-      '可选择八种界面语言。',
-      '登录页与仪表盘均支持明暗主题。'
-    ],
-    ru:[
-      'Выбор из восьми языков интерфейса.',
-      'Светлая и тёмная темы для страницы входа и панели.'
-    ],
-    de:[
-      'Auswahl aus acht Schnittstellensprachen.',
-      'Helle und dunkle Themes für Anmeldeseite und Dashboard.'
-    ],
-    ja:[
-      '8つのインターフェース言語から選択可能。',
-      'ログインページとダッシュボードの両方でライト/ダークテーマに対応。'
-    ],
-    es:[
-      'Elige entre ocho idiomas de interfaz.',
-      'Temas claro y oscuro tanto para la página de inicio de sesión como para el panel.'
-    ],
-    tr:[
-      'Sekiz arayüz dilinden birini seçin.',
-      'Hem giriş sayfası hem de panel için açık ve koyu temalar.'
-    ],
-    pt:[
-      'Escolha entre oito idiomas de interface.',
-      'Temas claro e escuro tanto para a página de início de sessão como para o painel.'
-    ]
-  },
+    en:['Choose from eight interface languages.',
+        'Light and dark themes for both the login page and the dashboard.'] },
   { v:'1.6.0', date:'2025-07-30',
-    en:[
-      'First release as a single-file app.'
-    ],
-    zh:[
-      '作为单文件应用的首次发布。'
-    ],
-    ru:[
-      'Первый релиз в виде однофайлового приложения.'
-    ],
-    de:[
-      'Erste Veröffentlichung als Einzeldatei-App.'
-    ],
-    ja:[
-      '単一ファイルアプリとしての初回リリース。'
-    ],
-    es:[
-      'Primera versión como aplicación de un solo archivo.'
-    ],
-    tr:[
-      'Tek dosyalı uygulama olarak ilk sürüm.'
-    ],
-    pt:[
-      'Primeira versão como aplicação de ficheiro único.'
-    ]
-  }
+    en:['First release as a single-file app.'] }
 ];
 /* ── 自定义语言：保存在程序运行目录的 language 文件夹（每种语言一个 <id>.json）──
    JS → 宿主：UI_LANGFILE:<id>\x1f<文件内容>   写入 language\<id>.json
@@ -5047,6 +4255,7 @@ var UI_SB_KEY = 'starline.sbw', UI_SB_DEF = 240, UI_SB_MIN = 64, UI_SB_MAX = 380
     h.setAttribute('aria-valuenow', w);
     if (typeof uiNavThumbLayout === 'function') { uiNavThumbLayout(); }
     if (window.uiSbQpPlace) { window.uiSbQpPlace(); }
+    if (window.uiSbSyncTips) { window.uiSbSyncTips(); }
     if (save) { try { localStorage.setItem(UI_SB_KEY, String(w)); } catch (e) {} }
     return w;
   }
@@ -5063,7 +4272,7 @@ var UI_SB_KEY = 'starline.sbw', UI_SB_DEF = 240, UI_SB_MIN = 64, UI_SB_MAX = 380
     drag = { x: e.clientX, w: sb.getBoundingClientRect().width, dir: railRight() ? -1 : 1 };
     sb.classList.add('sb-resizing'); document.body.classList.add('sb-resizing-body');
     try { h.setPointerCapture(e.pointerId); } catch (err) {}
-    uiSbTipHide(); e.preventDefault();
+    e.preventDefault();
   });
   h.addEventListener('pointermove', function (e) { if (drag) { apply(drag.w + (e.clientX - drag.x) * drag.dir, false); } });
   function done(){
@@ -5078,42 +4287,42 @@ var UI_SB_KEY = 'starline.sbw', UI_SB_DEF = 240, UI_SB_MIN = 64, UI_SB_MAX = 380
     apply(sb.getBoundingClientRect().width + d * (railRight() ? -1 : 1) * 16, true); e.preventDefault();
   });
 
-  /* tooltips: the community / add / remove icons and plugin entries always get one; in icons-only mode every item gets its label */
-  var tip = document.createElement('div'); tip.className = 'sb-tip'; tip.id = 'sbTip'; document.body.appendChild(tip);
-  window.uiSbTipHide = function(){ tip.classList.remove('on'); };
+  /* tooltips: the app already has ONE global tooltip (.sl-tip, for any [title] / [data-tip]); this only supplies the text.
+     In icons-only mode every item without its own tooltip gets its label as data-tip; subscription games also get the live countdown. */
+  var TIP_SEL = '.sb-item, .sb-mini, .sb-tab, .dz-zone';
   function labelOf(t){
     if (t.matches('.sb-mini')) {                          /* game name + subscription countdown (when it has one) */
       var n = t.querySelector('.sb-mini-txt'), bd = t.querySelector('.sb-mini-badge');
       var a = n ? n.textContent.trim() : '', c = bd ? bd.textContent.trim() : '';
       return a && c ? a + ' \u00b7 ' + c : (a || c);
     }
-    var n2 = t.querySelector('.sb-sub-name, .sb-nav-label') || (t.matches('.sb-item, .sb-tab') ? t.querySelector(':scope > span:not(.sb-badge)') : null) || (t.matches('.dz-zone') ? t.querySelector('span') : null);
+    var n2 = (t.matches('.sb-item, .sb-tab') ? t.querySelector(':scope > span:not(.sb-badge)') : null) || (t.matches('.dz-zone') ? t.querySelector('span') : null);
     return n2 ? n2.textContent.trim() : '';
   }
-  function tipText(t){
-    var ti = t.getAttribute('title');
-    if (ti) { t.setAttribute('data-tip', ti); t.removeAttribute('title'); }          /* the custom tooltip replaces the slow native one */
-    var txt = t.getAttribute('data-tip') || '';
-    if (!txt && sb.classList.contains('sb-compact')) { txt = labelOf(t); }
-    return txt;
+  function syncTips(){
+    var compact = sb.classList.contains('sb-compact');
+    Array.prototype.forEach.call(sb.querySelectorAll(TIP_SEL), function (el) {
+      if (!compact) { if (el.hasAttribute('data-sb-auto')) { el.removeAttribute('data-sb-auto'); el.removeAttribute('data-tip'); } return; }
+      if (el.hasAttribute('title') || (el.hasAttribute('data-tip') && !el.hasAttribute('data-sb-auto'))) { return; }   /* it has its own tooltip */
+      var txt = labelOf(el);
+      if (!txt) { el.removeAttribute('data-sb-auto'); el.removeAttribute('data-tip'); return; }
+      el.setAttribute('data-sb-auto', '1');
+      if (el.getAttribute('data-tip') !== txt) { el.setAttribute('data-tip', txt); }
+    });
   }
-  var tipFor = null;
-  setInterval(function () {                                /* keep a visible countdown ticking */
-    if (tipFor && tip.classList.contains('on') && document.body.contains(tipFor)) { var tx = tipText(tipFor); if (tx) { tip.textContent = tx; } }
+  window.uiSbSyncTips = syncTips;
+  var tipRaf = 0;
+  function queueTips(){ if (!tipRaf) { tipRaf = requestAnimationFrame(function () { tipRaf = 0; syncTips(); }); } }
+  if (window.MutationObserver) { new MutationObserver(queueTips).observe(sb, { childList: true, subtree: true, characterData: true }); }
+  var hoverEl = null;
+  sb.addEventListener('mouseover', function (e) { hoverEl = e.target.closest ? e.target.closest('[data-sb-auto]') : null; });
+  sb.addEventListener('mouseleave', function () { hoverEl = null; });
+  setInterval(function () {                                /* keep a visible countdown ticking inside the app's tooltip */
+    syncTips();
+    var shown = document.querySelector('.sl-tip.show');
+    if (hoverEl && shown && hoverEl.getAttribute('data-tip')) { shown.textContent = hoverEl.getAttribute('data-tip'); }
   }, 1000);
-  sb.addEventListener('mouseover', function (e) {
-    if (document.body.classList.contains('dragging') || drag) { return; }
-    var t = e.target.closest ? e.target.closest('.sb-comm,.sb-add,.sb-mini-x,.sb-sub-item,.sb-tab,.sb-item,.sb-mini,.dz-zone') : null;
-    if (!t || (t.matches('.sb-add') && !qp.hidden)) { uiSbTipHide(); tipFor = null; return; }
-    var txt = tipText(t);
-    if (!txt) { uiSbTipHide(); tipFor = null; return; }
-    var r = t.getBoundingClientRect(), left = railRight();
-    tip.textContent = txt; tip.classList.toggle('l', left); tipFor = t;
-    tip.style.left = (left ? r.left - 10 : r.right + 10) + 'px'; tip.style.top = (r.top + r.height / 2) + 'px';
-    tip.classList.add('on');
-  });
-  sb.addEventListener('mouseleave', uiSbTipHide);
-  sb.addEventListener('pointerdown', function (e) { if (!(e.target.closest && e.target.closest('.sb-resizer'))) { uiSbTipHide(); } });
+  syncTips();
   /* icons-only: show the Quickplay picker as a floating popup with an arrow, instead of squeezing it into the narrow bar */
   var qp = document.getElementById('qpPicker'), qpHome = document.getElementById('qpDropHint');
   var arrow = document.createElement('i'); arrow.className = 'qp-arrow'; arrow.hidden = true; document.body.appendChild(arrow);
@@ -5130,7 +4339,7 @@ var UI_SB_KEY = 'starline.sbw', UI_SB_DEF = 240, UI_SB_MIN = 64, UI_SB_MAX = 380
       qp.style.left = x + 'px'; qp.style.top = y + 'px';
       arrow.className = 'qp-arrow' + (left ? ' r' : '');
       arrow.style.left = (left ? x + w - 7 : x - 6) + 'px'; arrow.style.top = Math.max(y + 12, Math.min(y + hh - 24, cy - 6)) + 'px';
-      arrow.hidden = false; uiSbTipHide();
+      arrow.hidden = false;
     } else {
       arrow.hidden = true;
       if (qp.parentNode === document.body && qpHome && qpHome.parentNode) { qpHome.parentNode.insertBefore(qp, qpHome.nextSibling); }
@@ -5140,7 +4349,6 @@ var UI_SB_KEY = 'starline.sbw', UI_SB_DEF = 240, UI_SB_MIN = 64, UI_SB_MAX = 380
   if (qp && window.MutationObserver) { new MutationObserver(qpPlace).observe(qp, { attributes: true, attributeFilter: ['hidden'], childList: true }); }
   window.addEventListener('resize', qpPlace);
   window.uiSbQpPlace = qpPlace;
-  var nav = sb.querySelector('.sb-nav'); if (nav) { nav.addEventListener('scroll', uiSbTipHide); }
 })();
 
 function uiLogGo(v){
@@ -5158,6 +4366,184 @@ function uiLogGo(v){
     items[i].classList.toggle('active', items[i].getAttribute('data-log-v') === v);
   }
 }
+/* ---- themed find-in-page (Ctrl+F / F3) and downloads tray; the host cancels the browser's own find bar and download flyout ---- */
+var uiFind = { el:null, inp:null, cnt:null, ranges:[], cur:-1, cs:false, timer:0 };
+function uiFindBuild(){
+  if (uiFind.el) { return; }
+  var d = document.createElement('div'); d.className = 'sl-find'; d.setAttribute('role', 'search');
+  var ic = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+  d.innerHTML = ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>') + '<input type="text" spellcheck="false" autocomplete="off"><span class="sl-find-n"></span><span class="sl-find-sep"></span>' +
+    '<button type="button" class="sl-find-b" data-f="case"><b style="font-size:12px;letter-spacing:-.3px">Aa</b></button>' +
+    '<button type="button" class="sl-find-b" data-f="prev">' + ic('<path d="m6 15 6-6 6 6"/>') + '</button>' +
+    '<button type="button" class="sl-find-b" data-f="next">' + ic('<path d="m6 9 6 6 6-6"/>') + '</button>' +
+    '<button type="button" class="sl-find-b" data-f="close">' + ic('<path d="M6 6l12 12M18 6 6 18"/>') + '</button>';
+  document.body.appendChild(d);
+  uiFind.el = d; uiFind.inp = d.querySelector('input'); uiFind.cnt = d.querySelector('.sl-find-n');
+  uiFind.inp.addEventListener('input', function () { clearTimeout(uiFind.timer); uiFind.timer = setTimeout(uiFindRun, 90); });
+  uiFind.inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { uiFindStep(e.shiftKey ? -1 : 1); e.preventDefault(); }
+  });
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-f]') : null; if (!b) { return; }
+    var a = b.getAttribute('data-f');
+    if (a === 'next') { uiFindStep(1); } else if (a === 'prev') { uiFindStep(-1); } else if (a === 'close') { uiFindClose(); }
+    else if (a === 'case') { uiFind.cs = !uiFind.cs; b.classList.toggle('on', uiFind.cs); uiFindRun(); }
+    if (a !== 'close' && uiFind.inp) { uiFind.inp.focus(); }
+  });
+}
+function uiFindLabels(){
+  var d = uiFind.el; if (!d) { return; }
+  uiFind.inp.placeholder = uiT('findPh');
+  var t = { prev:'findPrev', next:'findNext', 'case':'findCase', close:'findClose' };
+  Array.prototype.forEach.call(d.querySelectorAll('[data-f]'), function (b) { b.setAttribute('aria-label', uiT(t[b.getAttribute('data-f')])); b.setAttribute('data-tip', uiT(t[b.getAttribute('data-f')])); });
+}
+function uiFindOpen(){
+  if (typeof uiGuide !== 'undefined' && uiGuide.on) { return; }
+  uiFindBuild(); uiFindLabels();
+  var sel = ''; try { sel = String(window.getSelection ? window.getSelection().toString() : '').trim(); } catch (e) {}
+  if (sel && sel.length <= 80 && sel.indexOf('\n') < 0) { uiFind.inp.value = sel; }
+  uiFind.el.classList.add('on');
+  uiFind.inp.focus(); uiFind.inp.select();
+  if (uiFind.inp.value) { uiFindRun(); }
+}
+function uiFindClear(){
+  try { if (window.CSS && CSS.highlights) { CSS.highlights.delete('sl-find'); CSS.highlights.delete('sl-find-cur'); } } catch (e) {}
+  uiFind.ranges = []; uiFind.cur = -1;
+}
+function uiFindClose(){
+  if (!uiFind.el) { return; }
+  uiFind.el.classList.remove('on', 'none'); uiFindClear();
+  try { uiFind.inp.blur(); } catch (e) {}
+}
+function uiFindCollect(q){
+  var out = [], cs = uiFind.cs, needle = cs ? q : q.toLowerCase();
+  if (!q || !document.body) { return out; }
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+    var p = n.parentElement;
+    if (!p || !n.nodeValue.trim()) { return NodeFilter.FILTER_REJECT; }
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|OPTION|TITLE)$/.test(p.tagName)) { return NodeFilter.FILTER_REJECT; }
+    if (p.closest('.sl-find, .gd-root, .sl-tip, .sl-dl')) { return NodeFilter.FILTER_REJECT; }
+    var vis = p.checkVisibility ? p.checkVisibility({ checkVisibilityCSS:true }) : (p.offsetParent !== null || getComputedStyle(p).position === 'fixed');
+    return vis ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+  } });
+  var n;
+  while ((n = walker.nextNode()) && out.length < 2000) {
+    var hay = cs ? n.nodeValue : n.nodeValue.toLowerCase(), i = 0;
+    while ((i = hay.indexOf(needle, i)) >= 0 && out.length < 2000) {
+      var r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + q.length); out.push(r); i += Math.max(1, q.length);
+    }
+  }
+  return out;
+}
+function uiFindPaint(){
+  try {
+    if (window.CSS && CSS.highlights && window.Highlight) {
+      CSS.highlights.set('sl-find', new Highlight.apply(null, uiFind.ranges));
+      if (uiFind.cur >= 0) { CSS.highlights.set('sl-find-cur', new Highlight(uiFind.ranges[uiFind.cur])); } else { CSS.highlights.delete('sl-find-cur'); }
+    }
+  } catch (e) {}
+  var n = uiFind.ranges.length, q = uiFind.inp.value;
+  uiFind.cnt.textContent = !q ? '' : n ? (uiFind.cur + 1) + ' / ' + n + (n >= 2000 ? '+' : '') : uiT('findNone');
+  uiFind.el.classList.toggle('none', !!q && !n);
+}
+function uiFindRun(){
+  var q = uiFind.inp ? uiFind.inp.value : '';
+  uiFindClear();
+  uiFind.ranges = uiFindCollect(q);
+  if (uiFind.ranges.length) {
+    var from = 0;                                           /* start at the first match that is on screen */
+    for (var i = 0; i < uiFind.ranges.length; i++) { var b = uiFind.ranges[i].getBoundingClientRect(); if (b.bottom > 0 && b.top < window.innerHeight) { from = i; break; } }
+    uiFind.cur = from; uiFindScroll();
+  }
+  uiFindPaint();
+}
+function uiFindScroll(){
+  var r = uiFind.ranges[uiFind.cur]; if (!r) { return; }
+  var b = r.getBoundingClientRect();
+  if (b.top < 70 || b.bottom > window.innerHeight - 40) {
+    var el = r.startContainer.parentElement; if (el && el.scrollIntoView) { el.scrollIntoView({ block:'center', behavior:'smooth' }); }
+  }
+}
+function uiFindStep(d){
+  if (!uiFind.inp || !uiFind.inp.value) { return; }
+  if (!uiFind.ranges.length) { uiFindRun(); }
+  var n = uiFind.ranges.length; if (!n) { return; }
+  uiFind.cur = (uiFind.cur + d + n) % n;
+  uiFindScroll(); uiFindPaint();
+}
+document.addEventListener('keydown', function (e) {
+  var k = e.key;
+  var openKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (k === 'f' || k === 'F');
+  if (openKey) { uiFindOpen(); e.preventDefault(); e.stopPropagation(); return; }
+  var isOn = uiFind.el && uiFind.el.classList.contains('on');
+  if (!isOn) { return; }
+  if (k === 'Escape') { uiFindClose(); e.preventDefault(); e.stopPropagation(); }
+  else if (k === 'F3' || ((e.ctrlKey || e.metaKey) && (k === 'g' || k === 'G'))) { uiFindStep(e.shiftKey ? -1 : 1); e.preventDefault(); e.stopPropagation(); }
+}, true);
+
+/* downloads: the host hands every web download over as "DL:{json}" instead of showing the browser's flyout */
+var uiDl = { box:null, items:{} };
+function uiDlSize(n){ n = +n || 0; if (n < 1024) { return n + ' B'; } var u = ['KB', 'MB', 'GB', 'TB'], i = -1; do { n /= 1024; i++; } while (n >= 1024 && i < 3); return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ' + u[i]; }
+function uiDlTime(s){ s = Math.max(0, Math.round(s)); if (s < 60) { return s + 's'; } if (s < 3600) { return Math.floor(s / 60) + 'm ' + (s % 60) + 's'; } return Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm'; }
+function uiDlSend(m){ try { window.chrome.webview.postMessage(m); } catch (e) {} }
+function uiDlRemove(id){
+  var it = uiDl.items[id]; if (!it) { return; }
+  it.el.classList.add('out'); clearTimeout(it.timer);
+  setTimeout(function () { if (it.el.parentNode) { it.el.remove(); } }, 260);
+  delete uiDl.items[id]; uiDlSend('DL_DISMISS:' + id);
+}
+function uiDlCard(id, name){
+  if (!uiDl.box) { uiDl.box = document.createElement('div'); uiDl.box.className = 'sl-dl'; document.body.appendChild(uiDl.box); }
+  var el = document.createElement('div'); el.className = 'sl-dl-card wait';
+  el.innerHTML = '<div class="sl-dl-top"><div class="sl-dl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></div>' +
+    '<div class="sl-dl-txt"><div class="sl-dl-name"></div><div class="sl-dl-sub"></div></div><button type="button" class="sl-dl-x" data-d="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+    '<div class="sl-dl-bar"><i></i></div><div class="sl-dl-act"></div>';
+  el.querySelector('.sl-dl-name').textContent = name; el.querySelector('.sl-dl-name').title = name;
+  el.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-d]') : null; if (!b) { return; }
+    var a = b.getAttribute('data-d'), it = uiDl.items[id];
+    if (a === 'x') { var st = it && it.s; if (st === 'prog' || st === 'start' || st === 'paused') { uiDlSend('DL_CANCEL:' + id); } uiDlRemove(id); }
+    else if (a === 'pause') { uiDlSend('DL_PAUSE:' + id); } else if (a === 'resume') { uiDlSend('DL_RESUME:' + id); }
+    else if (a === 'cancel') { uiDlSend('DL_CANCEL:' + id); } else if (a === 'open') { uiDlSend('DL_OPEN:' + id); } else if (a === 'show') { uiDlSend('DL_SHOW:' + id); }
+  });
+  uiDl.box.appendChild(el);
+  return { el:el, s:'start', last:0, lastR:0, speed:0, timer:0 };
+}
+function uiDlButtons(it, list){
+  var act = it.el.querySelector('.sl-dl-act');
+  act.innerHTML = list.map(function (b) { return '<button type="button" class="sl-dl-btn' + (b[2] ? ' pri' : '') + '" data-d="' + b[0] + '">' + uiEsc(uiT(b[1])) + '</button>'; }).join('');
+  act.style.display = list.length ? '' : 'none';
+}
+function uiDlHandle(json){
+  var m; try { m = JSON.parse(json); } catch (e) { return; }
+  var id = m.id, it = uiDl.items[id];
+  if (!it) { if (m.s !== 'start') { return; } it = uiDl.items[id] = uiDlCard(id, m.name || ('#' + id)); }
+  var el = it.el, sub = el.querySelector('.sl-dl-sub'), bar = el.querySelector('.sl-dl-bar i'), now = Date.now();
+  it.s = m.s; clearTimeout(it.timer);
+  if (m.name) { el.querySelector('.sl-dl-name').textContent = m.name; }
+  if (m.s === 'start') { el.className = 'sl-dl-card wait'; sub.textContent = uiT('dlWait'); uiDlButtons(it, [['pause', 'dlPause'], ['cancel', 'dlCancel']]); it.last = now; it.lastR = 0; }
+  else if (m.s === 'prog' || m.s === 'resumed') {
+    el.className = 'sl-dl-card' + (m.t > 0 ? '' : ' wait');
+    var dt = (now - it.last) / 1000;
+    if (dt > 0.2) { var inst = (m.r - it.lastR) / dt; it.speed = it.speed ? it.speed * 0.7 + inst * 0.3 : inst; it.last = now; it.lastR = m.r; }
+    var txt = m.t > 0 ? uiT('dlOf').replace('{a}', uiDlSize(m.r)).replace('{b}', uiDlSize(m.t)) : uiDlSize(m.r);
+    if (it.speed > 0) { txt += ' \u00b7 ' + uiDlSize(it.speed) + '/s'; if (m.t > m.r) { txt += ' \u00b7 ' + uiT('dlLeft').replace('{t}', uiDlTime((m.t - m.r) / it.speed)); } }
+    sub.textContent = txt; bar.style.width = (m.t > 0 ? Math.min(100, m.r * 100 / m.t) : 35) + '%';
+    uiDlButtons(it, [['pause', 'dlPause'], ['cancel', 'dlCancel']]);
+  }
+  else if (m.s === 'paused') { el.className = 'sl-dl-card paused'; sub.textContent = uiT('dlPaused') + (m.t > 0 ? ' \u00b7 ' + uiT('dlOf').replace('{a}', uiDlSize(m.r)).replace('{b}', uiDlSize(m.t)) : ''); uiDlButtons(it, [['resume', 'dlResume', 1], ['cancel', 'dlCancel']]); }
+  else if (m.s === 'done') { el.className = 'sl-dl-card done'; sub.textContent = uiT('dlDone') + ' \u00b7 ' + uiDlSize(m.t || m.r); uiDlButtons(it, [['open', 'dlOpen', 1], ['show', 'dlShow']]); it.timer = setTimeout(function () { uiDlRemove(id); }, 15000); }
+  else if (m.s === 'cancel') { el.className = 'sl-dl-card fail'; sub.textContent = uiT('dlCancelled'); uiDlButtons(it, []); it.timer = setTimeout(function () { uiDlRemove(id); }, 4000); }
+  else if (m.s === 'fail') { el.className = 'sl-dl-card fail'; sub.textContent = uiT('dlFail'); uiDlButtons(it, []); }
+}
+(function uiAlertThemed(){                                  /* alert() uses the app's toast instead of the browser dialog (confirm / prompt stay synchronous and native) */
+  var native = window.alert;
+  window.alert = function (m) {
+    try { if (typeof window.uiToast === 'function') { window.uiToast(String(m == null ? '' : m), 'info', 4200); return; } } catch (e) {}
+    if (native) { native.call(window, m); }
+  };
+})();
+
 function uiRenderI18n(){
   var nodes = document.querySelectorAll('[data-ui]');
   for (var i = 0; i < nodes.length; i++) {
@@ -6043,6 +5429,8 @@ function uiListenHost(){
     if (message.indexOf('SYS_THEME:') === 0) {
       uiSetSystemDark(message.slice(10) === 'dark');
     }
+    else if (message === 'UI_FIND') { uiFindOpen(); }
+    else if (message.indexOf('DL:') === 0) { uiDlHandle(message.slice(3)); }
   });
 }
 function uiApplyLangUi(){
@@ -15163,11 +14551,7 @@ body.sb-resizing-body,body.sb-resizing-body *{cursor:col-resize !important;-webk
 .qp-arrow{position:fixed;z-index:2147483101;width:12px;height:12px;background:var(--surface-solid);border-left:1px solid var(--border-2);border-bottom:1px solid var(--border-2);transform:rotate(45deg);pointer-events:none}
 .qp-arrow.r{border-left:0;border-bottom:0;border-right:1px solid var(--border-2);border-top:1px solid var(--border-2)}
 .qp-arrow[hidden]{display:none}
-.sb-tip{position:fixed;left:0;top:0;z-index:2147483200;padding:6px 11px;border-radius:8px;background:var(--surface-solid);color:var(--text);
-  border:1px solid var(--border-2);box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;
-  opacity:0;transform:translate(-4px,-50%);transition:opacity .12s ease,transform .12s ease}
-.sb-tip.on{opacity:1;transform:translate(0,-50%)}
-.sb-tip.l{transform:translate(calc(-100% + 4px),-50%)}.sb-tip.l.on{transform:translate(-100%,-50%)}
+
 
 .sb-section{
   font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
