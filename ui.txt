@@ -1900,7 +1900,7 @@ function uiFlagSvg(code){
 }
 
 var UI_T = {
-  en:{ settings:'Settings', changelog:'Update log', findPh:'Find in page', findNone:'No results', findPrev:'Previous (Shift+Enter)', findNext:'Next (Enter)', findCase:'Match case', findClose:'Close (Esc)', dlWait:'Starting…', dlOf:'{a} of {b}', dlLeft:'{t} left', dlPause:'Pause', dlResume:'Resume', dlCancel:'Cancel', dlOpen:'Open', dlShow:'Show in folder', dlDone:'Download complete', dlFail:'Download failed', dlCancelled:'Cancelled', dlPaused:'Paused', gdNext:'Next', gdBack:'Back', gdSkip:'Skip', gdDone:'Got it', gdStart:'Let’s go', gdStep:'{a} / {b}', gdTry:'Try it: the highlighted area is clickable.', gdBtn:'Beginner guide', gd0t:'Welcome to STARLINE', gd0d:'Take a 1-minute tour of the app. You can skip it now and replay it any time with the compass button in the top bar.', gd1t:'Navigation', gd1d:'Use the sidebar to switch between the store, your profile, the Lucky Wheel and plugins. Games you pin to Quickplay appear below.', gd2t:'Search', gd2d:'Type a game name to filter instantly. Press Ctrl+K to open search and the FAQ from anywhere.', gd3t:'View and filter', gd3d:'Switch between cards and a list, and filter games by genre. Try it now.', gd4t:'Game cards', gd4d:'Click a card to open the game page with its description, price and the buy or launch button. Drag a card to the sidebar to pin it to Quickplay or add it to your wishlist.', gd5t:'Your profile', gd5d:'Open your profile to change your avatar and see your licenses and wishlist.', gd6t:'Top bar tools', gd6d:'Language, light or dark theme, settings, messages, announcements and the FAQ live here.', gd7t:'You are ready', gd7d:'Enjoy the store! Replay this guide any time with the compass button in the top bar.', logHeat:'{n} changes in the last year', logLess:'Less', logMore:'More', logTip:'{n} changes on {d}', logTipNone:'No updates on {d}', logOn:'Updates on {d}', logCount:'{n} changes', back:'Back', close:'Close', navMain:'Main',
+  en:{ settings:'Settings', changelog:'Update log', sbPullIn:'Keep pulling for icons only', sbPullOut:'Keep pulling to show labels', sbSnapIcons:'Icons only', sbSnapLabels:'Labels on', findPh:'Find in page', findNone:'No results', findPrev:'Previous (Shift+Enter)', findNext:'Next (Enter)', findCase:'Match case', findClose:'Close (Esc)', dlWait:'Starting…', dlOf:'{a} of {b}', dlLeft:'{t} left', dlPause:'Pause', dlResume:'Resume', dlCancel:'Cancel', dlOpen:'Open', dlShow:'Show in folder', dlDone:'Download complete', dlFail:'Download failed', dlCancelled:'Cancelled', dlPaused:'Paused', gdNext:'Next', gdBack:'Back', gdSkip:'Skip', gdDone:'Got it', gdStart:'Let’s go', gdStep:'{a} / {b}', gdTry:'Try it: the highlighted area is clickable.', gdBtn:'Beginner guide', gd0t:'Welcome to STARLINE', gd0d:'Take a 1-minute tour of the app. You can skip it now and replay it any time with the compass button in the top bar.', gd1t:'Navigation', gd1d:'Use the sidebar to switch between the store, your profile, the Lucky Wheel and plugins. Games you pin to Quickplay appear below.', gd2t:'Search', gd2d:'Type a game name to filter instantly. Press Ctrl+K to open search and the FAQ from anywhere.', gd3t:'View and filter', gd3d:'Switch between cards and a list, and filter games by genre. Try it now.', gd4t:'Game cards', gd4d:'Click a card to open the game page with its description, price and the buy or launch button. Drag a card to the sidebar to pin it to Quickplay or add it to your wishlist.', gd5t:'Your profile', gd5d:'Open your profile to change your avatar and see your licenses and wishlist.', gd6t:'Top bar tools', gd6d:'Language, light or dark theme, settings, messages, announcements and the FAQ live here.', gd7t:'You are ready', gd7d:'Enjoy the store! Replay this guide any time with the compass button in the top bar.', logHeat:'{n} changes in the last year', logLess:'Less', logMore:'More', logTip:'{n} changes on {d}', logTipNone:'No updates on {d}', logOn:'Updates on {d}', logCount:'{n} changes', back:'Back', close:'Close', navMain:'Main',
     language:'Language', languageSub:'Select the language used by the interface',
     appearance:'Appearance', appearanceSub:'Choose how STARLINE looks',
     systemTheme:'System', lightTheme:'Light', darkTheme:'Dark',
@@ -1961,7 +1961,7 @@ var UI_T = {
     c_surface4:'Surface 4', c_border:'Border', c_borderStrong:'Border strong',
     c_text:'Text', c_textDim:'Text dim', c_textMute:'Text muted',
     c_accent:'Accent', c_accentHi:'Accent bright', c_accent3:'Accent 3' },
-  zh:{ settings:'设置', changelog:'更新日志', findPh:'在页面中查找', findNone:'无结果', findPrev:'上一个（Shift+Enter）', findNext:'下一个（Enter）', findCase:'区分大小写', findClose:'关闭（Esc）', dlWait:'正在开始…', dlOf:'{a} / {b}', dlLeft:'剩余 {t}', dlPause:'暂停', dlResume:'继续', dlCancel:'取消', dlOpen:'打开', dlShow:'在文件夹中显示', dlDone:'下载完成', dlFail:'下载失败', dlCancelled:'已取消', dlPaused:'已暂停', gdNext:'下一步', gdBack:'上一步', gdSkip:'跳过', gdDone:'知道了', gdStart:'开始', gdStep:'{a} / {b}', gdTry:'试一试：高亮区域可以直接操作。', gdBtn:'新手引导', gd0t:'欢迎使用 STARLINE', gd0d:'用 1 分钟了解各项功能。现在可以跳过，之后随时点击顶部栏的指南针按钮重新查看。', gd1t:'导航', gd1d:'通过侧边栏在商店、个人资料、幸运转盘和插件之间切换。固定到快速启动的游戏会显示在下方。', gd2t:'搜索', gd2d:'输入游戏名称即可即时筛选。按 Ctrl+K 可在任何位置打开搜索和常见问题。', gd3t:'视图与筛选', gd3d:'在卡片和列表之间切换，并按类型筛选游戏。现在就试试吧。', gd4t:'游戏卡片', gd4d:'点击卡片打开游戏页面，查看介绍、价格以及购买或启动按钮。把卡片拖到侧边栏可固定到快速启动或加入心愿单。', gd5t:'个人资料', gd5d:'打开个人资料可更换头像，并查看你的授权和心愿单。', gd6t:'顶部栏工具', gd6d:'语言、明暗主题、设置、消息、公告和常见问题都在这里。', gd7t:'准备就绪', gd7d:'祝你使用愉快！随时点击顶部栏的指南针按钮重新查看本引导。', logHeat:'过去一年共 {n} 项更改', logLess:'少', logMore:'多', logTip:'{d} 有 {n} 项更改', logTipNone:'{d} 无更新', logOn:'{d} 的更新', logCount:'{n} 项更改', back:'返回', close:'关闭', navMain:'主要',
+  zh:{ settings:'设置', changelog:'更新日志', sbPullIn:'继续拖动以仅显示图标', sbPullOut:'继续拖动以显示文字', sbSnapIcons:'仅图标', sbSnapLabels:'显示文字', findPh:'在页面中查找', findNone:'无结果', findPrev:'上一个（Shift+Enter）', findNext:'下一个（Enter）', findCase:'区分大小写', findClose:'关闭（Esc）', dlWait:'正在开始…', dlOf:'{a} / {b}', dlLeft:'剩余 {t}', dlPause:'暂停', dlResume:'继续', dlCancel:'取消', dlOpen:'打开', dlShow:'在文件夹中显示', dlDone:'下载完成', dlFail:'下载失败', dlCancelled:'已取消', dlPaused:'已暂停', gdNext:'下一步', gdBack:'上一步', gdSkip:'跳过', gdDone:'知道了', gdStart:'开始', gdStep:'{a} / {b}', gdTry:'试一试：高亮区域可以直接操作。', gdBtn:'新手引导', gd0t:'欢迎使用 STARLINE', gd0d:'用 1 分钟了解各项功能。现在可以跳过，之后随时点击顶部栏的指南针按钮重新查看。', gd1t:'导航', gd1d:'通过侧边栏在商店、个人资料、幸运转盘和插件之间切换。固定到快速启动的游戏会显示在下方。', gd2t:'搜索', gd2d:'输入游戏名称即可即时筛选。按 Ctrl+K 可在任何位置打开搜索和常见问题。', gd3t:'视图与筛选', gd3d:'在卡片和列表之间切换，并按类型筛选游戏。现在就试试吧。', gd4t:'游戏卡片', gd4d:'点击卡片打开游戏页面，查看介绍、价格以及购买或启动按钮。把卡片拖到侧边栏可固定到快速启动或加入心愿单。', gd5t:'个人资料', gd5d:'打开个人资料可更换头像，并查看你的授权和心愿单。', gd6t:'顶部栏工具', gd6d:'语言、明暗主题、设置、消息、公告和常见问题都在这里。', gd7t:'准备就绪', gd7d:'祝你使用愉快！随时点击顶部栏的指南针按钮重新查看本引导。', logHeat:'过去一年共 {n} 项更改', logLess:'少', logMore:'多', logTip:'{d} 有 {n} 项更改', logTipNone:'{d} 无更新', logOn:'{d} 的更新', logCount:'{n} 项更改', back:'返回', close:'关闭', navMain:'主要',
     language:'语言', languageSub:'选择界面显示所使用的语言',
     appearance:'外观', appearanceSub:'选择 STARLINE 的界面风格',
     systemTheme:'跟随系统', lightTheme:'浅色', darkTheme:'深色',
@@ -2022,7 +2022,7 @@ var UI_T = {
     c_surface4:'面板 4', c_border:'边框', c_borderStrong:'边框加强',
     c_text:'正文', c_textDim:'次级文字', c_textMute:'弱化文字',
     c_accent:'强调色', c_accentHi:'强调色亮部', c_accent3:'第三强调色' },
-  ru:{ settings:'Настройки', changelog:'Журнал обновлений', findPh:'Поиск на странице', findNone:'Нет результатов', findPrev:'Назад (Shift+Enter)', findNext:'Далее (Enter)', findCase:'С учётом регистра', findClose:'Закрыть (Esc)', dlWait:'Запуск…', dlOf:'{a} из {b}', dlLeft:'осталось {t}', dlPause:'Пауза', dlResume:'Продолжить', dlCancel:'Отмена', dlOpen:'Открыть', dlShow:'Показать в папке', dlDone:'Загрузка завершена', dlFail:'Ошибка загрузки', dlCancelled:'Отменено', dlPaused:'Приостановлено', gdNext:'Далее', gdBack:'Назад', gdSkip:'Пропустить', gdDone:'Понятно', gdStart:'Начать', gdStep:'{a} / {b}', gdTry:'Попробуйте: выделенную область можно нажимать.', gdBtn:'Руководство для новичков', gd0t:'Добро пожаловать в STARLINE', gd0d:'Короткий тур по приложению займёт минуту. Его можно пропустить и позже открыть снова кнопкой-компасом в верхней панели.', gd1t:'Навигация', gd1d:'Боковая панель переключает магазин, профиль, колесо удачи и плагины. Игры, закреплённые в быстром запуске, появятся ниже.', gd2t:'Поиск', gd2d:'Введите название игры, и список мгновенно отфильтруется. Ctrl+K открывает поиск и FAQ из любого места.', gd3t:'Вид и фильтры', gd3d:'Переключайтесь между карточками и списком и фильтруйте игры по жанру. Попробуйте сейчас.', gd4t:'Карточки игр', gd4d:'Нажмите на карточку, чтобы открыть страницу игры с описанием, ценой и кнопкой покупки или запуска. Перетащите карточку в боковую панель, чтобы закрепить её или добавить в желаемое.', gd5t:'Ваш профиль', gd5d:'В профиле можно сменить аватар и посмотреть лицензии и список желаемого.', gd6t:'Инструменты сверху', gd6d:'Здесь язык, светлая и тёмная тема, настройки, сообщения, объявления и FAQ.', gd7t:'Всё готово', gd7d:'Приятного использования! Руководство всегда можно открыть снова кнопкой-компасом в верхней панели.', logHeat:'{n} изменений за последний год', logLess:'Меньше', logMore:'Больше', logTip:'{n} изменений: {d}', logTipNone:'Нет обновлений: {d}', logOn:'Обновления за {d}', logCount:'{n} изм.', back:'Назад', close:'Закрыть', navMain:'Основное',
+  ru:{ settings:'Настройки', changelog:'Журнал обновлений', sbPullIn:'Тяните дальше — только значки', sbPullOut:'Тяните дальше — показать подписи', sbSnapIcons:'Только значки', sbSnapLabels:'Подписи включены', findPh:'Поиск на странице', findNone:'Нет результатов', findPrev:'Назад (Shift+Enter)', findNext:'Далее (Enter)', findCase:'С учётом регистра', findClose:'Закрыть (Esc)', dlWait:'Запуск…', dlOf:'{a} из {b}', dlLeft:'осталось {t}', dlPause:'Пауза', dlResume:'Продолжить', dlCancel:'Отмена', dlOpen:'Открыть', dlShow:'Показать в папке', dlDone:'Загрузка завершена', dlFail:'Ошибка загрузки', dlCancelled:'Отменено', dlPaused:'Приостановлено', gdNext:'Далее', gdBack:'Назад', gdSkip:'Пропустить', gdDone:'Понятно', gdStart:'Начать', gdStep:'{a} / {b}', gdTry:'Попробуйте: выделенную область можно нажимать.', gdBtn:'Руководство для новичков', gd0t:'Добро пожаловать в STARLINE', gd0d:'Короткий тур по приложению займёт минуту. Его можно пропустить и позже открыть снова кнопкой-компасом в верхней панели.', gd1t:'Навигация', gd1d:'Боковая панель переключает магазин, профиль, колесо удачи и плагины. Игры, закреплённые в быстром запуске, появятся ниже.', gd2t:'Поиск', gd2d:'Введите название игры, и список мгновенно отфильтруется. Ctrl+K открывает поиск и FAQ из любого места.', gd3t:'Вид и фильтры', gd3d:'Переключайтесь между карточками и списком и фильтруйте игры по жанру. Попробуйте сейчас.', gd4t:'Карточки игр', gd4d:'Нажмите на карточку, чтобы открыть страницу игры с описанием, ценой и кнопкой покупки или запуска. Перетащите карточку в боковую панель, чтобы закрепить её или добавить в желаемое.', gd5t:'Ваш профиль', gd5d:'В профиле можно сменить аватар и посмотреть лицензии и список желаемого.', gd6t:'Инструменты сверху', gd6d:'Здесь язык, светлая и тёмная тема, настройки, сообщения, объявления и FAQ.', gd7t:'Всё готово', gd7d:'Приятного использования! Руководство всегда можно открыть снова кнопкой-компасом в верхней панели.', logHeat:'{n} изменений за последний год', logLess:'Меньше', logMore:'Больше', logTip:'{n} изменений: {d}', logTipNone:'Нет обновлений: {d}', logOn:'Обновления за {d}', logCount:'{n} изм.', back:'Назад', close:'Закрыть', navMain:'Основное',
     language:'Язык', languageSub:'Выберите язык интерфейса',
     appearance:'Оформление', appearanceSub:'Как должен выглядеть STARLINE',
     systemTheme:'Системная', lightTheme:'Светлая', darkTheme:'Тёмная',
@@ -2085,7 +2085,7 @@ var UI_T = {
     c_surface4:'Поверхность 4', c_border:'Граница', c_borderStrong:'Граница сильная',
     c_text:'Текст', c_textDim:'Текст приглушённый', c_textMute:'Текст бледный',
     c_accent:'Акцент', c_accentHi:'Акцент яркий', c_accent3:'Акцент 3' },
-  de:{ settings:'Einstellungen', changelog:'Änderungsprotokoll', findPh:'Auf Seite suchen', findNone:'Keine Treffer', findPrev:'Zurück (Umschalt+Enter)', findNext:'Weiter (Enter)', findCase:'Groß-/Kleinschreibung', findClose:'Schließen (Esc)', dlWait:'Wird gestartet…', dlOf:'{a} von {b}', dlLeft:'noch {t}', dlPause:'Pause', dlResume:'Fortsetzen', dlCancel:'Abbrechen', dlOpen:'Öffnen', dlShow:'Im Ordner anzeigen', dlDone:'Download abgeschlossen', dlFail:'Download fehlgeschlagen', dlCancelled:'Abgebrochen', dlPaused:'Pausiert', gdNext:'Weiter', gdBack:'Zurück', gdSkip:'Überspringen', gdDone:'Verstanden', gdStart:'Los geht’s', gdStep:'{a} / {b}', gdTry:'Probier es aus: Der markierte Bereich ist anklickbar.', gdBtn:'Einsteiger-Guide', gd0t:'Willkommen bei STARLINE', gd0d:'Eine einminütige Tour durch die App. Du kannst sie überspringen und jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', gd1t:'Navigation', gd1d:'Über die Seitenleiste wechselst du zwischen Store, Profil, Glücksrad und Plugins. Für den Schnellstart angeheftete Spiele erscheinen darunter.', gd2t:'Suche', gd2d:'Gib einen Spielnamen ein, um sofort zu filtern. Mit Strg+K öffnest du Suche und FAQ überall.', gd3t:'Ansicht und Filter', gd3d:'Wechsle zwischen Karten und Liste und filtere Spiele nach Genre. Probier es jetzt aus.', gd4t:'Spielkarten', gd4d:'Klicke eine Karte, um die Spielseite mit Beschreibung, Preis und Kauf- oder Start-Button zu öffnen. Ziehe eine Karte in die Seitenleiste, um sie anzuheften oder zur Wunschliste hinzuzufügen.', gd5t:'Dein Profil', gd5d:'Im Profil änderst du deinen Avatar und siehst Lizenzen und Wunschliste.', gd6t:'Werkzeuge oben', gd6d:'Sprache, helles oder dunkles Design, Einstellungen, Nachrichten, Ankündigungen und FAQ findest du hier.', gd7t:'Alles bereit', gd7d:'Viel Spaß! Den Guide kannst du jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', logHeat:'{n} Änderungen im letzten Jahr', logLess:'Weniger', logMore:'Mehr', logTip:'{n} Änderungen am {d}', logTipNone:'Keine Updates am {d}', logOn:'Updates am {d}', logCount:'{n} Änderungen', back:'Zurück', close:'Schließen', navMain:'Hauptmenü',
+  de:{ settings:'Einstellungen', changelog:'Änderungsprotokoll', sbPullIn:'Weiter ziehen für nur Symbole', sbPullOut:'Weiter ziehen für Beschriftungen', sbSnapIcons:'Nur Symbole', sbSnapLabels:'Beschriftungen an', findPh:'Auf Seite suchen', findNone:'Keine Treffer', findPrev:'Zurück (Umschalt+Enter)', findNext:'Weiter (Enter)', findCase:'Groß-/Kleinschreibung', findClose:'Schließen (Esc)', dlWait:'Wird gestartet…', dlOf:'{a} von {b}', dlLeft:'noch {t}', dlPause:'Pause', dlResume:'Fortsetzen', dlCancel:'Abbrechen', dlOpen:'Öffnen', dlShow:'Im Ordner anzeigen', dlDone:'Download abgeschlossen', dlFail:'Download fehlgeschlagen', dlCancelled:'Abgebrochen', dlPaused:'Pausiert', gdNext:'Weiter', gdBack:'Zurück', gdSkip:'Überspringen', gdDone:'Verstanden', gdStart:'Los geht’s', gdStep:'{a} / {b}', gdTry:'Probier es aus: Der markierte Bereich ist anklickbar.', gdBtn:'Einsteiger-Guide', gd0t:'Willkommen bei STARLINE', gd0d:'Eine einminütige Tour durch die App. Du kannst sie überspringen und jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', gd1t:'Navigation', gd1d:'Über die Seitenleiste wechselst du zwischen Store, Profil, Glücksrad und Plugins. Für den Schnellstart angeheftete Spiele erscheinen darunter.', gd2t:'Suche', gd2d:'Gib einen Spielnamen ein, um sofort zu filtern. Mit Strg+K öffnest du Suche und FAQ überall.', gd3t:'Ansicht und Filter', gd3d:'Wechsle zwischen Karten und Liste und filtere Spiele nach Genre. Probier es jetzt aus.', gd4t:'Spielkarten', gd4d:'Klicke eine Karte, um die Spielseite mit Beschreibung, Preis und Kauf- oder Start-Button zu öffnen. Ziehe eine Karte in die Seitenleiste, um sie anzuheften oder zur Wunschliste hinzuzufügen.', gd5t:'Dein Profil', gd5d:'Im Profil änderst du deinen Avatar und siehst Lizenzen und Wunschliste.', gd6t:'Werkzeuge oben', gd6d:'Sprache, helles oder dunkles Design, Einstellungen, Nachrichten, Ankündigungen und FAQ findest du hier.', gd7t:'Alles bereit', gd7d:'Viel Spaß! Den Guide kannst du jederzeit über das Kompass-Symbol in der oberen Leiste wiederholen.', logHeat:'{n} Änderungen im letzten Jahr', logLess:'Weniger', logMore:'Mehr', logTip:'{n} Änderungen am {d}', logTipNone:'Keine Updates am {d}', logOn:'Updates am {d}', logCount:'{n} Änderungen', back:'Zurück', close:'Schließen', navMain:'Hauptmenü',
     language:'Sprache', languageSub:'Sprache der Oberfläche wählen',
     appearance:'Aussehen', appearanceSub:'So soll STARLINE aussehen',
     systemTheme:'System', lightTheme:'Hell', darkTheme:'Dunkel',
@@ -2147,7 +2147,7 @@ var UI_T = {
     c_surface4:'Fläche 4', c_border:'Rahmen', c_borderStrong:'Rahmen kräftig',
     c_text:'Text', c_textDim:'Text gedimmt', c_textMute:'Text blass',
     c_accent:'Akzent', c_accentHi:'Akzent hell', c_accent3:'Akzent 3' },
-  ja:{ settings:'設定', changelog:'更新履歴', findPh:'ページ内を検索', findNone:'見つかりません', findPrev:'前へ（Shift+Enter）', findNext:'次へ（Enter）', findCase:'大文字と小文字を区別', findClose:'閉じる（Esc）', dlWait:'開始中…', dlOf:'{a} / {b}', dlLeft:'残り {t}', dlPause:'一時停止', dlResume:'再開', dlCancel:'キャンセル', dlOpen:'開く', dlShow:'フォルダーで表示', dlDone:'ダウンロード完了', dlFail:'ダウンロード失敗', dlCancelled:'キャンセル済み', dlPaused:'一時停止中', gdNext:'次へ', gdBack:'戻る', gdSkip:'スキップ', gdDone:'わかりました', gdStart:'始める', gdStep:'{a} / {b}', gdTry:'試してみてください：ハイライト部分は操作できます。', gdBtn:'初心者ガイド', gd0t:'STARLINE へようこそ', gd0d:'1分でわかるアプリのツアーです。今はスキップして、あとで上部バーのコンパスボタンからいつでも見直せます。', gd1t:'ナビゲーション', gd1d:'サイドバーでストア、プロフィール、ラッキーホイール、プラグインを切り替えます。クイックプレイに固定したゲームは下に表示されます。', gd2t:'検索', gd2d:'ゲーム名を入力するとすぐに絞り込めます。Ctrl+K でどこからでも検索と FAQ を開けます。', gd3t:'表示とフィルター', gd3d:'カード表示とリスト表示を切り替え、ジャンルで絞り込めます。今すぐ試してみましょう。', gd4t:'ゲームカード', gd4d:'カードをクリックすると、説明・価格・購入または起動ボタンのあるゲームページが開きます。カードをサイドバーへドラッグすると、クイックプレイに固定したりウィッシュリストに追加できます。', gd5t:'プロフィール', gd5d:'プロフィールではアバターの変更や、ライセンスとウィッシュリストの確認ができます。', gd6t:'上部バーのツール', gd6d:'言語、ライト／ダークテーマ、設定、メッセージ、お知らせ、FAQ はここにあります。', gd7t:'準備完了', gd7d:'お楽しみください！このガイドは上部バーのコンパスボタンからいつでも再表示できます。', logHeat:'過去1年間で {n} 件の変更', logLess:'少ない', logMore:'多い', logTip:'{d} に {n} 件の変更', logTipNone:'{d} の更新なし', logOn:'{d} の更新', logCount:'{n} 件の変更', back:'戻る', close:'閉じる', navMain:'メイン',
+  ja:{ settings:'設定', changelog:'更新履歴', sbPullIn:'さらに引くとアイコンのみ', sbPullOut:'さらに引くとラベル表示', sbSnapIcons:'アイコンのみ', sbSnapLabels:'ラベル表示', findPh:'ページ内を検索', findNone:'見つかりません', findPrev:'前へ（Shift+Enter）', findNext:'次へ（Enter）', findCase:'大文字と小文字を区別', findClose:'閉じる（Esc）', dlWait:'開始中…', dlOf:'{a} / {b}', dlLeft:'残り {t}', dlPause:'一時停止', dlResume:'再開', dlCancel:'キャンセル', dlOpen:'開く', dlShow:'フォルダーで表示', dlDone:'ダウンロード完了', dlFail:'ダウンロード失敗', dlCancelled:'キャンセル済み', dlPaused:'一時停止中', gdNext:'次へ', gdBack:'戻る', gdSkip:'スキップ', gdDone:'わかりました', gdStart:'始める', gdStep:'{a} / {b}', gdTry:'試してみてください：ハイライト部分は操作できます。', gdBtn:'初心者ガイド', gd0t:'STARLINE へようこそ', gd0d:'1分でわかるアプリのツアーです。今はスキップして、あとで上部バーのコンパスボタンからいつでも見直せます。', gd1t:'ナビゲーション', gd1d:'サイドバーでストア、プロフィール、ラッキーホイール、プラグインを切り替えます。クイックプレイに固定したゲームは下に表示されます。', gd2t:'検索', gd2d:'ゲーム名を入力するとすぐに絞り込めます。Ctrl+K でどこからでも検索と FAQ を開けます。', gd3t:'表示とフィルター', gd3d:'カード表示とリスト表示を切り替え、ジャンルで絞り込めます。今すぐ試してみましょう。', gd4t:'ゲームカード', gd4d:'カードをクリックすると、説明・価格・購入または起動ボタンのあるゲームページが開きます。カードをサイドバーへドラッグすると、クイックプレイに固定したりウィッシュリストに追加できます。', gd5t:'プロフィール', gd5d:'プロフィールではアバターの変更や、ライセンスとウィッシュリストの確認ができます。', gd6t:'上部バーのツール', gd6d:'言語、ライト／ダークテーマ、設定、メッセージ、お知らせ、FAQ はここにあります。', gd7t:'準備完了', gd7d:'お楽しみください！このガイドは上部バーのコンパスボタンからいつでも再表示できます。', logHeat:'過去1年間で {n} 件の変更', logLess:'少ない', logMore:'多い', logTip:'{d} に {n} 件の変更', logTipNone:'{d} の更新なし', logOn:'{d} の更新', logCount:'{n} 件の変更', back:'戻る', close:'閉じる', navMain:'メイン',
     language:'言語', languageSub:'インターフェースの言語を選択',
     appearance:'外観', appearanceSub:'STARLINE の見た目を選択',
     systemTheme:'システム', lightTheme:'ライト', darkTheme:'ダーク',
@@ -2208,7 +2208,7 @@ var UI_T = {
     c_surface4:'サーフェス 4', c_border:'ボーダー', c_borderStrong:'ボーダー強',
     c_text:'テキスト', c_textDim:'テキスト（淡）', c_textMute:'テキスト（最淡）',
     c_accent:'アクセント', c_accentHi:'アクセント（明）', c_accent3:'アクセント 3' },
-  es:{ settings:'Ajustes', changelog:'Registro de cambios', findPh:'Buscar en la página', findNone:'Sin resultados', findPrev:'Anterior (Mayús+Intro)', findNext:'Siguiente (Intro)', findCase:'Coincidir mayúsculas', findClose:'Cerrar (Esc)', dlWait:'Iniciando…', dlOf:'{a} de {b}', dlLeft:'faltan {t}', dlPause:'Pausar', dlResume:'Reanudar', dlCancel:'Cancelar', dlOpen:'Abrir', dlShow:'Mostrar en carpeta', dlDone:'Descarga completada', dlFail:'Descarga fallida', dlCancelled:'Cancelada', dlPaused:'En pausa', gdNext:'Siguiente', gdBack:'Atrás', gdSkip:'Omitir', gdDone:'Entendido', gdStart:'Empezar', gdStep:'{a} / {b}', gdTry:'Pruébalo: la zona resaltada es clicable.', gdBtn:'Guía para principiantes', gd0t:'Te damos la bienvenida a STARLINE', gd0d:'Un recorrido de un minuto por la app. Puedes omitirlo y repetirlo cuando quieras con el botón de brújula de la barra superior.', gd1t:'Navegación', gd1d:'Usa la barra lateral para cambiar entre la tienda, tu perfil, la ruleta de la suerte y los plugins. Los juegos fijados en Quickplay aparecen debajo.', gd2t:'Búsqueda', gd2d:'Escribe el nombre de un juego para filtrar al instante. Pulsa Ctrl+K para abrir la búsqueda y las FAQ desde cualquier lugar.', gd3t:'Vista y filtros', gd3d:'Cambia entre tarjetas y lista y filtra los juegos por género. Pruébalo ahora.', gd4t:'Tarjetas de juego', gd4d:'Haz clic en una tarjeta para abrir la página del juego con descripción, precio y el botón de compra o inicio. Arrastra una tarjeta a la barra lateral para fijarla en Quickplay o añadirla a tu lista de deseos.', gd5t:'Tu perfil', gd5d:'En tu perfil puedes cambiar el avatar y ver tus licencias y tu lista de deseos.', gd6t:'Herramientas superiores', gd6d:'Idioma, tema claro u oscuro, ajustes, mensajes, anuncios y FAQ están aquí.', gd7t:'Todo listo', gd7d:'¡Disfruta! Puedes repetir esta guía cuando quieras con el botón de brújula de la barra superior.', logHeat:'{n} cambios en el último año', logLess:'Menos', logMore:'Más', logTip:'{n} cambios el {d}', logTipNone:'Sin actualizaciones el {d}', logOn:'Actualizaciones del {d}', logCount:'{n} cambios', back:'Volver', close:'Cerrar', navMain:'Principal',
+  es:{ settings:'Ajustes', changelog:'Registro de cambios', sbPullIn:'Sigue tirando para solo iconos', sbPullOut:'Sigue tirando para ver etiquetas', sbSnapIcons:'Solo iconos', sbSnapLabels:'Etiquetas activadas', findPh:'Buscar en la página', findNone:'Sin resultados', findPrev:'Anterior (Mayús+Intro)', findNext:'Siguiente (Intro)', findCase:'Coincidir mayúsculas', findClose:'Cerrar (Esc)', dlWait:'Iniciando…', dlOf:'{a} de {b}', dlLeft:'faltan {t}', dlPause:'Pausar', dlResume:'Reanudar', dlCancel:'Cancelar', dlOpen:'Abrir', dlShow:'Mostrar en carpeta', dlDone:'Descarga completada', dlFail:'Descarga fallida', dlCancelled:'Cancelada', dlPaused:'En pausa', gdNext:'Siguiente', gdBack:'Atrás', gdSkip:'Omitir', gdDone:'Entendido', gdStart:'Empezar', gdStep:'{a} / {b}', gdTry:'Pruébalo: la zona resaltada es clicable.', gdBtn:'Guía para principiantes', gd0t:'Te damos la bienvenida a STARLINE', gd0d:'Un recorrido de un minuto por la app. Puedes omitirlo y repetirlo cuando quieras con el botón de brújula de la barra superior.', gd1t:'Navegación', gd1d:'Usa la barra lateral para cambiar entre la tienda, tu perfil, la ruleta de la suerte y los plugins. Los juegos fijados en Quickplay aparecen debajo.', gd2t:'Búsqueda', gd2d:'Escribe el nombre de un juego para filtrar al instante. Pulsa Ctrl+K para abrir la búsqueda y las FAQ desde cualquier lugar.', gd3t:'Vista y filtros', gd3d:'Cambia entre tarjetas y lista y filtra los juegos por género. Pruébalo ahora.', gd4t:'Tarjetas de juego', gd4d:'Haz clic en una tarjeta para abrir la página del juego con descripción, precio y el botón de compra o inicio. Arrastra una tarjeta a la barra lateral para fijarla en Quickplay o añadirla a tu lista de deseos.', gd5t:'Tu perfil', gd5d:'En tu perfil puedes cambiar el avatar y ver tus licencias y tu lista de deseos.', gd6t:'Herramientas superiores', gd6d:'Idioma, tema claro u oscuro, ajustes, mensajes, anuncios y FAQ están aquí.', gd7t:'Todo listo', gd7d:'¡Disfruta! Puedes repetir esta guía cuando quieras con el botón de brújula de la barra superior.', logHeat:'{n} cambios en el último año', logLess:'Menos', logMore:'Más', logTip:'{n} cambios el {d}', logTipNone:'Sin actualizaciones el {d}', logOn:'Actualizaciones del {d}', logCount:'{n} cambios', back:'Volver', close:'Cerrar', navMain:'Principal',
     language:'Idioma', languageSub:'Elige el idioma de la interfaz',
     appearance:'Apariencia', appearanceSub:'Elige el aspecto de STARLINE',
     systemTheme:'Sistema', lightTheme:'Claro', darkTheme:'Oscuro',
@@ -2271,7 +2271,7 @@ var UI_T = {
     c_surface4:'Superficie 4', c_border:'Borde', c_borderStrong:'Borde fuerte',
     c_text:'Texto', c_textDim:'Texto tenue', c_textMute:'Texto apagado',
     c_accent:'Acento', c_accentHi:'Acento claro', c_accent3:'Acento 3' },
-  tr:{ settings:'Ayarlar', changelog:'Güncelleme günlüğü', findPh:'Sayfada ara', findNone:'Sonuç yok', findPrev:'Önceki (Shift+Enter)', findNext:'Sonraki (Enter)', findCase:'Büyük/küçük harf', findClose:'Kapat (Esc)', dlWait:'Başlatılıyor…', dlOf:'{a} / {b}', dlLeft:'{t} kaldı', dlPause:'Duraklat', dlResume:'Sürdür', dlCancel:'İptal', dlOpen:'Aç', dlShow:'Klasörde göster', dlDone:'İndirme tamamlandı', dlFail:'İndirme başarısız', dlCancelled:'İptal edildi', dlPaused:'Duraklatıldı', gdNext:'İleri', gdBack:'Geri', gdSkip:'Atla', gdDone:'Anladım', gdStart:'Başlayalım', gdStep:'{a} / {b}', gdTry:'Dene: vurgulanan alana tıklayabilirsin.', gdBtn:'Başlangıç rehberi', gd0t:'STARLINE’a hoş geldin', gd0d:'Uygulamaya bir dakikalık kısa tur. Şimdi atlayabilir, daha sonra üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', gd1t:'Gezinme', gd1d:'Kenar çubuğuyla mağaza, profil, Şans Çarkı ve eklentiler arasında geçiş yap. Hızlı Oyuna sabitlediğin oyunlar altta görünür.', gd2t:'Arama', gd2d:'Oyun adını yazarak anında filtrele. Ctrl+K ile her yerden arama ve SSS açılır.', gd3t:'Görünüm ve filtre', gd3d:'Kartlar ile liste arasında geçiş yap, oyunları türe göre filtrele. Şimdi dene.', gd4t:'Oyun kartları', gd4d:'Açıklama, fiyat ve satın alma ya da başlatma düğmesi olan oyun sayfasını açmak için karta tıkla. Kartı kenar çubuğuna sürükleyerek Hızlı Oyuna sabitle veya istek listene ekle.', gd5t:'Profilin', gd5d:'Profilinde avatarını değiştirebilir, lisanslarını ve istek listeni görebilirsin.', gd6t:'Üst çubuk araçları', gd6d:'Dil, açık veya koyu tema, ayarlar, mesajlar, duyurular ve SSS burada.', gd7t:'Hazırsın', gd7d:'İyi eğlenceler! Bu rehberi üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', logHeat:'Son bir yılda {n} değişiklik', logLess:'Az', logMore:'Çok', logTip:'{d} tarihinde {n} değişiklik', logTipNone:'{d} tarihinde güncelleme yok', logOn:'{d} güncellemeleri', logCount:'{n} değişiklik', back:'Geri', close:'Kapat', navMain:'Ana menü',
+  tr:{ settings:'Ayarlar', changelog:'Güncelleme günlüğü', sbPullIn:'Yalnızca simgeler için çekmeye devam et', sbPullOut:'Etiketler için çekmeye devam et', sbSnapIcons:'Yalnızca simgeler', sbSnapLabels:'Etiketler açık', findPh:'Sayfada ara', findNone:'Sonuç yok', findPrev:'Önceki (Shift+Enter)', findNext:'Sonraki (Enter)', findCase:'Büyük/küçük harf', findClose:'Kapat (Esc)', dlWait:'Başlatılıyor…', dlOf:'{a} / {b}', dlLeft:'{t} kaldı', dlPause:'Duraklat', dlResume:'Sürdür', dlCancel:'İptal', dlOpen:'Aç', dlShow:'Klasörde göster', dlDone:'İndirme tamamlandı', dlFail:'İndirme başarısız', dlCancelled:'İptal edildi', dlPaused:'Duraklatıldı', gdNext:'İleri', gdBack:'Geri', gdSkip:'Atla', gdDone:'Anladım', gdStart:'Başlayalım', gdStep:'{a} / {b}', gdTry:'Dene: vurgulanan alana tıklayabilirsin.', gdBtn:'Başlangıç rehberi', gd0t:'STARLINE’a hoş geldin', gd0d:'Uygulamaya bir dakikalık kısa tur. Şimdi atlayabilir, daha sonra üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', gd1t:'Gezinme', gd1d:'Kenar çubuğuyla mağaza, profil, Şans Çarkı ve eklentiler arasında geçiş yap. Hızlı Oyuna sabitlediğin oyunlar altta görünür.', gd2t:'Arama', gd2d:'Oyun adını yazarak anında filtrele. Ctrl+K ile her yerden arama ve SSS açılır.', gd3t:'Görünüm ve filtre', gd3d:'Kartlar ile liste arasında geçiş yap, oyunları türe göre filtrele. Şimdi dene.', gd4t:'Oyun kartları', gd4d:'Açıklama, fiyat ve satın alma ya da başlatma düğmesi olan oyun sayfasını açmak için karta tıkla. Kartı kenar çubuğuna sürükleyerek Hızlı Oyuna sabitle veya istek listene ekle.', gd5t:'Profilin', gd5d:'Profilinde avatarını değiştirebilir, lisanslarını ve istek listeni görebilirsin.', gd6t:'Üst çubuk araçları', gd6d:'Dil, açık veya koyu tema, ayarlar, mesajlar, duyurular ve SSS burada.', gd7t:'Hazırsın', gd7d:'İyi eğlenceler! Bu rehberi üst çubuktaki pusula düğmesiyle istediğin zaman tekrar açabilirsin.', logHeat:'Son bir yılda {n} değişiklik', logLess:'Az', logMore:'Çok', logTip:'{d} tarihinde {n} değişiklik', logTipNone:'{d} tarihinde güncelleme yok', logOn:'{d} güncellemeleri', logCount:'{n} değişiklik', back:'Geri', close:'Kapat', navMain:'Ana menü',
     language:'Dil', languageSub:'Arayüz dilini seçin',
     appearance:'Görünüm', appearanceSub:'STARLINE nasıl görünsün',
     systemTheme:'Sistem', lightTheme:'Açık', darkTheme:'Koyu',
@@ -2333,7 +2333,7 @@ var UI_T = {
     c_surface4:'Yüzey 4', c_border:'Kenarlık', c_borderStrong:'Kenarlık güçlü',
     c_text:'Metin', c_textDim:'Metin soluk', c_textMute:'Metin çok soluk',
     c_accent:'Vurgu', c_accentHi:'Vurgu parlak', c_accent3:'Vurgu 3' },
-  pt:{ settings:'Configurações', changelog:'Histórico de atualizações', findPh:'Localizar na página', findNone:'Sem resultados', findPrev:'Anterior (Shift+Enter)', findNext:'Seguinte (Enter)', findCase:'Diferenciar maiúsculas', findClose:'Fechar (Esc)', dlWait:'A iniciar…', dlOf:'{a} de {b}', dlLeft:'faltam {t}', dlPause:'Pausar', dlResume:'Retomar', dlCancel:'Cancelar', dlOpen:'Abrir', dlShow:'Mostrar na pasta', dlDone:'Download concluído', dlFail:'Falha no download', dlCancelled:'Cancelado', dlPaused:'Em pausa', gdNext:'Seguinte', gdBack:'Voltar', gdSkip:'Ignorar', gdDone:'Entendi', gdStart:'Vamos lá', gdStep:'{a} / {b}', gdTry:'Experimente: a área destacada é clicável.', gdBtn:'Guia para iniciantes', gd0t:'Bem-vindo ao STARLINE', gd0d:'Um tour de um minuto pelo app. Pode ignorá-lo agora e repeti-lo quando quiser pelo botão de bússola na barra superior.', gd1t:'Navegação', gd1d:'Use a barra lateral para alternar entre a loja, o perfil, a Roleta da Sorte e os plugins. Os jogos fixados no Quickplay aparecem abaixo.', gd2t:'Pesquisa', gd2d:'Digite o nome de um jogo para filtrar na hora. Ctrl+K abre a pesquisa e as FAQ em qualquer lugar.', gd3t:'Vista e filtros', gd3d:'Alterne entre cartões e lista e filtre os jogos por gênero. Experimente agora.', gd4t:'Cartões de jogos', gd4d:'Clique num cartão para abrir a página do jogo com descrição, preço e o botão de compra ou iniciar. Arraste um cartão para a barra lateral para fixá-lo no Quickplay ou adicioná-lo à lista de desejos.', gd5t:'Seu perfil', gd5d:'No perfil você altera o avatar e vê suas licenças e a lista de desejos.', gd6t:'Ferramentas da barra superior', gd6d:'Idioma, tema claro ou escuro, configurações, mensagens, anúncios e FAQ ficam aqui.', gd7t:'Tudo pronto', gd7d:'Divirta-se! Você pode repetir este guia quando quiser pelo botão de bússola na barra superior.', logHeat:'{n} alterações no último ano', logLess:'Menos', logMore:'Mais', logTip:'{n} alterações em {d}', logTipNone:'Sem atualizações em {d}', logOn:'Atualizações de {d}', logCount:'{n} alterações', back:'Voltar', close:'Fechar', navMain:'Principal',
+  pt:{ settings:'Configurações', changelog:'Histórico de atualizações', sbPullIn:'Continue a puxar para só ícones', sbPullOut:'Continue a puxar para ver rótulos', sbSnapIcons:'Só ícones', sbSnapLabels:'Rótulos ativados', findPh:'Localizar na página', findNone:'Sem resultados', findPrev:'Anterior (Shift+Enter)', findNext:'Seguinte (Enter)', findCase:'Diferenciar maiúsculas', findClose:'Fechar (Esc)', dlWait:'A iniciar…', dlOf:'{a} de {b}', dlLeft:'faltam {t}', dlPause:'Pausar', dlResume:'Retomar', dlCancel:'Cancelar', dlOpen:'Abrir', dlShow:'Mostrar na pasta', dlDone:'Download concluído', dlFail:'Falha no download', dlCancelled:'Cancelado', dlPaused:'Em pausa', gdNext:'Seguinte', gdBack:'Voltar', gdSkip:'Ignorar', gdDone:'Entendi', gdStart:'Vamos lá', gdStep:'{a} / {b}', gdTry:'Experimente: a área destacada é clicável.', gdBtn:'Guia para iniciantes', gd0t:'Bem-vindo ao STARLINE', gd0d:'Um tour de um minuto pelo app. Pode ignorá-lo agora e repeti-lo quando quiser pelo botão de bússola na barra superior.', gd1t:'Navegação', gd1d:'Use a barra lateral para alternar entre a loja, o perfil, a Roleta da Sorte e os plugins. Os jogos fixados no Quickplay aparecem abaixo.', gd2t:'Pesquisa', gd2d:'Digite o nome de um jogo para filtrar na hora. Ctrl+K abre a pesquisa e as FAQ em qualquer lugar.', gd3t:'Vista e filtros', gd3d:'Alterne entre cartões e lista e filtre os jogos por gênero. Experimente agora.', gd4t:'Cartões de jogos', gd4d:'Clique num cartão para abrir a página do jogo com descrição, preço e o botão de compra ou iniciar. Arraste um cartão para a barra lateral para fixá-lo no Quickplay ou adicioná-lo à lista de desejos.', gd5t:'Seu perfil', gd5d:'No perfil você altera o avatar e vê suas licenças e a lista de desejos.', gd6t:'Ferramentas da barra superior', gd6d:'Idioma, tema claro ou escuro, configurações, mensagens, anúncios e FAQ ficam aqui.', gd7t:'Tudo pronto', gd7d:'Divirta-se! Você pode repetir este guia quando quiser pelo botão de bússola na barra superior.', logHeat:'{n} alterações no último ano', logLess:'Menos', logMore:'Mais', logTip:'{n} alterações em {d}', logTipNone:'Sem atualizações em {d}', logOn:'Atualizações de {d}', logCount:'{n} alterações', back:'Voltar', close:'Fechar', navMain:'Principal',
     language:'Idioma', languageSub:'Escolha o idioma da interface',
     appearance:'Aparência', appearanceSub:'Escolha a aparência do STARLINE',
     systemTheme:'Sistema', lightTheme:'Claro', darkTheme:'Escuro',
@@ -5137,15 +5137,19 @@ function uiGuideBlocked(){
 
 /* ---- resizable sidebar (drag the edge, double-click to reset), icons-only when narrow, hover tooltips ---- */
 var UI_SB_KEY = 'starline.sbw', UI_SB_DEF = 240, UI_SB_MIN = 64, UI_SB_MAX = 380, UI_SB_COMPACT = 156;
+var UI_SB_RAIL = 72;            /* the icons-only width */
+var UI_SB_COLLAPSE_AT = 110;    /* dragging an open bar narrower than this pulls it through the resistance and it snaps to icons only */
+var UI_SB_EXPAND_AT = 152;      /* dragging the icons-only bar wider than this pulls it through the resistance and it opens */
+var UI_SB_RESIST = 0.36;        /* inside the resistance zones only this share of the pointer movement gets through (rubber band) */
 (function uiSidebarInit(){
   var sb = document.querySelector('.sidebar');
   if (!sb || sb._sbInit) { return; }
   sb._sbInit = true;
   function clamp(w){ return Math.max(UI_SB_MIN, Math.min(UI_SB_MAX, Math.round(w))); }
-  function apply(w, save){
+  function apply(w, save, compact){
     w = clamp(w);
     document.documentElement.style.setProperty('--sb-w', w + 'px');
-    sb.classList.toggle('sb-compact', w < UI_SB_COMPACT);
+    sb.classList.toggle('sb-compact', compact == null ? w < UI_SB_COMPACT : !!compact);
     h.setAttribute('aria-valuenow', w);
     if (typeof uiNavThumbLayout === 'function') { uiNavThumbLayout(); }
     if (window.uiSbQpPlace) { window.uiSbQpPlace(); }
@@ -5153,32 +5157,111 @@ var UI_SB_KEY = 'starline.sbw', UI_SB_DEF = 240, UI_SB_MIN = 64, UI_SB_MAX = 380
     if (save) { try { localStorage.setItem(UI_SB_KEY, String(w)); } catch (e) {} }
     return w;
   }
+  var snapT = 0, popT = 0;
+  function settle(w, compact, save){                        /* animate to a width with a springy overshoot */
+    clearTimeout(snapT); clearTimeout(popT);
+    sb.classList.add('sb-snap'); sb.classList.add('sb-pop');
+    apply(w, save, compact);
+    if (typeof uiNavThumbTrack === 'function') { uiNavThumbTrack(560); }
+    snapT = setTimeout(function () { sb.classList.remove('sb-snap'); }, 460);
+    popT = setTimeout(function () { sb.classList.remove('sb-pop'); }, 620);
+  }
   var h = document.createElement('div');
   h.className = 'sb-resizer'; h.tabIndex = 0; h.setAttribute('role', 'separator'); h.setAttribute('aria-orientation', 'vertical');
   h.setAttribute('aria-valuemin', UI_SB_MIN); h.setAttribute('aria-valuemax', UI_SB_MAX);
   sb.appendChild(h);
   var saved = 0; try { saved = parseInt(localStorage.getItem(UI_SB_KEY), 10) || 0; } catch (e) {}
-  apply(saved || UI_SB_DEF, false);
+  var w0 = saved || UI_SB_DEF;
+  if (w0 < UI_SB_COMPACT) { apply(UI_SB_RAIL, false, true); } else { apply(w0, false, false); }
+
+  /* pull hint: an animated bubble next to the handle ("keep pulling for icons only", then "icons only" once it gives way) */
+  var hint = document.createElement('div'); hint.className = 'sb-hint'; hint.innerHTML = '<span class="sb-hint-ic"></span><span class="sb-hint-tx"></span><i class="sb-hint-bar"></i>';
+  document.body.appendChild(hint);
+  var hintOff = 0;
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function hintShow(kind, p, y){
+    clearTimeout(hintOff);
+    var left = railRight(), r = sb.getBoundingClientRect();
+    var tx = { 'in':'sbPullIn', out:'sbPullOut', icons:'sbSnapIcons', labels:'sbSnapLabels' }[kind];
+    var inward = (kind === 'in');                         /* "in" = pulling towards the icons-only state = towards the sidebar edge */
+    hint.className = 'sb-hint on kind-' + kind + (left ? ' l' : '');
+    var ic = hint.querySelector('.sb-hint-ic'); ic.innerHTML = (kind === 'icons' || kind === 'labels') ? CHECK : ARROW;
+    var flip = (inward !== left);                          /* the arrow points left for an inward pull on the normal layout */
+    ic.style.transform = (kind === 'icons' || kind === 'labels') ? '' : (flip ? 'scaleX(-1)' : '');
+    hint.style.setProperty('--nx', flip ? 1 : -1);
+    hint.querySelector('.sb-hint-tx').textContent = uiT(tx);
+    hint.style.setProperty('--p', Math.max(0, Math.min(1, p)));
+    hint.style.left = (left ? r.left - 14 : r.right + 14) + 'px';
+    hint.style.top = Math.max(26, Math.min(window.innerHeight - 40, y)) + 'px';
+  }
+  function hintHide(delay){ clearTimeout(hintOff); hintOff = setTimeout(function () { hint.classList.remove('on'); }, delay || 0); }
+  function setPull(t){
+    sb.classList.toggle('sb-pulling', t > 0);
+    if (t > 0) { sb.style.setProperty('--sb-pull', t.toFixed(3)); } else { sb.style.removeProperty('--sb-pull'); }
+  }
+  function flash(){ h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash'); }
+
   var drag = null;
   function railRight(){ return document.documentElement.getAttribute('data-layout') === 'rail-r'; }
   h.addEventListener('pointerdown', function (e) {
     if (e.button !== 0) { return; }
-    drag = { x: e.clientX, w: sb.getBoundingClientRect().width, dir: railRight() ? -1 : 1 };
+    var compact = sb.classList.contains('sb-compact');
+    drag = { x: e.clientX, w: compact ? UI_SB_RAIL : sb.getBoundingClientRect().width, dir: railRight() ? -1 : 1, mode: compact ? 'rail' : 'open', msg: false };
+    clearTimeout(snapT); sb.classList.remove('sb-snap');
     sb.classList.add('sb-resizing'); document.body.classList.add('sb-resizing-body');
     try { h.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
   });
-  h.addEventListener('pointermove', function (e) { if (drag) { apply(drag.w + (e.clientX - drag.x) * drag.dir, false); } });
+  h.addEventListener('pointermove', function (e) {
+    if (!drag) { return; }
+    var raw = drag.w + (e.clientX - drag.x) * drag.dir, show, pull = 0, kind = '';
+    if (drag.mode === 'open') {
+      if (raw >= UI_SB_COMPACT) { show = raw; }
+      else if (raw > UI_SB_COLLAPSE_AT) {                  /* resistance: the bar lags behind the pointer, labels fade, the handle glows */
+        pull = (UI_SB_COMPACT - raw) / (UI_SB_COMPACT - UI_SB_COLLAPSE_AT);
+        show = UI_SB_COMPACT - (UI_SB_COMPACT - raw) * UI_SB_RESIST; kind = 'in';
+      } else {                                             /* pulled through: snap to icons only */
+        drag.mode = 'rail'; drag.msg = true; setPull(0); settle(UI_SB_RAIL, true, false);
+        hintShow('icons', 1, e.clientY); flash(); return;
+      }
+      apply(show, false, false);
+    } else {
+      if (raw <= UI_SB_RAIL + 4) { show = UI_SB_RAIL; }
+      else if (raw < UI_SB_EXPAND_AT) {                    /* resistance on the way out: the rail stretches a little */
+        pull = (raw - UI_SB_RAIL) / (UI_SB_EXPAND_AT - UI_SB_RAIL);
+        show = UI_SB_RAIL + (raw - UI_SB_RAIL) * UI_SB_RESIST; kind = 'out';
+      } else {                                             /* pulled through: open with labels */
+        drag.mode = 'open'; drag.msg = true; setPull(0); settle(Math.max(raw, UI_SB_COMPACT), false, false);
+        hintShow('labels', 1, e.clientY); flash(); return;
+      }
+      apply(show, false, true);
+    }
+    setPull(kind ? pull : 0);
+    if (kind) { drag.msg = false; hintShow(kind, pull, e.clientY); } else if (!drag.msg) { hintHide(0); }
+  });
   function done(){
     if (!drag) { return; }
-    drag = null; sb.classList.remove('sb-resizing'); document.body.classList.remove('sb-resizing-body');
-    apply(sb.getBoundingClientRect().width, true);
+    var mode = drag.mode, msg = drag.msg; drag = null;
+    sb.classList.remove('sb-resizing'); document.body.classList.remove('sb-resizing-body'); setPull(0);
+    var w = sb.getBoundingClientRect().width;
+    if (mode === 'rail') {
+      if (Math.round(w) !== UI_SB_RAIL) { settle(UI_SB_RAIL, true, true); } else { apply(UI_SB_RAIL, true, true); }
+    } else if (w < UI_SB_COMPACT - 0.5) { settle(UI_SB_COMPACT, false, true); }      /* let go inside the resistance zone: the bar snaps back */
+    else { apply(w, true, false); }
+    hintHide(msg ? 800 : 0);
   }
   h.addEventListener('pointerup', done); h.addEventListener('pointercancel', done); h.addEventListener('lostpointercapture', done);
-  h.addEventListener('dblclick', function () { apply(UI_SB_DEF, true); });
+  h.addEventListener('dblclick', function () { settle(UI_SB_DEF, false, true); });
   h.addEventListener('keydown', function (e) {
     var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) { return; }
-    apply(sb.getBoundingClientRect().width + d * (railRight() ? -1 : 1) * 16, true); e.preventDefault();
+    var v = d * (railRight() ? -1 : 1), compact = sb.classList.contains('sb-compact');
+    if (compact) { if (v > 0) { settle(200, false, true); } }                          /* icons only -> open */
+    else {
+      var nw = sb.getBoundingClientRect().width + v * 16;
+      if (nw < UI_SB_COMPACT) { settle(UI_SB_RAIL, true, true); } else { apply(nw, true, false); }
+    }
+    e.preventDefault();
   });
 
   /* tooltips: the app already has ONE global tooltip (.sl-tip, for any [title] / [data-tip]); this only supplies the text.
@@ -15415,6 +15498,29 @@ input{outline:none;border:none;background:none}
 html[data-layout="rail-r"] .sb-resizer{right:auto;left:0}html[data-layout="rail-r"] .sb-resizer::after{right:auto;left:0}
 body.sb-resizing-body,body.sb-resizing-body *{cursor:col-resize !important;-webkit-user-select:none;user-select:none}
 .sidebar.sb-resizing,.sidebar.sb-resizing *{transition:none !important}
+.sidebar.sb-snap{transition:width .38s cubic-bezier(.34,1.5,.5,1)}
+.sidebar.sb-resizing.sb-snap{transition:width .38s cubic-bezier(.34,1.5,.5,1) !important}
+.sb-resizer.flash::after{animation:sbFlash .6s ease-out}
+@keyframes sbFlash{0%{opacity:1;width:5px;box-shadow:0 0 18px var(--accent)}100%{opacity:.75;width:2px;box-shadow:none}}
+.sidebar.sb-pulling .sb-item>span,.sidebar.sb-pulling .sb-brand-text,.sidebar.sb-pulling .sb-section,.sidebar.sb-pulling .sb-mini-txt,.sidebar.sb-pulling .sb-tab>span{opacity:calc(1 - var(--sb-pull,0) * .85)}
+.sidebar.sb-pulling .sb-resizer::after{opacity:1;width:calc(2px + var(--sb-pull,0) * 3px);box-shadow:0 0 calc(var(--sb-pull,0) * 16px) var(--accent)}
+.sidebar.sb-pop .sb-item svg,.sidebar.sb-pop .sb-mini-ico,.sidebar.sb-pop .sb-sub-ico{animation:sbPop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes sbPop{0%{transform:scale(.72)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
+.sb-hint{position:fixed;z-index:2147483200;display:flex;align-items:center;gap:8px;padding:8px 13px 11px;border-radius:12px;overflow:hidden;white-space:nowrap;pointer-events:none;
+  background:var(--surface-solid,#15171e);color:var(--text,#fff);border:1px solid var(--border-2,rgba(255,255,255,.2));box-shadow:0 12px 34px rgba(0,0,0,.45);font-size:12px;font-weight:600;
+  opacity:0;transform:translate(0,-50%);scale:.95;transition:opacity .14s ease,scale .18s cubic-bezier(.2,.8,.2,1)}
+.sb-hint.l{transform:translate(-100%,-50%)}
+.sb-hint.on{opacity:1;scale:1}
+.sb-hint-ic{width:16px;height:16px;display:grid;place-items:center;color:var(--accent,#3b82f6);flex:none}.sb-hint-ic svg{width:16px;height:16px}
+.sb-hint.kind-in .sb-hint-ic,.sb-hint.kind-out .sb-hint-ic{animation:sbNudge .7s ease-in-out infinite}
+@keyframes sbNudge{50%{translate:calc(var(--nx,-1) * 4px) 0}}
+.sb-hint-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--surface-3,rgba(255,255,255,.12))}
+.sb-hint-bar::after{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0) * 100%);background:linear-gradient(90deg,var(--accent,#3b82f6),var(--accent-2,#60a5fa))}
+.sb-hint.kind-icons,.sb-hint.kind-labels{border-color:var(--accent,#3b82f6);animation:sbHintPop .4s cubic-bezier(.34,1.56,.64,1)}
+.sb-hint.kind-icons .sb-hint-ic,.sb-hint.kind-labels .sb-hint-ic{color:var(--ok,#10b981)}
+.sb-hint.kind-icons .sb-hint-bar::after,.sb-hint.kind-labels .sb-hint-bar::after{background:var(--ok,#10b981)}
+@keyframes sbHintPop{from{scale:.82}}
+@media (prefers-reduced-motion:reduce){.sidebar.sb-snap,.sidebar.sb-resizing.sb-snap{transition:none !important}.sidebar.sb-pop .sb-item svg,.sidebar.sb-pop .sb-mini-ico,.sidebar.sb-pop .sb-sub-ico,.sb-hint,.sb-hint-ic,.sb-resizer.flash::after{animation:none !important}}
 #navPlugins{flex-wrap:wrap}
 #navPlugins>span{white-space:nowrap;flex:0 1 auto}
 .sidebar.sb-compact .sb-brand{padding:18px 0 14px;justify-content:center}
