@@ -2673,7 +2673,7 @@ var UI_CHANGELOG = [
       'Find bar and download cards follow light/dark theme tokens and Fluent glass styling.',
       'Keyboard flow: Enter / Shift+Enter / F3 to cycle matches; Esc closes the find bar.',
       'Download cards report speed and remaining time, and dismiss cleanly when finished or cancelled.',
-      'Minor stability and layout polish around overlays that sit above the store UI.'
+      'Minor stability and layout polish around overlays that sit above the store Ui.'
     ],
     zh:[
       '新增主题化「在页面中查找」栏（Ctrl+F / F3），替代浏览器自带查找，支持区分大小写、上一个/下一个与页内高亮。',
