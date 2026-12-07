@@ -724,18 +724,20 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .ui-heat-days{display:grid;grid-column:1;grid-row:2;grid-template-rows:repeat(7,10px);row-gap:3px;font-size:10px;line-height:10px;color:var(--ui-text-mute)}
 .ui-heat-weeks{display:flex;grid-column:2;grid-row:2;gap:3px}
 .ui-heat-w{display:grid;grid-template-rows:repeat(7,10px);gap:3px}
-.ui-heat-c{display:block;width:10px;height:10px;border-radius:var(--ui-heat-r,2px);background:var(--g0);outline:1px solid rgba(127,127,127,.12);outline-offset:-1px;transition:transform .12s}
+.ui-heat-c{display:block;width:10px;height:10px;border-radius:var(--ui-heat-r,2px);background:var(--g0);outline:1px solid rgba(127,127,127,.12);outline-offset:-1px}
 .ui-heat-c.l1{background:var(--g1)}.ui-heat-c.l2{background:var(--g2)}.ui-heat-c.l3{background:var(--g3)}.ui-heat-c.l4{background:var(--g4)}
 .ui-heat-c.ui-heat-x{background:transparent;outline:0}
 .ui-heat-c[data-d]:hover{outline-color:rgba(127,127,127,.6)}
-.ui-heat-c.hit{cursor:pointer}.ui-heat-c.hit:hover{transform:scale(1.4)}
+.ui-heat-c.hit{cursor:pointer;transition:transform .12s}.ui-heat-c.hit:hover{transform:scale(1.4)}
 .ui-heat-foot{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:8px;font-size:11px;color:var(--ui-text-mute)}
 .ui-heat-foot .ui-heat-c{margin:0 1px}
 .ui-heat-tip{position:fixed;z-index:9999;pointer-events:none;padding:6px 10px;border-radius:6px;background:#1b1f24;color:#fff;font-size:12px;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);transition:opacity .1s}
 .ui-heat-tip.on{opacity:1}
 .ui-timeline{position:relative;padding-left:26px}
 .ui-timeline::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--ui-border)}
-.ui-tl-day{position:relative;margin-bottom:22px;scroll-margin-top:10px}
+.ui-tl-day{position:relative;margin-bottom:22px;scroll-margin-top:10px;animation:uiTlIn .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes uiTlIn{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.ui-tl-day{animation:none}}
 .ui-tl-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--ui-text)}
 .ui-tl-dot{position:absolute;left:-26px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--dc,var(--g3));box-shadow:0 0 0 4px var(--ui-bg,var(--bg)),0 0 10px color-mix(in srgb,var(--dc,var(--g3)) 55%,transparent)}
 .ui-tl-n{font-size:11px;font-weight:500;color:var(--ui-text-mute);padding:1px 8px;border:1px solid var(--ui-border);border-radius:20px}
@@ -1316,81 +1318,59 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   top: 50%;
   transform: translateY(-50%);
   z-index: 30;
+  width: 340px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  pointer-events: none;      /* only the dashes react while it is collapsed */
+  isolation: isolate;
+}
+/* the frosted panel is its own layer that only fades (opacity): no filter / padding / shadow transitions while you scroll */
+.ui-log-rail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid var(--border-2, var(--border));
+  background: var(--surface, var(--surface-2));
+  box-shadow: var(--shadow-2, 0 8px 28px rgba(0,0,0,.35));
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  opacity: 0;
+  transition: opacity .2s ease;
+  pointer-events: none;
+}
+.ui-log-rail:hover,
+.ui-log-rail:focus-within { pointer-events: auto; }
+.ui-log-rail:hover::before,
+.ui-log-rail:focus-within::before { opacity: 1; }
+
+/* the scroller: plain wheel scrolling (no scroll-snap / scroll-behavior fighting it) */
+.ui-log-rail-in {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0;                    /* 项用 padding 撑开，悬停区域连续、不会闪 */
-
-  width: 340px;              /* 宽度固定 */
   box-sizing: border-box;
-  padding: 5px;
-  border-radius: 14px;
-
-  /* 收起状态：完全透明 + 不接收鼠标事件 → 不再拦住后面内容 */
-  pointer-events: none;
-  background: transparent;
-  border: 1px solid transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-
-  /* ── 只显示 6 条小横线，其余透过滚轮查看 ── */
-  max-height: 150px;
+  padding: 8px;
+  max-height: 150px;         /* about 6 dashes, the rest scrolls */
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
   overscroll-behavior: contain;
-  scroll-snap-type: y proximity;
-  scroll-behavior: smooth;
-
-  transition:
-    background .2s ease,
-    border-color .2s ease,
-    box-shadow .2s ease,
-    backdrop-filter .2s ease,
-    -webkit-backdrop-filter .2s ease,
-    padding .15s ease;
 }
-.ui-log-rail::-webkit-scrollbar { width: 0; height: 0; display: none; }
-
-/* 悬停 / 键盘聚焦时展开成图2的浮层菜单 */
-.ui-log-rail:has(.ui-log-rail-item:hover),
-.ui-log-rail:focus-within {
-  pointer-events: auto;      /* 展开时才接收鼠标事件（可滚轮滚动） */
-
-  padding: 10px;             /* 展开时内边距 10px */
-  width: 340px;              /* 宽度保持固定，不参与过渡 */
-
-  /* 用更透明的 --surface（浅色 .7 / 深色 .66）做底，blur 才透得出来；
-     再用大半径 blur 把后面的更新日志虚化——毛玻璃效果会明显很多 */
-  background: var(--surface, var(--surface-2));
-  border-color: var(--border-2, var(--border));
-  box-shadow: var(--shadow-2, 0 8px 28px rgba(0,0,0,.35));
-
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-}
-
+.ui-log-rail-in::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
 .ui-log-rail-item {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
-
-  /* 收起时按内容宽度（≈ 小横线）收窄，只有这一小块能被悬停到，
-     不会在左边留下大片“透明但吃鼠标”的区域 */
   width: fit-content;
   min-width: 30px;
   min-height: 14px;
   padding: 0;
   flex-shrink: 0;
-  scroll-snap-align: center;
-
-  /* 项本身要能接收悬停，才能触发 :has() 展开 */
   pointer-events: auto;
-
   border: 0;
   background: none;
   color: var(--ui-text-dim);
@@ -1400,65 +1380,54 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   white-space: nowrap;
 }
 
-/* 展开后：把每项铺满整条容器，光标落在菜单里任何位置都不会闪 */
-.ui-log-rail:has(.ui-log-rail-item:hover) .ui-log-rail-item,
-.ui-log-rail:focus-within .ui-log-rail-item {
-  width: 100%;
-}
-
-/* 正常状态只显示小横线 */
+/* the dash */
 .ui-log-rail-dash {
-  width: 14px;             /* 宽度固定，选中也不会变 */
-  height: 1px;             /* 未选中：1px 细线 */
+  width: 14px;
+  height: 1px;
   flex-shrink: 0;
   border-radius: 999px;
   background: var(--ui-text-mute);
   opacity: .55;
-  transition:
-    height .2s ease,       /* 只过渡高度 */
-    background .2s ease,
-    opacity .2s ease,
-    box-shadow .2s ease;
+  transition: height .2s ease, background .2s ease, opacity .2s ease, box-shadow .2s ease;
 }
-
 .ui-log-rail-item:hover .ui-log-rail-dash {
   background: var(--ui-text);
   opacity: .9;
 }
-
-/* 当前项：蓝色长胶囊 */
 .ui-log-rail-item.active .ui-log-rail-dash {
-  width: 14px;             /* 宽度不变，跟未选中一样 */
-  height: 2px;             /* 选中：2px 稍粗一点 */
+  height: 2px;
   background: var(--ui-accent);
   opacity: 1;
   box-shadow: 0 0 10px var(--ui-accent-soft);
 }
 
-/* 默认隐藏文字，悬停整个导航时再展开 */
+/* the label slides open (max-width + opacity) instead of flipping display:none -> block */
 .ui-log-rail-label {
-  display: none;
-  max-width: 280px;
+  display: block;
+  max-width: 0;
+  height: 14px;
+  line-height: 14px;
+  margin-right: 0;
   overflow: hidden;
+  opacity: 0;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2, var(--ui-text-dim));
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: max-width .28s cubic-bezier(.2,.8,.2,1), margin-right .28s cubic-bezier(.2,.8,.2,1), opacity .18s ease, color .15s ease;
 }
-
-.ui-log-rail:has(.ui-log-rail-item:hover) .ui-log-rail-label,
+.ui-log-rail:hover .ui-log-rail-label,
 .ui-log-rail:focus-within .ui-log-rail-label {
-  display: block;
+  max-width: 280px;
   margin-right: 10px;
+  opacity: 1;
 }
-
-/* 当前项 / 悬停项的文字颜色：跟随主题强调色 / 主文字色 */
-.ui-log-rail-item.active .ui-log-rail-label {
-  color: var(--accent, var(--ui-accent));
-}
-.ui-log-rail-item:hover .ui-log-rail-label {
-  color: var(--text, var(--ui-text));
+.ui-log-rail-item.active .ui-log-rail-label { color: var(--accent, var(--ui-accent)); }
+.ui-log-rail-item:hover .ui-log-rail-label { color: var(--text, var(--ui-text)); }
+.ui-log-off { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-log-rail::before, .ui-log-rail-label, .ui-log-rail-dash { transition: none !important; }
 }
 
 #===MARKUP
@@ -2689,7 +2658,7 @@ var UI_CHANGELOG = [
       'Melhor estabilidade e layout dos overlays sobre a loja.'
     ]
   },
-{ v:'3.2.4', date:'2026-12-05',
+  { v:'3.2.4', date:'2026-12-05', 
     en:[
       'Completely redesigned Update Log with GitHub-style contribution heatmap and green-dot timeline.',
       'Added 24-hour activity trend chart when clicking a country on the World Globe.',
@@ -4997,7 +4966,7 @@ function uiRenderChangelog(){
     html += '</div></div>';
   }
   box.innerHTML = html;
-  if (railBox) { railBox.innerHTML = rail; }
+  if (railBox) { railBox.innerHTML = '<div class="ui-log-rail-in">' + rail + '</div>'; }
 }
 function uiLogGoDate(key){
   var el = document.querySelector('#uiLogList .ui-tl-day[data-date="' + key + '"]');
@@ -30943,20 +30912,42 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
         if(idx<newFrom){var s=document.createElement('span');s.className='ui-log-new';s.textContent=uiT('logNewPill');h.insertBefore(s,h.querySelector('.ui-log-date'));}
       });
     }
-    function filt(){
-      var q=String(inp.value||'').trim().toLowerCase(),vis=0,rail=$('uiLogRail');
-      clr.hidden=!q;
+    /* search: index the text once per render, debounce typing, apply all show/hide writes in one pass, hide date groups with no hits */
+    var idx=null,lastQ=null,ft=0;
+    function index(){
+      var rail=$('uiLogRail'),rm={};
+      if(rail)Array.prototype.forEach.call(rail.querySelectorAll('[data-log-v]'),function(r){rm[r.getAttribute('data-log-v')]=r;});
+      idx=[];
       Array.prototype.forEach.call(list.querySelectorAll('.ui-log-entry'),function(en){
-        var ok=!q||en.textContent.toLowerCase().indexOf(q)>=0;en.style.display=ok?'':'none';if(ok)vis++;
-        if(rail){var r=rail.querySelector('[data-log-v="'+en.getAttribute('data-log-v')+'"]');if(r)r.style.display=ok?'':'none';}
+        idx.push({el:en,t:en.textContent.toLowerCase(),r:rm[en.getAttribute('data-log-v')]||null,day:en.closest('.ui-tl-day'),on:true});
       });
-      none.hidden=vis>0||!q;
+      lastQ=null;
     }
-    inp.addEventListener('input',filt);
-    inp.addEventListener('keydown',function(e){if(e.key==='Escape'&&inp.value){e.stopPropagation();e.preventDefault();inp.value='';filt();}});
-    clr.addEventListener('click',function(){inp.value='';filt();inp.focus();});
+    function filt(){
+      if(!idx)index();
+      var q=String(inp.value||'').trim().toLowerCase();
+      clr.hidden=!q;
+      if(q===lastQ)return;lastQ=q;
+      var vis=0,days=[],dayOn=[];
+      for(var i=0;i<idx.length;i++){                               /* reads first ... */
+        var c=idx[i];c.ok=!q||c.t.indexOf(q)>=0;if(c.ok)vis++;
+        var di=days.indexOf(c.day);if(di<0){di=days.length;days.push(c.day);dayOn.push(false);}
+        if(c.ok)dayOn[di]=true;
+      }
+      for(var j=0;j<idx.length;j++){                               /* ... then all the writes together */
+        var d=idx[j];
+        if(d.on!==d.ok){d.on=d.ok;d.el.classList.toggle('ui-log-off',!d.ok);if(d.r)d.r.classList.toggle('ui-log-off',!d.ok);}
+      }
+      for(var k=0;k<days.length;k++){if(days[k])days[k].classList.toggle('ui-log-off',!dayOn[k]);}
+      none.hidden=vis>0||!q;
+      if(typeof window.uiLogSpyRefresh==='function')window.uiLogSpyRefresh();
+    }
+    function filtSoon(){clearTimeout(ft);ft=setTimeout(filt,70);}
+    inp.addEventListener('input',filtSoon);
+    inp.addEventListener('keydown',function(e){if(e.key==='Escape'&&inp.value){e.stopPropagation();e.preventDefault();inp.value='';clearTimeout(ft);filt();}});
+    clr.addEventListener('click',function(){inp.value='';clearTimeout(ft);filt();inp.focus();});
     if(typeof window.uiRenderChangelog==='function'){
-      var _r=window.uiRenderChangelog;window.uiRenderChangelog=function(){var r=_r.apply(this,arguments);labels();mark();filt();return r;};
+      var _r=window.uiRenderChangelog;window.uiRenderChangelog=function(){var r=_r.apply(this,arguments);idx=null;lastQ=null;labels();mark();filt();spyStart();return r;};
     }
     if(typeof window.uiOpenChangelog==='function'){
       var _o=window.uiOpenChangelog;
@@ -30966,6 +30957,42 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
         try{localStorage.setItem(LK,latest);}catch(e){}
         return r;
       };
+    }
+
+    /* the rail follows the list: while you scroll, the dash of the release at the top lights up and the rail scrolls to keep it in view */
+    var spy=null,inView=null,lockUntil=0,activeV=null,spyRaf=0;
+    function setActive(v){
+      if(!v||v===activeV)return;activeV=v;
+      var rail=$('uiLogRail');if(!rail)return;
+      var items=rail.querySelectorAll('.ui-log-rail-item'),act=null;
+      for(var i=0;i<items.length;i++){var on=items[i].getAttribute('data-log-v')===v;items[i].classList.toggle('active',on);if(on)act=items[i];}
+      var sc=rail.querySelector('.ui-log-rail-in');
+      if(act&&sc&&!rail.matches(':hover')){                         /* never fight the wheel while the pointer is on the rail */
+        var top=act.offsetTop-(sc.clientHeight-act.offsetHeight)/2;
+        try{sc.scrollTo({top:Math.max(0,top),behavior:'smooth'});}catch(e){sc.scrollTop=Math.max(0,top);}
+      }
+    }
+    function pick(){
+      spyRaf=0;
+      if(Date.now()<lockUntil||!inView)return;
+      var best=null,bt=1e9;
+      inView.forEach(function(el){if(el.classList.contains('ui-log-off')||el.closest('.ui-log-off'))return;var t=el.getBoundingClientRect().top;if(t<bt){bt=t;best=el;}});
+      if(best)setActive(best.getAttribute('data-log-v'));
+    }
+    function spyStart(){
+      if(spy){spy.disconnect();spy=null;}
+      inView=new Set();activeV=null;
+      var sc=view.querySelector('.ui-scroll');
+      if(!sc||typeof IntersectionObserver==='undefined')return;
+      spy=new IntersectionObserver(function(es){
+        es.forEach(function(e){if(e.isIntersecting)inView.add(e.target);else inView.delete(e.target);});
+        if(!spyRaf)spyRaf=requestAnimationFrame(pick);
+      },{root:sc,rootMargin:'-6% 0px -72% 0px',threshold:0});
+      Array.prototype.forEach.call(list.querySelectorAll('.ui-log-entry'),function(en){spy.observe(en);});
+    }
+    window.uiLogSpyRefresh=function(){if(!spyRaf&&inView)spyRaf=requestAnimationFrame(pick);};
+    if(typeof window.uiLogGo==='function'){                          /* a click on a dash scrolls smoothly: let the spy rest meanwhile */
+      var _g=window.uiLogGo;window.uiLogGo=function(v){lockUntil=Date.now()+900;activeV=v;return _g.apply(this,arguments);};
     }
     labels();mark();
     if(!seen){try{localStorage.setItem(LK,latest);}catch(e){}}
