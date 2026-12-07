@@ -1336,14 +1336,21 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   box-shadow: var(--shadow-2, 0 8px 28px rgba(0,0,0,.35));
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
+  /* hidden state: pushed to the right and squashed; it grows out of the right edge when the rail is called up */
   opacity: 0;
-  transition: opacity .2s ease;
+  transform: translateX(20px) scale(.88, .94);
+  transform-origin: 100% 50%;
+  transition: opacity .2s ease, transform .24s cubic-bezier(.4, 0, 1, 1);   /* leaving: quick and straight */
   pointer-events: none;
 }
 .ui-log-rail:hover,
 .ui-log-rail:focus-within { pointer-events: auto; }
 .ui-log-rail:hover::before,
-.ui-log-rail:focus-within::before { opacity: 1; }
+.ui-log-rail:focus-within::before {
+  opacity: 1;
+  transform: none;
+  transition: opacity .22s ease, transform .5s cubic-bezier(.34, 1.36, .5, 1);   /* entering: springy overshoot */
+}
 
 /* the scroller: plain wheel scrolling (no scroll-snap / scroll-behavior fighting it) */
 .ui-log-rail-in {
@@ -1361,7 +1368,21 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
 }
 .ui-log-rail-in::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
+/* position in the list, used to stagger the labels (first one first) */
+.ui-log-rail-in > .ui-log-rail-item:nth-child(1)  { --i: 0; }
+.ui-log-rail-in > .ui-log-rail-item:nth-child(2)  { --i: 1; }
+.ui-log-rail-in > .ui-log-rail-item:nth-child(3)  { --i: 2; }
+.ui-log-rail-in > .ui-log-rail-item:nth-child(4)  { --i: 3; }
+.ui-log-rail-in > .ui-log-rail-item:nth-child(5)  { --i: 4; }
+.ui-log-rail-in > .ui-log-rail-item:nth-child(6)  { --i: 5; }
+.ui-log-rail-in > .ui-log-rail-item:nth-child(7)  { --i: 6; }
+.ui-log-rail-in > .ui-log-rail-item:nth-child(8)  { --i: 7; }
+.ui-log-rail-in > .ui-log-rail-item:nth-child(9)  { --i: 8; }
+.ui-log-rail-in > .ui-log-rail-item:nth-child(n+10) { --i: 9; }
+
 .ui-log-rail-item {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1379,8 +1400,25 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   font: inherit;
   white-space: nowrap;
 }
+/* hover highlight: a soft pill that slides open from the right edge (behind the dash and the text) */
+.ui-log-rail-item::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3px -7px -3px -9px;
+  border-radius: 9px;
+  background: var(--ui-accent-soft, var(--accent-soft));
+  opacity: 0;
+  transform: scaleX(.72);
+  transform-origin: 100% 50%;
+  transition: opacity .2s ease, transform .36s cubic-bezier(.2, .8, .2, 1);
+  pointer-events: none;
+}
+.ui-log-rail-item:hover::before { opacity: 1; transform: none; }
+.ui-log-rail:hover .ui-log-rail-item.active::before { opacity: .55; transform: none; }
+.ui-log-rail:hover .ui-log-rail-item.active:hover::before { opacity: 1; }
 
-/* the dash */
+/* the dash: lengthens when the rail is called up, and again under the pointer */
 .ui-log-rail-dash {
   width: 14px;
   height: 1px;
@@ -1388,11 +1426,14 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   border-radius: 999px;
   background: var(--ui-text-mute);
   opacity: .55;
-  transition: height .2s ease, background .2s ease, opacity .2s ease, box-shadow .2s ease;
+  transition: width .34s cubic-bezier(.2, .8, .2, 1), height .2s ease, background .2s ease, opacity .2s ease, box-shadow .2s ease;
 }
+.ui-log-rail:hover .ui-log-rail-dash,
+.ui-log-rail:focus-within .ui-log-rail-dash { width: 18px; opacity: .8; }
 .ui-log-rail-item:hover .ui-log-rail-dash {
+  width: 26px;
   background: var(--ui-text);
-  opacity: .9;
+  opacity: 1;
 }
 .ui-log-rail-item.active .ui-log-rail-dash {
   height: 2px;
@@ -1401,7 +1442,7 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   box-shadow: 0 0 10px var(--ui-accent-soft);
 }
 
-/* the label slides open (max-width + opacity) instead of flipping display:none -> block */
+/* the label: slides open and glides in from the right, one after another; it never flips display or snaps */
 .ui-log-rail-label {
   display: block;
   max-width: 0;
@@ -1410,25 +1451,38 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   margin-right: 0;
   overflow: hidden;
   opacity: 0;
+  transform: translateX(14px);       /* call-up slide */
+  translate: 0 0;                    /* hover nudge (separate property, so it never inherits the stagger delay) */
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2, var(--ui-text-dim));
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: max-width .28s cubic-bezier(.2,.8,.2,1), margin-right .28s cubic-bezier(.2,.8,.2,1), opacity .18s ease, color .15s ease;
+  transition: max-width .22s ease, margin-right .22s ease, opacity .14s ease, transform .22s ease,
+              translate .24s cubic-bezier(.2, .8, .2, 1), color .22s ease;
 }
 .ui-log-rail:hover .ui-log-rail-label,
 .ui-log-rail:focus-within .ui-log-rail-label {
+  --d: calc(min(var(--i, 0), 9) * 28ms);
   max-width: 280px;
   margin-right: 10px;
   opacity: 1;
+  transform: none;
+  transition: max-width .36s cubic-bezier(.2, .8, .2, 1) var(--d), margin-right .36s cubic-bezier(.2, .8, .2, 1) var(--d),
+              opacity .26s ease var(--d), transform .46s cubic-bezier(.2, .9, .25, 1.12) var(--d),
+              translate .24s cubic-bezier(.2, .8, .2, 1), color .22s ease;
 }
 .ui-log-rail-item.active .ui-log-rail-label { color: var(--accent, var(--ui-accent)); }
-.ui-log-rail-item:hover .ui-log-rail-label { color: var(--text, var(--ui-text)); }
+.ui-log-rail-item:hover .ui-log-rail-label {
+  translate: -4px 0;                 /* text nudges toward the list on hover */
+  color: var(--text, var(--ui-text));
+}
 .ui-log-off { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .ui-log-rail::before, .ui-log-rail-label, .ui-log-rail-dash { transition: none !important; }
+  .ui-log-rail::before, .ui-log-rail-item::before, .ui-log-rail-label, .ui-log-rail-dash { transition: none !important; }
+  .ui-log-rail-label { transform: none !important; translate: none !important; }
 }
+
 
 #===MARKUP
 
