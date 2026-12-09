@@ -1,5 +1,5 @@
 #STARLINE-UI 1
-#VERSION 2026-11-08
+#VERSION 2026-12-08
 #===THEME_CSS
 
 :root{
@@ -742,6 +742,9 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .ui-tl-dot{position:absolute;left:-26px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--dc,var(--g3));box-shadow:0 0 0 4px var(--ui-bg,var(--bg)),0 0 10px color-mix(in srgb,var(--dc,var(--g3)) 55%,transparent)}
 .ui-tl-n{font-size:11px;font-weight:500;color:var(--ui-text-mute);padding:1px 8px;border:1px solid var(--ui-border);border-radius:20px}
 .ui-tl-box{border:1px solid var(--ui-border);border-radius:var(--ui-radius,12px);background:var(--ui-surface);overflow:hidden}
+.ui-log-entry.ui-log-flash{animation:uiLogFlash 1.6s ease .45s}
+@keyframes uiLogFlash{0%{background:transparent;box-shadow:inset 3px 0 0 transparent}24%{background:var(--ui-accent-soft,var(--accent-soft));box-shadow:inset 3px 0 0 var(--ui-accent,var(--accent))}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.ui-log-entry.ui-log-flash{animation:none}}
 .foot-row{display:flex;align-items:center;gap:8px;margin-top:16px}
 .foot-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;
   padding:0 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);
@@ -1336,14 +1339,11 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   box-shadow: var(--shadow-2, 0 8px 28px rgba(0,0,0,.35));
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
-  /* hidden: further right + smaller; enter must be slow enough to read as motion, not a single frame */
+  /* hidden state: pushed to the right and squashed; it grows out of the right edge when the rail is called up */
   opacity: 0;
-  transform: translateX(40px) scale(.78, .88);
+  transform: translateX(20px) scale(.88, .94);
   transform-origin: 100% 50%;
-  will-change: transform, opacity;
-  transition:
-    opacity .28s cubic-bezier(.4, 0, 1, 1),
-    transform .32s cubic-bezier(.4, 0, 1, 1);   /* leaving: still quicker than enter */
+  transition: opacity .2s ease, transform .24s cubic-bezier(.4, 0, 1, 1);   /* leaving: quick and straight */
   pointer-events: none;
 }
 .ui-log-rail:hover,
@@ -1351,11 +1351,8 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
 .ui-log-rail:hover::before,
 .ui-log-rail:focus-within::before {
   opacity: 1;
-  transform: translateX(0) scale(1);
-  /* enter: opacity ~0.55s + spring transform ~0.7s — clearly animated, not a snap */
-  transition:
-    opacity .55s cubic-bezier(.2, .7, .2, 1),
-    transform .7s cubic-bezier(.2, 1.15, .3, 1);
+  transform: none;
+  transition: opacity .22s ease, transform .5s cubic-bezier(.34, 1.36, .5, 1);   /* entering: springy overshoot */
 }
 
 /* the scroller: plain wheel scrolling (no scroll-snap / scroll-behavior fighting it) */
@@ -1435,11 +1432,7 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   transition: width .34s cubic-bezier(.2, .8, .2, 1), height .2s ease, background .2s ease, opacity .2s ease, box-shadow .2s ease;
 }
 .ui-log-rail:hover .ui-log-rail-dash,
-.ui-log-rail:focus-within .ui-log-rail-dash {
-  width: 18px;
-  opacity: .8;
-  transition: width .5s cubic-bezier(.2, 1.1, .3, 1), height .2s ease, background .2s ease, opacity .4s ease, box-shadow .2s ease;
-}
+.ui-log-rail:focus-within .ui-log-rail-dash { width: 18px; opacity: .8; }
 .ui-log-rail-item:hover .ui-log-rail-dash {
   width: 26px;
   background: var(--ui-text);
@@ -1452,7 +1445,7 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   box-shadow: 0 0 10px var(--ui-accent-soft);
 }
 
-/* the label: slides open and glides in from the right, one after another; never flips display or snaps */
+/* the label: slides open and glides in from the right, one after another; it never flips display or snaps */
 .ui-log-rail-label {
   display: block;
   max-width: 0;
@@ -1461,36 +1454,26 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   margin-right: 0;
   overflow: hidden;
   opacity: 0;
-  transform: translateX(22px);       /* call-up slide from the right */
+  transform: translateX(14px);       /* call-up slide */
   translate: 0 0;                    /* hover nudge (separate property, so it never inherits the stagger delay) */
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2, var(--ui-text-dim));
   text-overflow: ellipsis;
   white-space: nowrap;
-  will-change: max-width, opacity, transform;
-  transition:
-    max-width .24s cubic-bezier(.4, 0, 1, 1),
-    margin-right .24s cubic-bezier(.4, 0, 1, 1),
-    opacity .16s ease,
-    transform .24s cubic-bezier(.4, 0, 1, 1),
-    translate .24s cubic-bezier(.2, .8, .2, 1),
-    color .22s ease;
+  transition: max-width .22s ease, margin-right .22s ease, opacity .14s ease, transform .22s ease,
+              translate .24s cubic-bezier(.2, .8, .2, 1), color .22s ease;
 }
 .ui-log-rail:hover .ui-log-rail-label,
 .ui-log-rail:focus-within .ui-log-rail-label {
-  --d: calc(min(var(--i, 0), 9) * 40ms);
+  --d: calc(min(var(--i, 0), 9) * 28ms);
   max-width: 280px;
   margin-right: 10px;
   opacity: 1;
-  transform: translateX(0);
-  transition:
-    max-width .5s cubic-bezier(.2, .85, .2, 1) var(--d),
-    margin-right .5s cubic-bezier(.2, .85, .2, 1) var(--d),
-    opacity .4s ease var(--d),
-    transform .6s cubic-bezier(.2, 1.15, .3, 1) var(--d),
-    translate .24s cubic-bezier(.2, .8, .2, 1),
-    color .22s ease;
+  transform: none;
+  transition: max-width .36s cubic-bezier(.2, .8, .2, 1) var(--d), margin-right .36s cubic-bezier(.2, .8, .2, 1) var(--d),
+              opacity .26s ease var(--d), transform .46s cubic-bezier(.2, .9, .25, 1.12) var(--d),
+              translate .24s cubic-bezier(.2, .8, .2, 1), color .22s ease;
 }
 .ui-log-rail-item.active .ui-log-rail-label { color: var(--accent, var(--ui-accent)); }
 .ui-log-rail-item:hover .ui-log-rail-label {
@@ -2666,14 +2649,72 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.5', date:'2026-12-06', tag:'latest',
+  { v:'3.2.6', date:'2026-12-08', tag:'latest',
+    en:[
+      'Tapping an item on the right-hand navigation of the update log now glides to that release with a soft bounce, and the release you land on lights up for a moment.',
+      'The right-hand navigation now opens smoothly, and its text moves gently when you hover over it.',
+      'Searching the update log and scrolling through it feel smoother.',
+      'The “Failed to load” screen has a new look that matches the app, in light or dark mode and in your language.',
+      'On that screen, press Enter to reload or Esc to close.'
+    ],
+    zh:[
+      '点击更新日志右侧导航中的条目，现在会带着轻柔的回弹效果平滑滚动到对应版本，到达后该版本还会短暂亮起。',
+      '右侧导航现在会平滑展开，鼠标悬停在文字上时也会有轻柔的动效。',
+      '更新日志的搜索和滚动更流畅了。',
+      '“加载失败”页面换了新外观，与应用主题一致，支持浅色/深色模式和你的语言。',
+      '在该页面按 Enter 可重新加载，按 Esc 可关闭。'
+    ],
+    ru:[
+      'Нажатие на пункт правой навигации в журнале обновлений теперь плавно прокручивает к нужной версии с мягким пружинящим эффектом, а выбранная версия ненадолго подсвечивается.',
+      'Правая навигация теперь плавно раскрывается, а текст мягко реагирует при наведении курсора.',
+      'Поиск по журналу обновлений и прокрутка стали плавнее.',
+      'Экран «Не удалось загрузить» получил новый вид в стиле приложения — в светлой или тёмной теме и на вашем языке.',
+      'На этом экране нажмите Enter, чтобы перезагрузить, или Esc, чтобы закрыть.'
+    ],
+    de:[
+      'Ein Klick auf einen Eintrag in der rechten Navigation des Update-Logs scrollt jetzt sanft mit leichtem Nachfedern zur passenden Version, die kurz aufleuchtet.',
+      'Die rechte Navigation öffnet sich jetzt flüssig, und der Text bewegt sich beim Darüberfahren sanft mit.',
+      'Suchen und Scrollen im Update-Log fühlen sich flüssiger an.',
+      'Der Bildschirm „Laden fehlgeschlagen“ hat ein neues, zur App passendes Aussehen – im hellen oder dunklen Modus und in deiner Sprache.',
+      'Auf diesem Bildschirm lädt Enter neu, Esc schließt.'
+    ],
+    ja:[
+      '更新ログの右側ナビゲーションの項目をタップすると、やわらかなバウンスで該当バージョンまでスムーズにスクロールし、移動先が一瞬ハイライトされます。',
+      '右側ナビゲーションがなめらかに開き、文字にカーソルを合わせるとやさしく動きます。',
+      '更新ログの検索とスクロールがより滑らかになりました。',
+      '「読み込みに失敗しました」画面をアプリのテーマに合わせた新デザインにしました。ライト／ダークモードと各言語に対応しています。',
+      'この画面では Enter で再読み込み、Esc で閉じます。'
+    ],
+    es:[
+      'Al pulsar un elemento de la navegación derecha del registro de cambios, ahora se desliza suavemente con un ligero rebote hasta esa versión, que se ilumina un instante.',
+      'La navegación de la derecha ahora se abre con fluidez y el texto se mueve con suavidad al pasar el cursor.',
+      'Buscar en el registro de cambios y desplazarse por él es ahora más fluido.',
+      'La pantalla «Error al cargar» tiene un nuevo aspecto acorde con la app, en modo claro u oscuro y en tu idioma.',
+      'En esa pantalla, pulsa Intro para recargar o Esc para cerrar.'
+    ],
+    tr:[
+      'Güncelleme günlüğünün sağındaki gezinmede bir öğeye dokunduğunuzda, ilgili sürüme yumuşak bir sekmeyle kayarak gidilir ve vardığınız sürüm kısa süre parlar.',
+      'Sağdaki gezinme artık akıcı şekilde açılıyor ve üzerine gelince metin yumuşakça hareket ediyor.',
+      'Güncelleme günlüğünde arama ve kaydırma daha akıcı.',
+      '“Yüklenemedi” ekranı uygulamayla uyumlu yeni bir görünüme kavuştu; açık/koyu modda ve kendi dilinizde.',
+      'Bu ekranda Enter yeniden yükler, Esc kapatır.'
+    ],
+    pt:[
+      'Ao tocar num item da navegação à direita do registo de atualizações, o ecrã desliza agora com suavidade e um ligeiro ressalto até essa versão, que se ilumina por instantes.',
+      'A navegação à direita abre agora com fluidez e o texto move-se suavemente ao passar o cursor.',
+      'Pesquisar no registo de atualizações e percorrê-lo ficou mais fluido.',
+      'O ecrã «Falha ao carregar» tem um novo visual, combinando com a app, em modo claro ou escuro e no seu idioma.',
+      'Nesse ecrã, prima Enter para recarregar ou Esc para fechar.'
+    ]
+  },
+  { v:'3.2.5', date:'2026-12-06',
     en:[
       'Added a themed Find in page bar (Ctrl+F / F3) that replaces the browser find UI, with match case, prev/next and in-page highlights.',
       'Added a themed download tray with progress, pause/resume, cancel, open file and show-in-folder actions.',
       'Find bar and download cards follow light/dark theme tokens and Fluent glass styling.',
       'Keyboard flow: Enter / Shift+Enter / F3 to cycle matches; Esc closes the find bar.',
       'Download cards report speed and remaining time, and dismiss cleanly when finished or cancelled.',
-      'Minor stability and layout polish around overlays that sit above the store Ui.'
+      'Minor stability and layout polish around overlays that sit above the store UI.'
     ],
     zh:[
       '新增主题化「在页面中查找」栏（Ctrl+F / F3），替代浏览器自带查找，支持区分大小写、上一个/下一个与页内高亮。',
@@ -5045,15 +5086,8 @@ function uiRenderChangelog(){
 function uiLogGoDate(key){
   var el = document.querySelector('#uiLogList .ui-tl-day[data-date="' + key + '"]');
   if (!el) { return; }
-  uiLogScrollAccel(el);
   var first = el.querySelector('.ui-log-entry');
-  if (first) {
-    var items = document.querySelectorAll('#uiLogRail .ui-log-rail-item');
-    var v = first.getAttribute('data-log-v');
-    for (var i = 0; i < items.length; i++) {
-      items[i].classList.toggle('active', items[i].getAttribute('data-log-v') === v);
-    }
-  }
+  if (first) { uiLogGo(first.getAttribute('data-log-v')); }
 }
 
 /* ---- first-run beginner guide: spotlight tour shown once per account, replayable from the compass button ---- */
@@ -5377,61 +5411,52 @@ var UI_SB_RESIST = 0.36;        /* inside the resistance zones only this share o
   window.uiSbQpPlace = qpPlace;
 })();
 
-/* bounce soft ≈ cubic-bezier(0.34, 1.56, 0.64, 1) — overshoot then settle */
-function uiLogBezierEase(t, x1, y1, x2, y2){
-  function cx(u){ var a=1-u; return 3*a*a*u*x1 + 3*a*u*u*x2 + u*u*u; }
-  function cy(u){ var a=1-u; return 3*a*a*u*y1 + 3*a*u*u*y2 + u*u*u; }
-  function dx(u){ var a=1-u; return 3*a*a*x1 + 6*a*u*(x2-x1) + 3*u*u*(1-x2); }
-  var u = t, i;
-  for (i = 0; i < 6; i++) {
-    var x = cx(u) - t, d = dx(u);
-    if (Math.abs(x) < 1e-5 || Math.abs(d) < 1e-6) break;
-    u -= x / d;
-    if (u < 0 || u > 1) { u = t; break; }
+/* soft-bounce scroll: glides toward the target, slips a few pixels past it, then settles back */
+var uiLogScrollAnim = { raf:0, stop:null };
+function uiLogSoftScroll(sc, to){
+  if (uiLogScrollAnim.raf) { cancelAnimationFrame(uiLogScrollAnim.raf); uiLogScrollAnim.raf = 0; }
+  if (uiLogScrollAnim.stop) { uiLogScrollAnim.stop(); uiLogScrollAnim.stop = null; }
+  var max = Math.max(0, sc.scrollHeight - sc.clientHeight);
+  to = Math.max(0, Math.min(max, Math.round(to)));
+  var from = sc.scrollTop, dist = to - from;
+  if (Math.abs(dist) < 2) { return; }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { sc.scrollTop = to; return; }
+  var ad = Math.abs(dist), dir = dist > 0 ? 1 : -1;
+  var peak = Math.max(0, Math.min(max, to + dir * Math.min(26, Math.max(7, ad * 0.045))));   /* the little overshoot (never past the ends) */
+  var d1 = Math.min(780, 380 + ad * 0.16), d2 = 340, t0 = performance.now();
+  var prevBehavior = sc.style.scrollBehavior; sc.style.scrollBehavior = 'auto';
+  function stop(){
+    sc.style.scrollBehavior = prevBehavior;
+    sc.removeEventListener('wheel', cancel); sc.removeEventListener('touchstart', cancel); sc.removeEventListener('pointerdown', cancel);
   }
-  if (u < 0 || u > 1 || Math.abs(cx(u) - t) > 1e-4) {
-    var lo = 0, hi = 1;
-    for (i = 0; i < 12; i++) {
-      u = (lo + hi) / 2;
-      if (cx(u) < t) lo = u; else hi = u;
-    }
+  function cancel(){ if (uiLogScrollAnim.raf) { cancelAnimationFrame(uiLogScrollAnim.raf); uiLogScrollAnim.raf = 0; } stop(); uiLogScrollAnim.stop = null; }
+  sc.addEventListener('wheel', cancel, { passive:true }); sc.addEventListener('touchstart', cancel, { passive:true }); sc.addEventListener('pointerdown', cancel);
+  uiLogScrollAnim.stop = stop;
+  function step(now){
+    var e = now - t0, y;
+    if (e < d1) { var p = e / d1; y = from + (peak - from) * (1 - Math.pow(1 - p, 3)); }                      /* glide in (ease-out) */
+    else if (e < d1 + d2) { var q = (e - d1) / d2; y = peak + (to - peak) * (0.5 - 0.5 * Math.cos(Math.PI * q)); }   /* settle back, soft */
+    else { sc.scrollTop = to; uiLogScrollAnim.raf = 0; stop(); uiLogScrollAnim.stop = null; return; }
+    sc.scrollTop = y;
+    uiLogScrollAnim.raf = requestAnimationFrame(step);
   }
-  return cy(u);
-}
-function uiLogScrollAccel(targetEl, scroller){
-  if (!targetEl) return;
-  var root = scroller || targetEl.closest('.ui-scroll') || document.scrollingElement || document.documentElement;
-  if (!root) return;
-  var start = root.scrollTop;
-  var rect = targetEl.getBoundingClientRect();
-  var rootRect = root === document.body || root === document.documentElement
-    ? { top: 0 } : root.getBoundingClientRect();
-  var end = start + (rect.top - rootRect.top) - 8;
-  var dist = end - start;
-  if (Math.abs(dist) < 2) { root.scrollTop = end; return; }
-  var dur = Math.max(420, Math.min(1100, 340 + Math.abs(dist) * 0.4));
-  var t0 = performance.now();
-  if (uiLogScrollAccel._raf) cancelAnimationFrame(uiLogScrollAccel._raf);
-  function frame(now){
-    var p = Math.min(1, (now - t0) / dur);
-    var e = uiLogBezierEase(p, 0.34, 1.56, 0.64, 1);
-    root.scrollTop = start + dist * e;
-    if (p < 1) uiLogScrollAccel._raf = requestAnimationFrame(frame);
-    else { root.scrollTop = end; uiLogScrollAccel._raf = 0; }
-  }
-  uiLogScrollAccel._raf = requestAnimationFrame(frame);
+  uiLogScrollAnim.raf = requestAnimationFrame(step);
 }
 function uiLogGo(v){
-  var id = uiLogId(v);
-  var el = document.getElementById(id);
+  var el = document.getElementById(uiLogId(v));
   if (!el) { return; }
-
-  uiLogScrollAccel(el);
-
   var items = document.querySelectorAll('#uiLogRail .ui-log-rail-item');
   for (var i = 0; i < items.length; i++) {
     items[i].classList.toggle('active', items[i].getAttribute('data-log-v') === v);
   }
+  var sc = el.closest ? el.closest('.ui-scroll') : null, day = el.closest ? el.closest('.ui-tl-day') : null;
+  var anchor = (day && day.querySelector('.ui-log-entry') === el) ? day : el;          /* first release of a date: land on the date heading */
+  if (sc) {
+    var top = anchor.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 14;
+    uiLogSoftScroll(sc, top);
+  } else { el.scrollIntoView({ behavior:'smooth', block:'start' }); }
+  el.classList.remove('ui-log-flash'); void el.offsetWidth; el.classList.add('ui-log-flash');   /* the release you land on lights up for a moment */
+  clearTimeout(el._flashT); el._flashT = setTimeout(function () { el.classList.remove('ui-log-flash'); }, 2100);
 }
 /* ---- themed find-in-page (Ctrl+F / F3) and downloads tray; the host cancels the browser's own find bar and download flyout ---- */
 var uiFind = { el:null, inp:null, cnt:null, ranges:[], cur:-1, cs:false, timer:0 };
@@ -31113,7 +31138,7 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     }
     window.uiLogSpyRefresh=function(){if(!spyRaf&&inView)spyRaf=requestAnimationFrame(pick);};
     if(typeof window.uiLogGo==='function'){                          /* a click on a dash scrolls smoothly: let the spy rest meanwhile */
-      var _g=window.uiLogGo;window.uiLogGo=function(v){lockUntil=Date.now()+900;activeV=v;return _g.apply(this,arguments);};
+      var _g=window.uiLogGo;window.uiLogGo=function(v){lockUntil=Date.now()+1500;activeV=v;return _g.apply(this,arguments);};
     }
     labels();mark();
     if(!seen){try{localStorage.setItem(LK,latest);}catch(e){}}
