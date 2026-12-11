@@ -737,14 +737,11 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .ui-timeline::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--ui-border)}
 .ui-tl-day{position:relative;margin-bottom:22px;scroll-margin-top:10px;animation:uiTlIn .26s cubic-bezier(.2,.8,.2,1) both}
 @keyframes uiTlIn{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){.ui-tl-day{animation:none}}
+html[data-reduce-motion="1"] .ui-tl-day{animation:none}
 .ui-tl-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--ui-text)}
 .ui-tl-dot{position:absolute;left:-26px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--dc,var(--g3));box-shadow:0 0 0 4px var(--ui-bg,var(--bg)),0 0 10px color-mix(in srgb,var(--dc,var(--g3)) 55%,transparent)}
 .ui-tl-n{font-size:11px;font-weight:500;color:var(--ui-text-mute);padding:1px 8px;border:1px solid var(--ui-border);border-radius:20px}
 .ui-tl-box{border:1px solid var(--ui-border);border-radius:var(--ui-radius,12px);background:var(--ui-surface);overflow:hidden}
-.ui-log-entry.ui-log-flash{animation:uiLogFlash 1.6s ease .45s}
-@keyframes uiLogFlash{0%{background:transparent;box-shadow:inset 3px 0 0 transparent}24%{background:var(--ui-accent-soft,var(--accent-soft));box-shadow:inset 3px 0 0 var(--ui-accent,var(--accent))}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
-@media (prefers-reduced-motion:reduce){.ui-log-entry.ui-log-flash{animation:none}}
 .foot-row{display:flex;align-items:center;gap:8px;margin-top:16px}
 .foot-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;
   padding:0 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);
@@ -1481,10 +1478,11 @@ body.logo-intro .logo3d{animation:none;transform:rotateX(7deg) rotateY(-8deg) sc
   color: var(--text, var(--ui-text));
 }
 .ui-log-off { display: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  .ui-log-rail::before, .ui-log-rail-item::before, .ui-log-rail-label, .ui-log-rail-dash { transition: none !important; }
-  .ui-log-rail-label { transform: none !important; translate: none !important; }
-}
+html[data-reduce-motion="1"] .ui-log-rail::before,
+html[data-reduce-motion="1"] .ui-log-rail-item::before,
+html[data-reduce-motion="1"] .ui-log-rail-label,
+html[data-reduce-motion="1"] .ui-log-rail-dash { transition: none !important; }
+html[data-reduce-motion="1"] .ui-log-rail-label { transform: none !important; translate: none !important; }
 
 
 #===MARKUP
@@ -2649,7 +2647,49 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.6', date:'2026-12-08', tag:'latest',
+  { v:'3.2.7', date:'2026-12-08', tag:'latest',
+    en:[
+      'Jumping to a release from the update log’s right-hand navigation now ends with a clearer soft bounce.',
+      'The release you jump to now lights up for a moment every time, so it is easy to spot.',
+      'These update-log animations now play even when your computer is set to reduce animations.'
+    ],
+    zh:[
+      '从更新日志右侧导航跳转到某个版本时，结尾的回弹更明显、更柔和了。',
+      '跳转到的版本现在每次都会短暂亮起，一眼就能找到。',
+      '即使电脑设置了减少动画，这些更新日志的动画现在也会正常播放。'
+    ],
+    ru:[
+      'Переход к версии через правую навигацию журнала обновлений теперь заканчивается более заметным мягким пружинящим эффектом.',
+      'Версия, к которой вы перешли, теперь каждый раз ненадолго подсвечивается — её легко заметить.',
+      'Эти анимации журнала обновлений теперь работают, даже если на компьютере включено уменьшение анимации.'
+    ],
+    de:[
+      'Der Sprung zu einer Version über die rechte Navigation des Update-Logs endet jetzt mit einem deutlicheren, sanften Nachfedern.',
+      'Die Version, zu der du springst, leuchtet jetzt jedes Mal kurz auf und ist leicht zu finden.',
+      'Diese Animationen im Update-Log laufen jetzt auch dann, wenn dein Computer auf reduzierte Animationen eingestellt ist.'
+    ],
+    ja:[
+      '更新ログの右側ナビゲーションから各バージョンへジャンプしたときの、最後のやわらかなバウンスがよりはっきりしました。',
+      'ジャンプ先のバージョンが毎回一瞬ハイライトされ、見つけやすくなりました。',
+      'パソコンでアニメーションの削減を設定していても、更新ログのこれらの動きが再生されるようになりました。'
+    ],
+    es:[
+      'Al saltar a una versión desde la navegación derecha del registro de cambios, ahora el final tiene un rebote suave más claro.',
+      'La versión a la que saltas se ilumina un instante cada vez, así es fácil de localizar.',
+      'Estas animaciones del registro de cambios ahora se reproducen aunque tu equipo esté configurado para reducir animaciones.'
+    ],
+    tr:[
+      'Güncelleme günlüğünün sağındaki gezinmeden bir sürüme atladığınızda, sonda artık daha belirgin ve yumuşak bir sekme olur.',
+      'Atladığınız sürüm artık her seferinde kısa süre parlıyor; bulması kolay.',
+      'Bilgisayarınız animasyonları azaltacak şekilde ayarlıysa bile bu günlük animasyonları artık oynatılır.'
+    ],
+    pt:[
+      'Ao saltar para uma versão a partir da navegação à direita do registo de atualizações, o final tem agora um ressalto suave mais evidente.',
+      'A versão para onde salta acende agora por instantes de cada vez, e é fácil de encontrar.',
+      'Estas animações do registo de atualizações passam a funcionar mesmo que o seu computador esteja definido para reduzir animações.'
+    ]
+  },
+  { v:'3.2.6', date:'2026-12-08',
     en:[
       'Tapping an item on the right-hand navigation of the update log now glides to that release with a soft bounce, and the release you land on lights up for a moment.',
       'The right-hand navigation now opens smoothly, and its text moves gently when you hover over it.',
@@ -5411,8 +5451,22 @@ var UI_SB_RESIST = 0.36;        /* inside the resistance zones only this share o
   window.uiSbQpPlace = qpPlace;
 })();
 
-/* soft-bounce scroll: glides toward the target, slips a few pixels past it, then settles back */
-var uiLogScrollAnim = { raf:0, stop:null };
+/* Update-log motion (soft-bounce scroll, arrival highlight, rail animation) is a deliberate part of the design, so it does NOT follow the system
+   "reduce motion" flag. To honour that flag anyway: localStorage.setItem('starline.reduceMotion', '1') */
+function uiLogReduce(){ try { return localStorage.getItem('starline.reduceMotion') === '1'; } catch (e) { return false; } }
+(function uiLogMotionFlag(){ if (uiLogReduce()) { document.documentElement.setAttribute('data-reduce-motion', '1'); } })();
+
+/* the element that really scrolls the log (found by walking up from the entry, so it does not depend on a class name) */
+function uiLogScroller(el){
+  for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    var oy = getComputedStyle(p).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) { return p; }
+  }
+  return document.scrollingElement || document.documentElement;
+}
+
+/* soft bounce: glide in (ease-out) to the target, then a small damped wobble around it: slips past, rebounds a little, settles */
+var uiLogScrollAnim = { raf:0, stop:null, d1:420 };
 function uiLogSoftScroll(sc, to){
   if (uiLogScrollAnim.raf) { cancelAnimationFrame(uiLogScrollAnim.raf); uiLogScrollAnim.raf = 0; }
   if (uiLogScrollAnim.stop) { uiLogScrollAnim.stop(); uiLogScrollAnim.stop = null; }
@@ -5420,10 +5474,11 @@ function uiLogSoftScroll(sc, to){
   to = Math.max(0, Math.min(max, Math.round(to)));
   var from = sc.scrollTop, dist = to - from;
   if (Math.abs(dist) < 2) { return; }
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { sc.scrollTop = to; return; }
+  if (uiLogReduce()) { sc.scrollTop = to; return; }
   var ad = Math.abs(dist), dir = dist > 0 ? 1 : -1;
-  var peak = Math.max(0, Math.min(max, to + dir * Math.min(26, Math.max(7, ad * 0.045))));   /* the little overshoot (never past the ends) */
-  var d1 = Math.min(780, 380 + ad * 0.16), d2 = 340, t0 = performance.now();
+  var A = Math.min(44, Math.max(10, ad * 0.06));                          /* wobble size in px: noticeable but never wild */
+  var d1 = Math.min(900, 420 + ad * 0.2), d2 = 640, t0 = performance.now();
+  uiLogScrollAnim.d1 = d1;
   var prevBehavior = sc.style.scrollBehavior; sc.style.scrollBehavior = 'auto';
   function stop(){
     sc.style.scrollBehavior = prevBehavior;
@@ -5434,14 +5489,27 @@ function uiLogSoftScroll(sc, to){
   uiLogScrollAnim.stop = stop;
   function step(now){
     var e = now - t0, y;
-    if (e < d1) { var p = e / d1; y = from + (peak - from) * (1 - Math.pow(1 - p, 3)); }                      /* glide in (ease-out) */
-    else if (e < d1 + d2) { var q = (e - d1) / d2; y = peak + (to - peak) * (0.5 - 0.5 * Math.cos(Math.PI * q)); }   /* settle back, soft */
+    if (e < d1) { var p = e / d1; y = from + dist * (1 - Math.pow(1 - p, 3)); }                                   /* glide in */
+    else if (e < d1 + d2) { var q = (e - d1) / d2; y = to + dir * A * Math.exp(-4.6 * q) * Math.sin(Math.PI * 2 * 1.35 * q); }   /* soft bounce */
     else { sc.scrollTop = to; uiLogScrollAnim.raf = 0; stop(); uiLogScrollAnim.stop = null; return; }
-    sc.scrollTop = y;
+    sc.scrollTop = Math.max(0, Math.min(max, y));                          /* the wobble stops at the ends of the list */
     uiLogScrollAnim.raf = requestAnimationFrame(step);
   }
   uiLogScrollAnim.raf = requestAnimationFrame(step);
 }
+
+/* the release you land on lights up for a moment (Web Animations, so no stylesheet rule can switch it off) */
+function uiLogFlash(el){
+  if (!el || !el.animate || uiLogReduce()) { return; }
+  try { if (el._flashAnim) { el._flashAnim.cancel(); } } catch (e) {}
+  el._flashAnim = el.animate([
+    { backgroundColor:'rgba(59,130,246,0)', boxShadow:'inset 3px 0 0 rgba(59,130,246,0)' },
+    { backgroundColor:'var(--ui-accent-soft, rgba(59,130,246,.22))', boxShadow:'inset 3px 0 0 var(--ui-accent, #3b82f6)', offset:.2 },
+    { backgroundColor:'var(--ui-accent-soft, rgba(59,130,246,.22))', boxShadow:'inset 3px 0 0 var(--ui-accent, #3b82f6)', offset:.55 },
+    { backgroundColor:'rgba(59,130,246,0)', boxShadow:'inset 3px 0 0 rgba(59,130,246,0)' }
+  ], { duration:1700, delay:Math.max(120, Math.round(uiLogScrollAnim.d1 * 0.7)), easing:'ease-in-out' });
+}
+
 function uiLogGo(v){
   var el = document.getElementById(uiLogId(v));
   if (!el) { return; }
@@ -5449,14 +5517,11 @@ function uiLogGo(v){
   for (var i = 0; i < items.length; i++) {
     items[i].classList.toggle('active', items[i].getAttribute('data-log-v') === v);
   }
-  var sc = el.closest ? el.closest('.ui-scroll') : null, day = el.closest ? el.closest('.ui-tl-day') : null;
+  var sc = uiLogScroller(el), day = el.closest ? el.closest('.ui-tl-day') : null;
   var anchor = (day && day.querySelector('.ui-log-entry') === el) ? day : el;          /* first release of a date: land on the date heading */
-  if (sc) {
-    var top = anchor.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 14;
-    uiLogSoftScroll(sc, top);
-  } else { el.scrollIntoView({ behavior:'smooth', block:'start' }); }
-  el.classList.remove('ui-log-flash'); void el.offsetWidth; el.classList.add('ui-log-flash');   /* the release you land on lights up for a moment */
-  clearTimeout(el._flashT); el._flashT = setTimeout(function () { el.classList.remove('ui-log-flash'); }, 2100);
+  var base = (sc === document.scrollingElement || sc === document.documentElement) ? 0 : sc.getBoundingClientRect().top;
+  uiLogSoftScroll(sc, anchor.getBoundingClientRect().top - base + sc.scrollTop - 14);
+  uiLogFlash(el);
 }
 /* ---- themed find-in-page (Ctrl+F / F3) and downloads tray; the host cancels the browser's own find bar and download flyout ---- */
 var uiFind = { el:null, inp:null, cnt:null, ranges:[], cur:-1, cs:false, timer:0 };
@@ -31138,7 +31203,7 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     }
     window.uiLogSpyRefresh=function(){if(!spyRaf&&inView)spyRaf=requestAnimationFrame(pick);};
     if(typeof window.uiLogGo==='function'){                          /* a click on a dash scrolls smoothly: let the spy rest meanwhile */
-      var _g=window.uiLogGo;window.uiLogGo=function(v){lockUntil=Date.now()+1500;activeV=v;return _g.apply(this,arguments);};
+      var _g=window.uiLogGo;window.uiLogGo=function(v){lockUntil=Date.now()+2000;activeV=v;return _g.apply(this,arguments);};
     }
     labels();mark();
     if(!seen){try{localStorage.setItem(LK,latest);}catch(e){}}
