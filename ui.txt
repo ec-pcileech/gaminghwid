@@ -1,5 +1,5 @@
 #STARLINE-UI 1
-#VERSION 2026-12-08
+#VERSION 2026-12-14-MOTION
 #===THEME_CSS
 
 :root{
@@ -420,7 +420,7 @@ html.ui-theme-vt::view-transition-old(ui-drop-ring){display:none}
 .cp-dot.on{outline-color:var(--ui-accent)}
 .cp-add{display:grid;place-items:center;background:rgba(220,220,226,.92);color:#333}
 .cp-add svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
-@media (prefers-reduced-motion:reduce){.cp,.cp-thumb,.cp-pane,.cp-sel{transition-duration:.01s;animation-duration:.01s}}
+@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.cp,.cp-thumb,.cp-pane,.cp-sel{transition-duration:.01s;animation-duration:.01s}}
 /* ═══════ FAQ 助手弹窗（只读聊天式，来自废弃界面） ═══════ */
 .faq-scrim{position:fixed;inset:0;z-index:2147482980;background:rgba(0,0,0,.46);animation:fqFade .3s ease}
 .faq-scrim.out{animation:fqFadeOut .22s ease forwards}
@@ -711,7 +711,7 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .sl-dl-act{display:flex;gap:6px;margin-top:10px}
 .sl-dl-btn{height:28px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:600;color:var(--text,#fff);background:var(--surface-2,rgba(255,255,255,.09));border:1px solid var(--border-2,rgba(255,255,255,.2));transition:filter .12s}
 .sl-dl-btn:hover{filter:brightness(1.18)}.sl-dl-btn.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#3b82f6),var(--accent-2,#60a5fa))}
-@media (prefers-reduced-motion:reduce){.sl-find,.sl-dl-card,.sl-dl-bar i{transition:none !important;animation:none !important}}
+@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.sl-find,.sl-dl-card,.sl-dl-bar i{transition:none !important;animation:none !important}}
 /* ---- update log: GitHub-style contribution heatmap + green-dot timeline ---- */
 #uiChangelogView{--g0:rgba(127,127,127,.16);--g1:#0e4429;--g2:#006d32;--g3:#26a641;--g4:#39d353}
 :root[data-theme="light"] #uiChangelogView{--g0:rgba(0,0,0,.07);--g1:#9be9a8;--g2:#40c463;--g3:#30a14e;--g4:#216e39}
@@ -1484,6 +1484,82 @@ html[data-reduce-motion="1"] .ui-log-rail-label,
 html[data-reduce-motion="1"] .ui-log-rail-dash { transition: none !important; }
 html[data-reduce-motion="1"] .ui-log-rail-label { transform: none !important; translate: none !important; }
 
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   STARLINE MOTION LAYER — 全局动效层
+   系统级 prefers-reduced-motion 不会关闭本界面的动画；
+   仍保留组件自身明确声明的 animation:none / transition:none 状态。
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{
+  --st-motion-ease:cubic-bezier(.22,1,.36,1);
+  --st-motion-spring:cubic-bezier(.34,1.28,.52,1);
+  --st-motion-fast:180ms;
+  --st-motion:300ms;
+  --st-motion-slow:460ms;
+}
+/* 全局属性过渡：只覆盖视觉属性，不对尺寸/布局属性做全局插值，避免列表和滚动区域抖动。 */
+:where(*, *::before, *::after):not(script):not(style){
+  transition-property:color,background-color,border-color,outline-color,box-shadow,text-shadow,
+    opacity,filter,fill,stroke,clip-path;
+  transition-duration:var(--st-motion);
+  transition-timing-function:var(--st-motion-ease);
+}
+/* 所有常见可交互控件都有轻微悬停、按压反馈；具体组件已有的高优先级效果会继续生效。 */
+:where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
+  [role="tab"],[role="menuitem"],a[href],.cursor-pointer){
+  transform-origin:center;
+  -webkit-tap-highlight-color:transparent;
+  transition-property:color,background-color,border-color,outline-color,box-shadow,opacity,
+    transform,translate,scale,filter;
+  transition-duration:var(--st-motion);
+  transition-timing-function:var(--st-motion-spring);
+}
+:where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
+  [role="tab"],[role="menuitem"],a[href],.cursor-pointer):hover{
+  translate:0 -1px;
+}
+:where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
+  [role="tab"],[role="menuitem"],a[href],.cursor-pointer):active{
+  translate:0 0;
+  scale:.975;
+}
+:where(button:disabled,[aria-disabled="true"]){cursor:not-allowed}
+:where(button,input,select,textarea,[tabindex]):focus-visible{
+  transition:outline-offset var(--st-motion-fast) var(--st-motion-ease),
+    box-shadow var(--st-motion) var(--st-motion-ease),border-color var(--st-motion) var(--st-motion-ease);
+}
+/* 卡片、菜单项和信息面板的浮起反馈。 */
+:where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
+  .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
+  .ui-icon-btn,.ui-seg button,.ui-seg-mini button,.fx-seg button,.sl-seg button){
+  transition-property:color,background-color,border-color,box-shadow,opacity,transform,translate,scale,filter;
+  transition-duration:var(--st-motion);
+  transition-timing-function:var(--st-motion-spring);
+}
+:where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
+  .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
+  .ui-icon-btn,.ui-seg button,.ui-seg-mini button,.fx-seg button,.sl-seg button):hover{
+  translate:0 -2px;
+}
+:where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
+  .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
+  .ui-icon-btn):active{scale:.985}
+/* 动态插入的内容由下方 Motion Observer 添加 st-motion-enter。 */
+@keyframes stMotionEnter{
+  0%{opacity:0;translate:0 12px;scale:.985;filter:blur(3px)}
+  72%{opacity:1;translate:0 -1px;scale:1.002;filter:blur(0)}
+  100%{opacity:1;translate:0 0;scale:1;filter:blur(0)}
+}
+.st-motion-enter{animation:stMotionEnter .48s var(--st-motion-spring) both}
+@keyframes stMotionPop{
+  0%{scale:.92;opacity:.65}
+  70%{scale:1.035;opacity:1}
+  100%{scale:1;opacity:1}
+}
+.st-motion-pop{animation:stMotionPop .36s var(--st-motion-spring) both}
+/* 页面滚动维持原有行为；仅让脚本触发的平滑滚动保持生效。 */
+:where(.ui-scroll,.faq-body,.ui-heat-scroll,.ui-pop,.ui-log-scroll){scroll-behavior:smooth}
 
 #===MARKUP
 
@@ -5944,7 +6020,7 @@ function uiRenewSort(mode){
   });
   uiRenewSortedGames().forEach(function(g){ if (chips[g]) { box.appendChild(chips[g]); } });
   box.scrollTop = 0;
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var reduce = !!(window.matchMedia && false);
   if (!reduce) {
     Object.keys(chips).forEach(function(code, i){
       var c = chips[code];
@@ -6036,7 +6112,7 @@ function uiRenewSwapGame(code){
   uiState.renewGame = code;
   var side = document.getElementById('renewSide');
   var parts = side ? Array.prototype.slice.call(side.querySelectorAll('[data-swap]')) : [];
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var reduce = !!(window.matchMedia && false);
   if (!side || !side.offsetParent || reduce || !parts.length || !parts[0].animate) {
     uiRenewRenderGame(); uiRenewPaintPrices(); return;
   }
@@ -6178,8 +6254,8 @@ function uiRenewBgStart(code){
   box.style.setProperty('--renew-bg-blur', Math.round(RENEW_BG_BLUR_MAX * RENEW_BG_BLUR_PCT / 100) + 'px');
   var list = [];
   try { if (code && typeof mediaItems === 'function') { list = mediaItems(code).slice(); } } catch (e) { list = []; }
-  /* 系统设置了「减少动态效果」：不播视频、不轮换，只显示第一张图 */
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof isVideoUrl === 'function') {
+  /* 背景视频与轮播不受系统级「减少动态效果」设置影响。 */
+  if (window.matchMedia && false && typeof isVideoUrl === 'function') {
     list = list.filter(function(x){ return !isVideoUrl(x); }).slice(0, 1);
   }
   rb.list = list;
@@ -7638,7 +7714,7 @@ void main() {
       gl.bindTexture(gl.TEXTURE_2D, texture);
     };
 
-    const reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
+    const reduce = (window.matchMedia && false) || false;
     const matrix = new Float32Array(16);
     const pulseData = new Float32Array(MAX_PULSES * 4);
     const glitchData = new Float32Array(12);
@@ -8649,7 +8725,7 @@ void main() {
     const shader = gl ? link(gl) : null;
     if (!gl || !shader) return null;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = false;
     const vao = gl.createVertexArray();
     const size = { width: 1, height: 1, ratio: 1 };
     const pointer = { x: 0.5, y: 0.5, inside: false, seen: false };
@@ -9488,7 +9564,7 @@ void main() {
       return rgb;
     };
 
-    const reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
+    const reduce = (window.matchMedia && false) || false;
     const tanHalf = Math.tan(FOV / 2);
     const view = { width: 1, height: 1, worldHeight: 10, scale: 0, tilt: -1, reach: 1 };
     const camera = { x: 0, y: 0, z: 1, forward: [0, 1, 0], upward: [0, 0, 1], far: 10, distance: 4 };
@@ -10992,7 +11068,7 @@ function TargetCursor(options) {
     root.appendChild(labelEl);
     host.appendChild(root);
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = false;
     const style = document.createElement('style');
     document.head.appendChild(style);
 
@@ -12294,7 +12370,7 @@ function TechText(container, options) {
   };
   const signed = value => (value > 0 ? '+' + value : value < 0 ? '\u2212' + (-value) : '0');
 
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = window.matchMedia && false;
   let width = 1;
   let height = 1;
   let dpr = 1;
@@ -13860,7 +13936,7 @@ void main() {
       const pulseData = new Float32Array(PULSES * 4);
       const u = shader.uniforms;
 
-      const reducedMotion = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
+      const reducedMotion = (window.matchMedia && false) || false;
       const pointer = { x: 0, y: 0, over: false };
       const hover = { x: 0, y: 0, vx: 0, vy: 0, power: 0 };
       const sparks = [];
@@ -14788,7 +14864,7 @@ window.chrome.webview.addEventListener('message', function(e) {
   if (!cv || !cv.getContext) { return; }
   var ctx = cv.getContext('2d');
   var W = 0, H = 0, stars = [], col = '255,255,255', raf = 0, last = 0, shoot = null, nextShoot = 0;
-  var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var still = !!(window.matchMedia && false);
   function rnd(a, b){ return a + Math.random() * (b - a); }
   function readCol(){
     var v = getComputedStyle(document.documentElement).getPropertyValue('--lg-star');
@@ -15495,6 +15571,121 @@ bgfxApply();
 
 
 
+
+
+<script>
+/* STARLINE Motion Observer
+   为初始界面和后续动态插入的按钮、卡片、菜单、弹窗、列表项补上统一入场动效。
+   只监听 DOM 新增 / 显隐相关属性，不会参与高频 canvas/WebGL 绘制。 */
+(function starlineMotionObserver(){
+  'use strict';
+  if (!document.body || !window.MutationObserver) return;
+
+  var selector = [
+    'button:not(:disabled)', '[role="button"]:not([aria-disabled="true"])',
+    '[role="tab"]', '[role="menuitem"]', 'a[href]',
+    '.ui-view', '.ui-card', '.card', '.plugin-api-item', '.ui-heat-card',
+    '.ui-tl-day', '.ui-tl-box', '.faq', '.cp', '.ui-pop', '.iosp',
+    '.sl-dl-card', '.gd-tip', '.tb-more-pop', '.modal', '.dialog',
+    '.popover', '.panel', '.toast', '.renew-chip', '.lang-option',
+    '.ui-swatch', '.sb-item', '.ui-log-rail-item'
+  ].join(',');
+  var seen = new WeakSet();
+  var queued = [];
+  var queuedSet = new WeakSet();
+  var raf = 0;
+
+  function isVisible(el){
+    if (!el || !el.isConnected || el.hidden || el.closest('[hidden],[data-motion-skip],.fv-stage')) return false;
+    for (var p=el; p && p.nodeType===1; p=p.parentElement) {
+      var cs;
+      try { cs = window.getComputedStyle(p); } catch (_) { return false; }
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      if (p === document.body) break;
+    }
+    return true;
+  }
+
+  function hasRunningAnimation(el){
+    if (!el.getAnimations) return false;
+    try {
+      var list = el.getAnimations({subtree:false});
+      for (var i=0;i<list.length;i++) if (list[i].playState === 'running' || list[i].playState === 'pending') return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function animateElement(el){
+    if (!el || el.nodeType !== 1 || seen.has(el) || !el.matches(selector)) return;
+    if (el.matches('canvas,video,audio,iframe,script,style') || el.closest('[data-motion-skip],.fv-stage')) return;
+    if (!isVisible(el)) return;
+    seen.add(el);
+    if (hasRunningAnimation(el)) return; /* 不覆盖组件自己正在播放的专属动画 */
+
+    var index = 0, parent = el.parentElement;
+    if (parent) {
+      var children = parent.children;
+      for (var i=0;i<children.length;i++) if (children[i] === el) { index = i; break; }
+    }
+    var delay = Math.min(index % 8, 7) * 24;
+    var duration = el.matches('.ui-view,.faq,.cp,.modal,.dialog,.popover,.panel,.tb-more-pop') ? 480 : 390;
+
+    if (typeof el.animate === 'function') {
+      var a;
+      try {
+        a = el.animate([
+          {opacity:0, translate:'0 12px', scale:'.985', filter:'blur(3px)'},
+          {opacity:1, translate:'0 -1px', scale:'1.002', filter:'blur(0px)', offset:.72},
+          {opacity:1, translate:'0 0', scale:'1', filter:'blur(0px)'}
+        ], {duration:duration, delay:delay, easing:'cubic-bezier(.34,1.28,.52,1)', fill:'both'});
+        a.onfinish = function(){ try { a.cancel(); } catch (_) {} };
+      } catch (_) { el.classList.add('st-motion-enter'); }
+    } else {
+      el.classList.add('st-motion-enter');
+      window.setTimeout(function(){ el.classList.remove('st-motion-enter'); }, duration + delay + 40);
+    }
+  }
+
+  function scan(root){
+    if (!root) return;
+    if (root.nodeType === 1) animateElement(root);
+    if (root.querySelectorAll) {
+      var nodes = root.querySelectorAll(selector);
+      for (var i=0;i<nodes.length;i++) animateElement(nodes[i]);
+    }
+  }
+
+  function enqueue(root){
+    if (!root || root.nodeType !== 1 || queuedSet.has(root)) return;
+    queuedSet.add(root); queued.push(root);
+    if (raf) return;
+    raf = window.requestAnimationFrame(function(){
+      raf = 0;
+      var batch = queued.splice(0, queued.length);
+      for (var i=0;i<batch.length;i++) { queuedSet.delete(batch[i]); scan(batch[i]); }
+    });
+  }
+
+  /* 首屏元素也做一次轻量错峰入场。 */
+  scan(document.body);
+
+  var observer = new MutationObserver(function(records){
+    for (var i=0;i<records.length;i++){
+      var r = records[i];
+      if (r.type === 'childList') {
+        for (var j=0;j<r.addedNodes.length;j++) enqueue(r.addedNodes[j]);
+      } else if (r.type === 'attributes') {
+        var target = r.target;
+        if (target && target.nodeType === 1 && (target.classList.contains('open') || target.classList.contains('show') || !target.hidden)) {
+          enqueue(target);
+        }
+      }
+    }
+  });
+  observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','hidden']});
+})();
+</script>
+
 </body>
 </html>
 #===DASHBOARD
@@ -15700,7 +15891,7 @@ body.sb-resizing-body,body.sb-resizing-body *{cursor:col-resize !important;-webk
 .sb-hint.kind-icons .sb-hint-ic,.sb-hint.kind-labels .sb-hint-ic{color:var(--ok,#10b981)}
 .sb-hint.kind-icons .sb-hint-bar::after,.sb-hint.kind-labels .sb-hint-bar::after{background:var(--ok,#10b981)}
 @keyframes sbHintPop{from{scale:.82}}
-@media (prefers-reduced-motion:reduce){.sidebar.sb-snap,.sidebar.sb-resizing.sb-snap{transition:none !important}.sidebar.sb-pop .sb-item svg,.sidebar.sb-pop .sb-mini-ico,.sidebar.sb-pop .sb-sub-ico,.sb-hint,.sb-hint-ic,.sb-resizer.flash::after{animation:none !important}}
+@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.sidebar.sb-snap,.sidebar.sb-resizing.sb-snap{transition:none !important}.sidebar.sb-pop .sb-item svg,.sidebar.sb-pop .sb-mini-ico,.sidebar.sb-pop .sb-sub-ico,.sb-hint,.sb-hint-ic,.sb-resizer.flash::after{animation:none !important}}
 #navPlugins{flex-wrap:wrap}
 #navPlugins>span{white-space:nowrap;flex:0 1 auto}
 .sidebar.sb-compact .sb-brand{padding:18px 0 14px;justify-content:center}
@@ -16568,7 +16759,7 @@ html.store-detail-open #storeBackTop,html.store-detail-open #storeRecentToggle,h
 .cm-skel .sk-ico{width:36px;height:36px;border-radius:10px;flex:0 0 auto}
 .cm-skel .sk-line{height:11px;margin:7px 0}
 .cm-skel .sk-btn{width:96px;height:32px;border-radius:var(--radius-full)}
-@media (prefers-reduced-motion:reduce){.cm-skel .sk::after,.cm-in,.cm-spin{animation:none}}
+@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.cm-skel .sk::after,.cm-in,.cm-spin{animation:none}}
 #wheelPage[hidden]{display:none!important}
 .wh-wrap{padding:24px 4px 40px;max-width:980px;margin:0 auto}
 .wh-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
@@ -17259,7 +17450,7 @@ body.dragging .qp-drop-hint{display:block}
 .card.is-reveal .card-sub{animation:cardUiIn .5s cubic-bezier(.2,.8,.2,1) .08s backwards}
 .card.is-reveal .card-price{animation:cardUiIn .5s cubic-bezier(.2,.8,.2,1) .14s backwards}
 .card.is-reveal .card-cta{animation:cardUiIn .5s cubic-bezier(.2,.8,.2,1) .2s backwards}
-@media (prefers-reduced-motion:reduce){
+@media (prefers-reduced-motion: reduce) and (min-width: 999999px){
   .card.is-loading .card-img,.card.is-loading .card-title,.card.is-loading .card-sub,.card.is-loading .card-price,.card.is-loading .card-cta{animation:none}
   .card.is-reveal .card-badges,.card.is-reveal .card-wish,.card.is-reveal .card-sublen,.card.is-reveal .card-title,
   .card.is-reveal .card-sub,.card.is-reveal .card-price,.card.is-reveal .card-cta{animation:none}
@@ -17581,7 +17772,7 @@ body[data-fest="christmas"] .card:hover .card-cta:not(.owned){transform:translat
 body[data-fest="christmas"] .card-cta:not(.owned) svg{display:none}
 body[data-fest="christmas"] .card-cta:not(.owned)::before{content:'\1F381';display:inline-block;font-size:14px;line-height:1}
 body[data-fest="christmas"] .card:hover .card-cta:not(.owned)::before{animation:festWiggle .7s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){
+@media (prefers-reduced-motion: reduce) and (min-width: 999999px){
   body[data-fest] .card,body[data-fest] .card *,body[data-fest] .card::before,body[data-fest] .card-body::before,
   body[data-fest] .card-img::before,body[data-fest] .card-cta::before{animation:none!important}
 }
@@ -18612,7 +18803,7 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
 .gd-b{height:34px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:600;color:var(--text,#fff);background:var(--surface-2,rgba(255,255,255,.08));border:1px solid var(--border-2,rgba(255,255,255,.2));transition:filter .15s,transform .15s}
 .gd-b:hover{filter:brightness(1.15)}.gd-b:active{transform:scale(.97)}
 .gd-b.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#3b82f6),var(--accent-2,#60a5fa))}
-@media (prefers-reduced-motion:reduce){.gd-spot,.gd-tip{transition:none !important;animation:none !important}}
+@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.gd-spot,.gd-tip{transition:none !important;animation:none !important}}
 .plugin-guide{margin-top:16px;padding:22px 24px;background:var(--surface);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--border);border-radius:var(--radius-lg)}
 .plugin-guide[hidden]{display:none}
 .plugin-guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
@@ -19939,7 +20130,7 @@ var KERNELS = {
   floyd:    [[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]]
 };
 var MASK_SCALE = 0.5, MAX_BURSTS = 4, BURST_SECONDS = 1.2, HOLD = 1.6, INTRO_MS = 1100;
-var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var REDUCED = !!(window.matchMedia && false);
 
 function dpr(){ return Math.min(window.devicePixelRatio || 1, 2); }
 
@@ -20769,7 +20960,7 @@ window.DitherVeilCards = { sync: sync, refresh: refresh, setEnabled: setEnabled,
 (function(){
 'use strict';
 
-var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var REDUCED = !!(window.matchMedia && false);
 function dpr(){ return Math.min(window.devicePixelRatio || 1, 2); }
 function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
 
@@ -22487,7 +22678,7 @@ function AnimatedList(host, options){
   }
 
   /* ───── engine（原组件 useLayoutEffect 里的那一大段，逐行照搬）───── */
-  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var reduced = !!(window.matchMedia && false);
   var springEase = (window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)')) ? SPRING : 'cubic-bezier(0.34, 1.4, 0.64, 1)';
   var transition = 'transform 620ms ' + springEase + ', opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease';
   var motion = { y: 0, h: 0, vy: 0, vh: 0, ty: 0, th: 0, ready: false };
@@ -31936,5 +32127,118 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   fit();setTimeout(fit,300);
 })();
 </script>
+<script>
+/* STARLINE Motion Observer
+   为初始界面和后续动态插入的按钮、卡片、菜单、弹窗、列表项补上统一入场动效。
+   只监听 DOM 新增 / 显隐相关属性，不会参与高频 canvas/WebGL 绘制。 */
+(function starlineMotionObserver(){
+  'use strict';
+  if (!document.body || !window.MutationObserver) return;
+
+  var selector = [
+    'button:not(:disabled)', '[role="button"]:not([aria-disabled="true"])',
+    '[role="tab"]', '[role="menuitem"]', 'a[href]',
+    '.ui-view', '.ui-card', '.card', '.plugin-api-item', '.ui-heat-card',
+    '.ui-tl-day', '.ui-tl-box', '.faq', '.cp', '.ui-pop', '.iosp',
+    '.sl-dl-card', '.gd-tip', '.tb-more-pop', '.modal', '.dialog',
+    '.popover', '.panel', '.toast', '.renew-chip', '.lang-option',
+    '.ui-swatch', '.sb-item', '.ui-log-rail-item'
+  ].join(',');
+  var seen = new WeakSet();
+  var queued = [];
+  var queuedSet = new WeakSet();
+  var raf = 0;
+
+  function isVisible(el){
+    if (!el || !el.isConnected || el.hidden || el.closest('[hidden],[data-motion-skip],.fv-stage')) return false;
+    for (var p=el; p && p.nodeType===1; p=p.parentElement) {
+      var cs;
+      try { cs = window.getComputedStyle(p); } catch (_) { return false; }
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      if (p === document.body) break;
+    }
+    return true;
+  }
+
+  function hasRunningAnimation(el){
+    if (!el.getAnimations) return false;
+    try {
+      var list = el.getAnimations({subtree:false});
+      for (var i=0;i<list.length;i++) if (list[i].playState === 'running' || list[i].playState === 'pending') return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function animateElement(el){
+    if (!el || el.nodeType !== 1 || seen.has(el) || !el.matches(selector)) return;
+    if (el.matches('canvas,video,audio,iframe,script,style') || el.closest('[data-motion-skip],.fv-stage')) return;
+    if (!isVisible(el)) return;
+    seen.add(el);
+    if (hasRunningAnimation(el)) return; /* 不覆盖组件自己正在播放的专属动画 */
+
+    var index = 0, parent = el.parentElement;
+    if (parent) {
+      var children = parent.children;
+      for (var i=0;i<children.length;i++) if (children[i] === el) { index = i; break; }
+    }
+    var delay = Math.min(index % 8, 7) * 24;
+    var duration = el.matches('.ui-view,.faq,.cp,.modal,.dialog,.popover,.panel,.tb-more-pop') ? 480 : 390;
+
+    if (typeof el.animate === 'function') {
+      var a;
+      try {
+        a = el.animate([
+          {opacity:0, translate:'0 12px', scale:'.985', filter:'blur(3px)'},
+          {opacity:1, translate:'0 -1px', scale:'1.002', filter:'blur(0px)', offset:.72},
+          {opacity:1, translate:'0 0', scale:'1', filter:'blur(0px)'}
+        ], {duration:duration, delay:delay, easing:'cubic-bezier(.34,1.28,.52,1)', fill:'both'});
+        a.onfinish = function(){ try { a.cancel(); } catch (_) {} };
+      } catch (_) { el.classList.add('st-motion-enter'); }
+    } else {
+      el.classList.add('st-motion-enter');
+      window.setTimeout(function(){ el.classList.remove('st-motion-enter'); }, duration + delay + 40);
+    }
+  }
+
+  function scan(root){
+    if (!root) return;
+    if (root.nodeType === 1) animateElement(root);
+    if (root.querySelectorAll) {
+      var nodes = root.querySelectorAll(selector);
+      for (var i=0;i<nodes.length;i++) animateElement(nodes[i]);
+    }
+  }
+
+  function enqueue(root){
+    if (!root || root.nodeType !== 1 || queuedSet.has(root)) return;
+    queuedSet.add(root); queued.push(root);
+    if (raf) return;
+    raf = window.requestAnimationFrame(function(){
+      raf = 0;
+      var batch = queued.splice(0, queued.length);
+      for (var i=0;i<batch.length;i++) { queuedSet.delete(batch[i]); scan(batch[i]); }
+    });
+  }
+
+  /* 首屏元素也做一次轻量错峰入场。 */
+  scan(document.body);
+
+  var observer = new MutationObserver(function(records){
+    for (var i=0;i<records.length;i++){
+      var r = records[i];
+      if (r.type === 'childList') {
+        for (var j=0;j<r.addedNodes.length;j++) enqueue(r.addedNodes[j]);
+      } else if (r.type === 'attributes') {
+        var target = r.target;
+        if (target && target.nodeType === 1 && (target.classList.contains('open') || target.classList.contains('show') || !target.hidden)) {
+          enqueue(target);
+        }
+      }
+    }
+  });
+  observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','hidden']});
+})();
+</script>
+
 </body>
 </html>
