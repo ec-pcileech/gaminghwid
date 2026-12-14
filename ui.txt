@@ -1487,78 +1487,68 @@ html[data-reduce-motion="1"] .ui-log-rail-label { transform: none !important; tr
 
 
 /* ═══════════════════════════════════════════════════════════════════════
-   STARLINE MOTION LAYER — 全局动效层
-   系统级 prefers-reduced-motion 不会关闭本界面的动画；
-   仍保留组件自身明确声明的 animation:none / transition:none 状态。
+   STARLINE MOTION LAYER — 流畅优先的全局动效层
+   不响应系统 reduced-motion；动效优先使用合成友好的 transform / opacity。
+   不给整个 DOM 添加 transition，避免大列表、阴影和滤镜引发重绘。
    ═══════════════════════════════════════════════════════════════════════ */
 :root{
-  --st-motion-ease:cubic-bezier(.22,1,.36,1);
-  --st-motion-spring:cubic-bezier(.34,1.28,.52,1);
-  --st-motion-fast:180ms;
-  --st-motion:300ms;
-  --st-motion-slow:460ms;
+  --st-motion-ease:cubic-bezier(.22,.82,.2,1);
+  --st-motion-spring:cubic-bezier(.2,.9,.25,1.08);
+  --st-motion-fast:160ms;
+  --st-motion:240ms;
+  --st-motion-slow:360ms;
 }
-/* 全局属性过渡：只覆盖视觉属性，不对尺寸/布局属性做全局插值，避免列表和滚动区域抖动。 */
-:where(*, *::before, *::after):not(script):not(style){
-  transition-property:color,background-color,border-color,outline-color,box-shadow,text-shadow,
-    opacity,filter,fill,stroke,clip-path;
-  transition-duration:var(--st-motion);
-  transition-timing-function:var(--st-motion-ease);
-}
-/* 所有常见可交互控件都有轻微悬停、按压反馈；具体组件已有的高优先级效果会继续生效。 */
 :where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
   [role="tab"],[role="menuitem"],a[href],.cursor-pointer){
-  transform-origin:center;
   -webkit-tap-highlight-color:transparent;
-  transition-property:color,background-color,border-color,outline-color,box-shadow,opacity,
-    transform,translate,scale,filter;
-  transition-duration:var(--st-motion);
-  transition-timing-function:var(--st-motion-spring);
+  transform-origin:center;
+  transition:transform var(--st-motion) var(--st-motion-spring),
+    background-color 200ms var(--st-motion-ease),border-color 200ms var(--st-motion-ease),
+    color 200ms var(--st-motion-ease),opacity 180ms var(--st-motion-ease);
+}
+@media (hover:hover) and (pointer:fine){
+  :where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
+    [role="tab"],[role="menuitem"],a[href],.cursor-pointer):hover{
+    transform:translate3d(0,-1px,0);
+  }
 }
 :where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
-  [role="tab"],[role="menuitem"],a[href],.cursor-pointer):hover{
-  translate:0 -1px;
-}
-:where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
-  [role="tab"],[role="menuitem"],a[href],.cursor-pointer):active{
-  translate:0 0;
-  scale:.975;
+  [role="tab"],[role="menuitem"]):active{
+  transform:translate3d(0,0,0) scale(.975);
 }
 :where(button:disabled,[aria-disabled="true"]){cursor:not-allowed}
 :where(button,input,select,textarea,[tabindex]):focus-visible{
-  transition:outline-offset var(--st-motion-fast) var(--st-motion-ease),
-    box-shadow var(--st-motion) var(--st-motion-ease),border-color var(--st-motion) var(--st-motion-ease);
+  transition:outline-offset var(--st-motion-fast) var(--st-motion-ease);
 }
-/* 卡片、菜单项和信息面板的浮起反馈。 */
 :where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
   .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
   .ui-icon-btn,.ui-seg button,.ui-seg-mini button,.fx-seg button,.sl-seg button){
-  transition-property:color,background-color,border-color,box-shadow,opacity,transform,translate,scale,filter;
-  transition-duration:var(--st-motion);
-  transition-timing-function:var(--st-motion-spring);
+  transition:transform var(--st-motion) var(--st-motion-spring),
+    background-color 220ms var(--st-motion-ease),border-color 220ms var(--st-motion-ease),
+    color 220ms var(--st-motion-ease),opacity 180ms var(--st-motion-ease);
+}
+@media (hover:hover) and (pointer:fine){
+  :where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
+    .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
+    .ui-icon-btn,.ui-seg button,.ui-seg-mini button,.fx-seg button,.sl-seg button):hover{
+    transform:translate3d(0,-2px,0);
+  }
 }
 :where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
   .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
-  .ui-icon-btn,.ui-seg button,.ui-seg-mini button,.fx-seg button,.sl-seg button):hover{
-  translate:0 -2px;
-}
-:where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
-  .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
-  .ui-icon-btn):active{scale:.985}
-/* 动态插入的内容由下方 Motion Observer 添加 st-motion-enter。 */
+  .ui-icon-btn):active{transform:translate3d(0,0,0) scale(.985)}
 @keyframes stMotionEnter{
-  0%{opacity:0;translate:0 12px;scale:.985;filter:blur(3px)}
-  72%{opacity:1;translate:0 -1px;scale:1.002;filter:blur(0)}
-  100%{opacity:1;translate:0 0;scale:1;filter:blur(0)}
+  0%{opacity:0;transform:translate3d(0,10px,0) scale(.99)}
+  72%{opacity:1;transform:translate3d(0,-1px,0) scale(1.002)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
-.st-motion-enter{animation:stMotionEnter .48s var(--st-motion-spring) both}
+.st-motion-enter{animation:stMotionEnter .32s var(--st-motion-spring) both}
 @keyframes stMotionPop{
-  0%{scale:.92;opacity:.65}
-  70%{scale:1.035;opacity:1}
-  100%{scale:1;opacity:1}
+  0%{opacity:.7;transform:scale(.96)}
+  72%{opacity:1;transform:scale(1.015)}
+  100%{opacity:1;transform:scale(1)}
 }
-.st-motion-pop{animation:stMotionPop .36s var(--st-motion-spring) both}
-/* 页面滚动维持原有行为；仅让脚本触发的平滑滚动保持生效。 */
+.st-motion-pop{animation:stMotionPop .28s var(--st-motion-spring) both}
 :where(.ui-scroll,.faq-body,.ui-heat-scroll,.ui-pop,.ui-log-scroll){scroll-behavior:smooth}
 
 #===MARKUP
@@ -6719,7 +6709,7 @@ function fxSet(name){
 function fxInit(){ fxSet('none'); }
 
 /* ── 主题装饰层（飘落粒子：雪 / 落叶 / 花瓣 / 南瓜 / 星 / 彩带）────── */
-var deco = { on:false, raf:0, last:0, w:0, h:0, parts:[], kind:'none' };
+var deco = { on:false, raf:0, last:0, w:0, h:0, parts:[], kind:'none', canvas:null, ctx:null };
 var DECO_SPECS = {
   snow:     { glyphs:['\u2744','\u2745','\u2746'], size:[10,22], speed:[18,46],  sway:[10,34], alpha:[.45,.9],  spin:0 },
   leaf:     { glyphs:['\u{1F342}','\u{1F341}'],    size:[14,26], speed:[26,60],  sway:[30,70], alpha:[.55,.95], spin:1 },
@@ -6756,14 +6746,14 @@ function decoSeed(){
 function decoResize(){
   var cv = document.getElementById('decoCanvas');
   if (!cv) { return; }
+  deco.canvas = cv;
+  deco.ctx = cv.getContext('2d');
   deco.w = window.innerWidth; deco.h = window.innerHeight;
   cv.width = deco.w; cv.height = deco.h;
   decoSeed();
 }
 function decoFrame(dt){
-  var cv = document.getElementById('decoCanvas');
-  if (!cv) { return; }
-  var ctx = cv.getContext('2d');
+  var ctx = deco.ctx;
   var spec = decoSpec();
   if (!ctx || !spec) { return; }
   ctx.clearRect(0, 0, deco.w, deco.h);
@@ -6801,8 +6791,7 @@ function decoSet(name){
   if (v === 'none' || document.hidden) {
     deco.on = false;
     if (deco.raf) { cancelAnimationFrame(deco.raf); deco.raf = 0; }
-    var cv = document.getElementById('decoCanvas');
-    if (cv) { var ctx = cv.getContext('2d'); if (ctx) { ctx.clearRect(0, 0, cv.width, cv.height); } }
+    if (deco.ctx && deco.canvas) { deco.ctx.clearRect(0, 0, deco.canvas.width, deco.canvas.height); }
     return;
   }
   if (deco.on) { decoSeed(); return; }
@@ -6905,7 +6894,7 @@ function decoInit(){
     mouseInteraction: true, hoverEffect: 'lift', mouseRadius: 1, mouseStrength: 0.6,
     trail: 0.3, parallax: 0.5, clickEffect: 'pulse',
     markers: 'none', glitch: 0, intro: true,
-    maxFps: 30, maxDpr: 1.5
+    maxFps: 60, maxDpr: 1.25
   };
 
   const FOV = 0.32;
@@ -8461,8 +8450,8 @@ void main() {
     atmosphere: 1, intensity: 1, pulsating: false, fadeDistance: 1, saturation: 1,
     followMouse: true, mouseInfluence: 0.1, cursorShadow: true, clickPulse: true,
     noiseAmount: 0, distortion: 0, intro: true, opacity: 1,
-    maxDevicePixelRatio: 2,
-    maxFps: 30
+    maxDevicePixelRatio: 1.5,
+    maxFps: 60
   };
 
   const PIXEL_BUDGET = 2.4e6;
@@ -9034,7 +9023,7 @@ void main() {
     mouseInteraction: true, mouseStrength: 1, mouseRadius: 0.22, mouseDampening: 0.15,
     clickPulse: true, intro: true, transparent: true, color: undefined, opacity: 1,
     paused: false,
-    maxFps: 30, maxDpr: 1.25
+    maxFps: 60, maxDpr: 1.05
   };
 
   const CELL = 1 / 3;
@@ -9973,7 +9962,7 @@ void main() {
   var BG_GL = { topography: TopoBg, lightrays: RaysBg, ferrofluid: FerroBg };
   function bgGlStop(keep){ for (var k in BG_GL) { if (BG_GL[k] !== keep) BG_GL[k].stop(); } }
   var BGFX_MAX_CHARS = 600000;
-  var bgfx = { raf:0, last:0, w:0, h:0, t:0, parts:[],
+  var bgfx = { raf:0, last:0, w:0, h:0, t:0, parts:[], canvas:null, ctx:null,
                rgb:[[59,130,246],[99,102,241],[56,189,248]] };
 
   function bgfxReadColors(){
@@ -10025,7 +10014,10 @@ void main() {
 
 
   function bgfxResize(){
-    var cv = document.getElementById('bgCanvas');
+    var cv = bgfx.canvas || document.getElementById('bgCanvas');
+    if (!cv) return;
+    bgfx.canvas = cv;
+    if (!bgfx.ctx) bgfx.ctx = cv.getContext('2d');
     bgfx.w = window.innerWidth; bgfx.h = window.innerHeight;
     cv.width = bgfx.w; cv.height = bgfx.h;
     bgfxSeed();
@@ -10107,19 +10099,15 @@ void main() {
 
   function bgfxLoop(ts){
     bgfx.raf = requestAnimationFrame(bgfxLoop);
-    if (ts - bgfx.last < 33) return;
-    var dt = bgfx.last ? Math.min(.1, (ts - bgfx.last) / 1000) : .033;
+    if (ts - bgfx.last < 16) return;
+    var dt = bgfx.last ? Math.min(.05, (ts - bgfx.last) / 1000) : 1 / 60;
     bgfx.last = ts; bgfx.t += dt;
-    var cv = document.getElementById('bgCanvas');
-    var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
-    if (ctx) bgfxFrame(ctx);
+    if (bgfx.ctx) bgfxFrame(bgfx.ctx);
   }
 
   function bgfxStop(){
     if (bgfx.raf) { cancelAnimationFrame(bgfx.raf); bgfx.raf = 0; }
-    var cv = document.getElementById('bgCanvas');
-    var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
-    if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+    if (bgfx.ctx && bgfx.canvas) bgfx.ctx.clearRect(0, 0, bgfx.canvas.width, bgfx.canvas.height);
   }
 
 
@@ -10135,6 +10123,8 @@ void main() {
     var st = BGFX_STYLE;
     if (BGFX_STYLES.indexOf(st) < 0 || (st === 'image' && !BG_IMAGE)) st = 'aurora';
     BGFX_STYLE = st;
+    bgfx.canvas = cv;
+    bgfx.ctx = BGFX_CANVAS[st] ? cv.getContext('2d') : null;
     body.setAttribute('data-bgfx', 'on');
     body.setAttribute('data-bgstyle', st);
     fx.hidden = false;
@@ -14928,8 +14918,8 @@ window.chrome.webview.addEventListener('message', function(e) {
   }
   function loop(now){
     raf = requestAnimationFrame(loop);
-    if (now - last < 33) { return; }                            /* 限 30fps：下面的毛玻璃卡片每帧都要重算模糊 */
-    var dt = Math.min(0.1, (now - (last || now)) / 1000);
+    if (now - last < 16.5) { return; }                          /* 目标约 60fps，跟随 requestAnimationFrame */
+    var dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
     draw(dt, now);
   }
@@ -15150,6 +15140,9 @@ bgfxApply();
   }
   raw.forEach(function(a){mkCountry(a[0],a[1],a[2],a[3],false);});
   countries.forEach(function(c){c.sh=buildShape(c.name);});
+  /* 国家轮廓面积不随地球旋转变化，只排序一次，不在每一帧重复排序。 */
+  var shapedCountries=countries.filter(function(c){return !!c.sh;});
+  shapedCountries.sort(function(a,b){return b.sh.area-a.sh.area;});
   (function(){
     var T=T0+Math.floor(Math.random()*(T1-T0+1)),now=new Date(),w=countries.map(function(c){return c.base*dayF(c,now);}),ws=w.reduce(function(a,b){return a+b;},0),used=0,rem=[];
     countries.forEach(function(c,i){var e=w[i]/ws*T;c.count=Math.floor(e);used+=c.count;rem.push({i:i,f:e-c.count});});
@@ -15197,7 +15190,7 @@ bgfxApply();
   }
 
   /* ───────── 粒子：斐波那契球面均匀采样，陆地(含海岸加亮)沿真实经纬度保留，海洋仅留稀疏暗点 ───────── */
-  var N=15000,GA=Math.PI*(3-Math.sqrt(5)),PX=[],PY=[],PZ=[],PK=[],PS=[];
+  var N=9000,GA=Math.PI*(3-Math.sqrt(5)),PX=[],PY=[],PZ=[],PK=[],PS=[];
   for(var i=0;i<N;i++){
     var y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),th=GA*i,x=Math.cos(th)*rr,z=Math.sin(th)*rr;
     var lat=Math.asin(y)*180/Math.PI,lon=Math.atan2(x,z)*180/Math.PI;
@@ -15208,13 +15201,17 @@ bgfxApply();
     PX.push(x);PY.push(y);PZ.push(z);PK.push(kind);PS.push(Math.random()*6.283);
   }
   var PN=PX.length;
+  PX=Float32Array.from(PX);PY=Float32Array.from(PY);PZ=Float32Array.from(PZ);PK=Uint8Array.from(PK);PS=Float32Array.from(PS);
+  var PT=new Uint8Array(PN),TWINKLE=new Float32Array(256);
+  for(var ti=0;ti<256;ti++)TWINKLE[ti]=.5+.5*Math.sin(ti/256*6.28318530718);
+  for(var pi=0;pi<PN;pi++)PT[pi]=((PS[pi]/6.28318530718)*256)&255;
 
   /* ───────── 状态 ───────── */
   var canvas=document.getElementById('worldGlobeCanvas'),ctx=canvas.getContext('2d'),list=document.getElementById('worldCountryList'),tip=document.getElementById('worldCountryTip'),stage=canvas.parentElement,totalEl=document.getElementById('worldTotal');
   var W=900,H=560,rot=-1.2,tilt=.28,vel=0,dragging=false,lastX=0,lastY=0,downX=0,downY=0,moved=0,hoverIndex=-1,raf=0,frame=0,focus=null,touched=false,tot=S,langSeen=uiState.lang,timer=0,lastTick=Date.now(),listHover=false,lastSort=0;
   function geom(){var r=Math.min(W,H)*.42;return {r:r,cx:W/2,cy:H/2,sc:Math.max(.7,Math.min(1.45,r/300))};}
   function proj(v,g){var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),x=v.x*cr+v.z*sr,z0=v.z*cr-v.x*sr,y=v.y*ct-z0*st,z=v.y*st+z0*ct;return {x:g.cx+x*g.r,y:g.cy-y*g.r,z:z};}
-  function resize(){var dpr=Math.min(2,window.devicePixelRatio||1),rect=canvas.getBoundingClientRect();W=Math.max(300,rect.width);H=Math.max(300,rect.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function resize(){var dpr=Math.min(1.5,window.devicePixelRatio||1),rect=canvas.getBoundingClientRect();W=Math.max(300,rect.width);H=Math.max(300,rect.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
   function cname(c){var k='cn_'+c.code,tb=UI_T[uiState.lang],v=(tb&&tb[k])||UI_T.en[k];if(v)return v;if(c.dyn){var r=regionName(c.code);if(r)return r;}return c.name;}
 
   /* ───────── 绘制 ───────── */
@@ -15240,11 +15237,12 @@ bgfxApply();
     ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.strokeStyle=rgba(acc,light?.35:.28);ctx.lineWidth=1;ctx.stroke();
     ctx.globalCompositeOperation=light?'source-over':'lighter';
     var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),spr=theme.sprite;
+    var twinkleStep=(Math.floor(t*85.4)&255);
     for(var i=0;i<PN;i++){
       var X=PX[i],Y=PY[i],Z=PZ[i],x=X*cr+Z*sr,z0=Z*cr-X*sr,yy=Y*ct-z0*st,z=Y*st+z0*ct,k=PK[i],d,a;
       if(z<0){if(k===0||light)continue;a=.07;d=2.4*sc;}
       else{
-        var tw=1+.2*Math.sin(t*2.1+PS[i]);
+        var tw=.8+.4*TWINKLE[(PT[i]+twinkleStep)&255];
         if(k===0){a=.10+.18*z;d=2.2*sc*tw;}
         else if(k===1){a=.30+.70*z;d=(3.3+1.5*z)*sc*tw;}
         else{a=.55+.45*z;d=(4.6+1.8*z)*sc*tw;}
@@ -15252,17 +15250,17 @@ bgfxApply();
       ctx.globalAlpha=a;ctx.drawImage(spr,cx+x*R-d/2,cy-yy*R-d/2,d,d);
     }
     ctx.globalAlpha=1;
-    var vis=[],shp=[];
+    var vis=[];
     for(var j=0;j<countries.length;j++){
       var c=countries[j];c.ap+=((c.count>0?1:0)-c.ap)*.12;c.dr+=((c.radT||3)-c.dr)*.12;
       if(c.ap<.03)continue;
-      if(c.sh){shp.push(c);continue;}
+      if(c.sh)continue;
       var q=proj(c.v,g);if(q.z>.02){q.c=c;vis.push(q);}
     }
     /* 国家板块：按真实轮廓填色（人数越多颜色越深/越亮），背面顶点压到球体边缘，面积大的先画、小国压在上面 */
-    shp.sort(function(a,b){return b.sh.area-a.sh.area;});
     ctx.globalCompositeOperation='source-over';ctx.lineJoin='round';
-    shp.forEach(function(c){
+    shapedCountries.forEach(function(c){
+      if(c.ap<.03)return;
       var path=new Path2D(),zb=-2,ri,r,k,m,X,Y,Z,x,z0,yy,z,l,first;
       for(ri=0;ri<c.sh.rings.length;ri++){
         r=c.sh.rings[ri];z0=r.cz*cr-r.cx*sr;z=r.cy*st+z0*ct;
@@ -31620,6 +31618,9 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   }
   raw.forEach(function(a){mkCountry(a[0],a[1],a[2],a[3],false);});
   countries.forEach(function(c){c.sh=buildShape(c.name);});
+  /* 轮廓面积固定，初始化时排序一次即可。 */
+  var shapedCountries=countries.filter(function(c){return !!c.sh;});
+  shapedCountries.sort(function(a,b){return b.sh.area-a.sh.area;});
   (function(){
     var T=T0+Math.floor(Math.random()*(T1-T0+1)),now=new Date(),w=countries.map(function(c){return c.base*dayF(c,now);}),ws=w.reduce(function(a,b){return a+b;},0),used=0,rem=[];
     countries.forEach(function(c,i){var e=w[i]/ws*T;c.count=Math.floor(e);used+=c.count;rem.push({i:i,f:e-c.count});});
@@ -31667,7 +31668,7 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   }
 
   /* ───────── 粒子：斐波那契球面均匀采样，陆地(含海岸加亮)沿真实经纬度保留，海洋仅留稀疏暗点 ───────── */
-  var N=15000,GA=Math.PI*(3-Math.sqrt(5)),PX=[],PY=[],PZ=[],PK=[],PS=[];
+  var N=9000,GA=Math.PI*(3-Math.sqrt(5)),PX=[],PY=[],PZ=[],PK=[],PS=[];
   for(var i=0;i<N;i++){
     var y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),th=GA*i,x=Math.cos(th)*rr,z=Math.sin(th)*rr;
     var lat=Math.asin(y)*180/Math.PI,lon=Math.atan2(x,z)*180/Math.PI;
@@ -31678,13 +31679,17 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     PX.push(x);PY.push(y);PZ.push(z);PK.push(kind);PS.push(Math.random()*6.283);
   }
   var PN=PX.length;
+  PX=Float32Array.from(PX);PY=Float32Array.from(PY);PZ=Float32Array.from(PZ);PK=Uint8Array.from(PK);PS=Float32Array.from(PS);
+  var PT=new Uint8Array(PN),TWINKLE=new Float32Array(256);
+  for(var ti=0;ti<256;ti++)TWINKLE[ti]=.5+.5*Math.sin(ti/256*6.28318530718);
+  for(var pi=0;pi<PN;pi++)PT[pi]=((PS[pi]/6.28318530718)*256)&255;
 
   /* ───────── 状态 ───────── */
   var canvas=document.getElementById('worldGlobeCanvas'),ctx=canvas.getContext('2d'),list=document.getElementById('worldCountryList'),tip=document.getElementById('worldCountryTip'),stage=canvas.parentElement,totalEl=document.getElementById('worldTotal');
   var W=900,H=560,rot=-1.2,tilt=.28,vel=0,dragging=false,lastX=0,lastY=0,downX=0,downY=0,moved=0,hoverIndex=-1,raf=0,frame=0,focus=null,touched=false,tot=S,langSeen=uiState.lang,timer=0,lastTick=Date.now(),listHover=false,lastSort=0;
   function geom(){var r=Math.min(W,H)*.42;return {r:r,cx:W/2,cy:H/2,sc:Math.max(.7,Math.min(1.45,r/300))};}
   function proj(v,g){var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),x=v.x*cr+v.z*sr,z0=v.z*cr-v.x*sr,y=v.y*ct-z0*st,z=v.y*st+z0*ct;return {x:g.cx+x*g.r,y:g.cy-y*g.r,z:z};}
-  function resize(){var dpr=Math.min(2,window.devicePixelRatio||1),rect=canvas.getBoundingClientRect();W=Math.max(300,rect.width);H=Math.max(300,rect.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function resize(){var dpr=Math.min(1.5,window.devicePixelRatio||1),rect=canvas.getBoundingClientRect();W=Math.max(300,rect.width);H=Math.max(300,rect.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
   function cname(c){var k='cn_'+c.code,tb=UI_T[uiState.lang],v=(tb&&tb[k])||UI_T.en[k];if(v)return v;if(c.dyn){var r=regionName(c.code);if(r)return r;}return c.name;}
 
   /* ───────── 绘制 ───────── */
@@ -31710,11 +31715,12 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.strokeStyle=rgba(acc,light?.35:.28);ctx.lineWidth=1;ctx.stroke();
     ctx.globalCompositeOperation=light?'source-over':'lighter';
     var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),spr=theme.sprite;
+    var twinkleStep=(Math.floor(t*85.4)&255);
     for(var i=0;i<PN;i++){
       var X=PX[i],Y=PY[i],Z=PZ[i],x=X*cr+Z*sr,z0=Z*cr-X*sr,yy=Y*ct-z0*st,z=Y*st+z0*ct,k=PK[i],d,a;
       if(z<0){if(k===0||light)continue;a=.07;d=2.4*sc;}
       else{
-        var tw=1+.2*Math.sin(t*2.1+PS[i]);
+        var tw=.8+.4*TWINKLE[(PT[i]+twinkleStep)&255];
         if(k===0){a=.10+.18*z;d=2.2*sc*tw;}
         else if(k===1){a=.30+.70*z;d=(3.3+1.5*z)*sc*tw;}
         else{a=.55+.45*z;d=(4.6+1.8*z)*sc*tw;}
@@ -31722,17 +31728,16 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
       ctx.globalAlpha=a;ctx.drawImage(spr,cx+x*R-d/2,cy-yy*R-d/2,d,d);
     }
     ctx.globalAlpha=1;
-    var vis=[],shp=[];
+    var vis=[];
     for(var j=0;j<countries.length;j++){
       var c=countries[j];c.ap+=((c.count>0?1:0)-c.ap)*.12;c.dr+=((c.radT||3)-c.dr)*.12;
-      if(c.ap<.03)continue;
-      if(c.sh){shp.push(c);continue;}
+      if(c.ap<.03||c.sh)continue;
       var q=proj(c.v,g);if(q.z>.02){q.c=c;vis.push(q);}
     }
-    /* 国家板块：按真实轮廓填色（人数越多颜色越深/越亮），背面顶点压到球体边缘，面积大的先画、小国压在上面 */
-    shp.sort(function(a,b){return b.sh.area-a.sh.area;});
+    /* 国家板块按预先排序的真实轮廓绘制，避免每帧创建/排序 shp 数组。 */
     ctx.globalCompositeOperation='source-over';ctx.lineJoin='round';
-    shp.forEach(function(c){
+    shapedCountries.forEach(function(c){
+      if(c.ap<.03)return;
       var path=new Path2D(),zb=-2,ri,r,k,m,X,Y,Z,x,z0,yy,z,l,first;
       for(ri=0;ri<c.sh.rings.length;ri++){
         r=c.sh.rings[ri];z0=r.cz*cr-r.cx*sr;z=r.cy*st+z0*ct;
@@ -32128,10 +32133,10 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
 })();
 </script>
 <script>
-/* STARLINE Motion Observer
-   为初始界面和后续动态插入的按钮、卡片、菜单、弹窗、列表项补上统一入场动效。
-   只监听 DOM 新增 / 显隐相关属性，不会参与高频 canvas/WebGL 绘制。 */
-(function starlineMotionObserver(){
+/* STARLINE Smooth Motion Queue
+   只处理新插入的可动画元素；不监听 class/style/hidden 变化，避免状态切换时反复扫描大 DOM。
+   每帧最多处理少量节点，使用 transform + opacity，避免 blur/filter 动画造成额外栅格化。 */
+(function starlineSmoothMotionQueue(){
   'use strict';
   if (!document.body || !window.MutationObserver) return;
 
@@ -32144,99 +32149,105 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     '.popover', '.panel', '.toast', '.renew-chip', '.lang-option',
     '.ui-swatch', '.sb-item', '.ui-log-rail-item'
   ].join(',');
-  var seen = new WeakSet();
-  var queued = [];
-  var queuedSet = new WeakSet();
-  var raf = 0;
 
-  function isVisible(el){
-    if (!el || !el.isConnected || el.hidden || el.closest('[hidden],[data-motion-skip],.fv-stage')) return false;
-    for (var p=el; p && p.nodeType===1; p=p.parentElement) {
-      var cs;
-      try { cs = window.getComputedStyle(p); } catch (_) { return false; }
-      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-      if (p === document.body) break;
+  var seen = new WeakSet();
+  var queued = new WeakSet();
+  var queue = [];
+  var raf = 0;
+  var MAX_QUEUE = 180;
+  var PER_FRAME = 12;
+  var MAX_FRAME_MS = 4;
+
+  function add(el){
+    if (!el || el.nodeType !== 1 || seen.has(el) || queued.has(el)) return;
+    if (queue.length >= MAX_QUEUE || !el.matches(selector)) return;
+    if (el.matches('canvas,video,audio,iframe,script,style') || el.closest('[data-motion-skip],.fv-stage')) return;
+    queued.add(el);
+    queue.push(el);
+  }
+
+  function collect(node){
+    if (!node || node.nodeType !== 1) return;
+    add(node);
+    if (queue.length >= MAX_QUEUE || !document.createTreeWalker) return;
+    var walker = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT);
+    var visited = 0, current;
+    while (queue.length < MAX_QUEUE && visited < 240 && (current = walker.nextNode())) {
+      add(current);
+      visited++;
     }
+  }
+
+  function visibleEnough(el){
+    if (!el.isConnected || el.hidden || el.getAttribute('aria-hidden') === 'true') return false;
+    if (el.closest('[hidden],[data-motion-skip],.fv-stage')) return false;
     return true;
   }
 
-  function hasRunningAnimation(el){
+  function hasActiveMotion(el){
     if (!el.getAnimations) return false;
     try {
-      var list = el.getAnimations({subtree:false});
-      for (var i=0;i<list.length;i++) if (list[i].playState === 'running' || list[i].playState === 'pending') return true;
+      var animations = el.getAnimations({subtree:false});
+      for (var i = 0; i < animations.length; i++) {
+        if (animations[i].playState === 'running' || animations[i].playState === 'pending') return true;
+      }
     } catch (_) {}
     return false;
   }
 
-  function animateElement(el){
-    if (!el || el.nodeType !== 1 || seen.has(el) || !el.matches(selector)) return;
-    if (el.matches('canvas,video,audio,iframe,script,style') || el.closest('[data-motion-skip],.fv-stage')) return;
-    if (!isVisible(el)) return;
-    seen.add(el);
-    if (hasRunningAnimation(el)) return; /* 不覆盖组件自己正在播放的专属动画 */
-
-    var index = 0, parent = el.parentElement;
-    if (parent) {
-      var children = parent.children;
-      for (var i=0;i<children.length;i++) if (children[i] === el) { index = i; break; }
-    }
-    var delay = Math.min(index % 8, 7) * 24;
-    var duration = el.matches('.ui-view,.faq,.cp,.modal,.dialog,.popover,.panel,.tb-more-pop') ? 480 : 390;
-
-    if (typeof el.animate === 'function') {
-      var a;
-      try {
-        a = el.animate([
-          {opacity:0, translate:'0 12px', scale:'.985', filter:'blur(3px)'},
-          {opacity:1, translate:'0 -1px', scale:'1.002', filter:'blur(0px)', offset:.72},
-          {opacity:1, translate:'0 0', scale:'1', filter:'blur(0px)'}
-        ], {duration:duration, delay:delay, easing:'cubic-bezier(.34,1.28,.52,1)', fill:'both'});
-        a.onfinish = function(){ try { a.cancel(); } catch (_) {} };
-      } catch (_) { el.classList.add('st-motion-enter'); }
-    } else {
+  function animate(el, index){
+    if (!visibleEnough(el)) return;
+    if (hasActiveMotion(el)) return;
+    if (typeof el.animate !== 'function') {
       el.classList.add('st-motion-enter');
-      window.setTimeout(function(){ el.classList.remove('st-motion-enter'); }, duration + delay + 40);
+      window.setTimeout(function(){ el.classList.remove('st-motion-enter'); }, 420);
+      return;
     }
+    var duration = el.matches('.ui-view,.faq,.cp,.modal,.dialog,.popover,.panel,.tb-more-pop') ? 340 : 280;
+    var animation;
+    try {
+      animation = el.animate([
+        { opacity: 0, transform: 'translate3d(0,9px,0) scale(.99)' },
+        { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }
+      ], {
+        duration: duration,
+        delay: Math.min(index, 5) * 14,
+        easing: 'cubic-bezier(.22,.82,.2,1)',
+        fill: 'both'
+      });
+      animation.onfinish = function(){ try { animation.cancel(); } catch (_) {} };
+    } catch (_) {}
   }
 
-  function scan(root){
-    if (!root) return;
-    if (root.nodeType === 1) animateElement(root);
-    if (root.querySelectorAll) {
-      var nodes = root.querySelectorAll(selector);
-      for (var i=0;i<nodes.length;i++) animateElement(nodes[i]);
+  function flush(){
+    raf = 0;
+    var start = performance.now();
+    var count = 0;
+    while (queue.length && count < PER_FRAME && performance.now() - start < MAX_FRAME_MS){
+      var el = queue.shift();
+      queued.delete(el);
+      if (!el || seen.has(el)) continue;
+      seen.add(el);
+      animate(el, count);
+      count++;
     }
+    if (queue.length) raf = window.requestAnimationFrame(flush);
   }
 
-  function enqueue(root){
-    if (!root || root.nodeType !== 1 || queuedSet.has(root)) return;
-    queuedSet.add(root); queued.push(root);
-    if (raf) return;
-    raf = window.requestAnimationFrame(function(){
-      raf = 0;
-      var batch = queued.splice(0, queued.length);
-      for (var i=0;i<batch.length;i++) { queuedSet.delete(batch[i]); scan(batch[i]); }
-    });
+  function enqueue(node){
+    collect(node);
+    if (queue.length && !raf) raf = window.requestAnimationFrame(flush);
   }
-
-  /* 首屏元素也做一次轻量错峰入场。 */
-  scan(document.body);
 
   var observer = new MutationObserver(function(records){
-    for (var i=0;i<records.length;i++){
-      var r = records[i];
-      if (r.type === 'childList') {
-        for (var j=0;j<r.addedNodes.length;j++) enqueue(r.addedNodes[j]);
-      } else if (r.type === 'attributes') {
-        var target = r.target;
-        if (target && target.nodeType === 1 && (target.classList.contains('open') || target.classList.contains('show') || !target.hidden)) {
-          enqueue(target);
-        }
+    for (var i = 0; i < records.length; i++){
+      var added = records[i].addedNodes;
+      for (var j = 0; j < added.length; j++){
+        if (added[j].nodeType === 1) enqueue(added[j]);
       }
     }
   });
-  observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','hidden']});
+  observer.observe(document.body, { subtree:true, childList:true });
 })();
 </script>
 
