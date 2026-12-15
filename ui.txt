@@ -1,5 +1,5 @@
 #STARLINE-UI 1
-#VERSION 2026-12-14-MOTION
+#VERSION 2026-12-08
 #===THEME_CSS
 
 :root{
@@ -420,7 +420,7 @@ html.ui-theme-vt::view-transition-old(ui-drop-ring){display:none}
 .cp-dot.on{outline-color:var(--ui-accent)}
 .cp-add{display:grid;place-items:center;background:rgba(220,220,226,.92);color:#333}
 .cp-add svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
-@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.cp,.cp-thumb,.cp-pane,.cp-sel{transition-duration:.01s;animation-duration:.01s}}
+@media not all and (prefers-reduced-motion: reduce){.cp,.cp-thumb,.cp-pane,.cp-sel{transition-duration:.01s;animation-duration:.01s}}
 /* ═══════ FAQ 助手弹窗（只读聊天式，来自废弃界面） ═══════ */
 .faq-scrim{position:fixed;inset:0;z-index:2147482980;background:rgba(0,0,0,.46);animation:fqFade .3s ease}
 .faq-scrim.out{animation:fqFadeOut .22s ease forwards}
@@ -711,7 +711,7 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .sl-dl-act{display:flex;gap:6px;margin-top:10px}
 .sl-dl-btn{height:28px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:600;color:var(--text,#fff);background:var(--surface-2,rgba(255,255,255,.09));border:1px solid var(--border-2,rgba(255,255,255,.2));transition:filter .12s}
 .sl-dl-btn:hover{filter:brightness(1.18)}.sl-dl-btn.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#3b82f6),var(--accent-2,#60a5fa))}
-@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.sl-find,.sl-dl-card,.sl-dl-bar i{transition:none !important;animation:none !important}}
+@media not all and (prefers-reduced-motion: reduce){.sl-find,.sl-dl-card,.sl-dl-bar i{transition:none !important;animation:none !important}}
 /* ---- update log: GitHub-style contribution heatmap + green-dot timeline ---- */
 #uiChangelogView{--g0:rgba(127,127,127,.16);--g1:#0e4429;--g2:#006d32;--g3:#26a641;--g4:#39d353}
 :root[data-theme="light"] #uiChangelogView{--g0:rgba(0,0,0,.07);--g1:#9be9a8;--g2:#40c463;--g3:#30a14e;--g4:#216e39}
@@ -1485,71 +1485,111 @@ html[data-reduce-motion="1"] .ui-log-rail-dash { transition: none !important; }
 html[data-reduce-motion="1"] .ui-log-rail-label { transform: none !important; translate: none !important; }
 
 
-
-/* ═══════════════════════════════════════════════════════════════════════
-   STARLINE MOTION LAYER — 流畅优先的全局动效层
-   不响应系统 reduced-motion；动效优先使用合成友好的 transform / opacity。
-   不给整个 DOM 添加 transition，避免大列表、阴影和滤镜引发重绘。
-   ═══════════════════════════════════════════════════════════════════════ */
-:root{
-  --st-motion-ease:cubic-bezier(.22,.82,.2,1);
-  --st-motion-spring:cubic-bezier(.2,.9,.25,1.08);
-  --st-motion-fast:160ms;
-  --st-motion:240ms;
-  --st-motion-slow:360ms;
-}
-:where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
-  [role="tab"],[role="menuitem"],a[href],.cursor-pointer){
-  -webkit-tap-highlight-color:transparent;
-  transform-origin:center;
-  transition:transform var(--st-motion) var(--st-motion-spring),
-    background-color 200ms var(--st-motion-ease),border-color 200ms var(--st-motion-ease),
-    color 200ms var(--st-motion-ease),opacity 180ms var(--st-motion-ease);
-}
-@media (hover:hover) and (pointer:fine){
-  :where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
-    [role="tab"],[role="menuitem"],a[href],.cursor-pointer):hover{
-    transform:translate3d(0,-1px,0);
-  }
-}
-:where(button:not(:disabled),[role="button"]:not([aria-disabled="true"]),
-  [role="tab"],[role="menuitem"]):active{
-  transform:translate3d(0,0,0) scale(.975);
-}
-:where(button:disabled,[aria-disabled="true"]){cursor:not-allowed}
-:where(button,input,select,textarea,[tabindex]):focus-visible{
-  transition:outline-offset var(--st-motion-fast) var(--st-motion-ease);
-}
-:where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
-  .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
-  .ui-icon-btn,.ui-seg button,.ui-seg-mini button,.fx-seg button,.sl-seg button){
-  transition:transform var(--st-motion) var(--st-motion-spring),
-    background-color 220ms var(--st-motion-ease),border-color 220ms var(--st-motion-ease),
-    color 220ms var(--st-motion-ease),opacity 180ms var(--st-motion-ease);
-}
-@media (hover:hover) and (pointer:fine){
-  :where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
-    .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
-    .ui-icon-btn,.ui-seg button,.ui-seg-mini button,.fx-seg button,.sl-seg button):hover{
-    transform:translate3d(0,-2px,0);
-  }
-}
-:where(.ui-card,.card,.plugin-api-item,.ui-heat-card,.ui-tl-box,.sb-item,.tb-btn,
-  .lang-option,.ui-swatch,.renew-chip,.store-view-btn,.ui-pop-item,.foot-btn,
-  .ui-icon-btn):active{transform:translate3d(0,0,0) scale(.985)}
-@keyframes stMotionEnter{
-  0%{opacity:0;transform:translate3d(0,10px,0) scale(.99)}
-  72%{opacity:1;transform:translate3d(0,-1px,0) scale(1.002)}
-  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
-}
-.st-motion-enter{animation:stMotionEnter .32s var(--st-motion-spring) both}
-@keyframes stMotionPop{
-  0%{opacity:.7;transform:scale(.96)}
-  72%{opacity:1;transform:scale(1.015)}
-  100%{opacity:1;transform:scale(1)}
-}
-.st-motion-pop{animation:stMotionPop .28s var(--st-motion-spring) both}
-:where(.ui-scroll,.faq-body,.ui-heat-scroll,.ui-pop,.ui-log-scroll){scroll-behavior:smooth}
+/* =====================================================================================================
+   MOTION LAYER. Every interaction moves: state changes are eased instead of switching in one frame, pages and dialogs
+   slide in, lists open item by item, buttons give a soft bounce when pressed. It plays even when the system asks for
+   reduced motion (opt back in: localStorage 'starline.reduceMotion' = '1').
+   ===================================================================================================== */
+@keyframes uiMotionRise{from{opacity:0;translate:0 14px;scale:.975}}
+@keyframes uiMotionFade{from{opacity:0}}
+@keyframes uiMotionItem{from{opacity:0;translate:0 8px}}
+@keyframes uiMotionPage{from{opacity:0;translate:0 14px}}
+@keyframes uiMotionTap{0%{scale:1}38%{scale:.95}100%{scale:1}}
+.ui-tap{animation:uiMotionTap .3s cubic-bezier(.2,.8,.2,1) !important}
+.page:not([hidden]):not(.page-back):not(.page-fwd){animation:uiMotionPage .36s cubic-bezier(.2,.8,.2,1) both}
+.wh-modal.on{animation:uiMotionFade .24s ease both}
+.wh-modal.on>*{animation:uiMotionRise .4s cubic-bezier(.2,.9,.25,1.08) both}
+.plugin-dialog-overlay{animation:uiMotionFade .24s ease both}
+.plugin-dialog-overlay>*{animation:uiMotionRise .4s cubic-bezier(.2,.9,.25,1.08) both}
+.world-country-tip{animation:uiMotionItem .2s ease both}
+.ui-pop .ui-pop-item{animation:uiMotionItem .28s cubic-bezier(.2,.8,.2,1) both}
+.ui-pop .ui-pop-item:nth-child(1){animation-delay:0ms}
+.ui-pop .ui-pop-item:nth-child(2){animation-delay:24ms}
+.ui-pop .ui-pop-item:nth-child(3){animation-delay:48ms}
+.ui-pop .ui-pop-item:nth-child(4){animation-delay:72ms}
+.ui-pop .ui-pop-item:nth-child(5){animation-delay:96ms}
+.ui-pop .ui-pop-item:nth-child(6){animation-delay:120ms}
+.ui-pop .ui-pop-item:nth-child(7){animation-delay:144ms}
+.ui-pop .ui-pop-item:nth-child(8){animation-delay:168ms}
+.ui-pop .ui-pop-item:nth-child(9){animation-delay:192ms}
+.ui-pop .ui-pop-item:nth-child(10){animation-delay:216ms}
+/* state changes that used to switch in one frame (generated from an audit of every hover / active / open / checked rule) */
+.adm-sub{transition:background .2s ease, border-color .2s ease, color .2s ease}
+.adm-sub-btn{transition:background .2s ease, color .2s ease}
+.adm-sub-btn.danger{transition:background .2s ease}
+.adm-tag{transition:background .2s ease, color .2s ease}
+.animated-list__item{transition:filter .22s ease}
+.bg-switch input+span{transition:background .2s ease, border-color .2s ease}
+.btn-ghost{transition:background .2s ease, border-color .2s ease, box-shadow .26s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.btn-primary{transition:box-shadow .26s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.btn-secondary{transition:background .2s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.btn:disabled{transition:filter .22s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.btn[disabled]{transition:filter .22s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.card .card-img img.loaded{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.card-panel .btn-secondary{transition:background .2s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.cc-btn{transition:border-color .15s ease, filter .15s ease, transform .15s ease, box-shadow .26s ease}
+.cc-btn.primary{transition:filter .22s ease}
+.cc-check input+.cc-box svg{transition:opacity .24s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.ct-btn.pri{transition:opacity .24s ease}
+.ct-row .ct-l{transition:border-color .2s ease}
+.ctx-item .ctx-ico{transition:color .2s ease}
+.detail-reviews-pill{transition:border-color .2s ease, color .2s ease}
+.foot-btn.close{transition:background .2s ease, border-color .2s ease, color .2s ease}
+.gate-btn.ghost{transition:background .2s ease, color .2s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.genre-pop button .tick{transition:opacity .24s ease}
+.gpop-dots i{transition:background .2s ease, width .32s cubic-bezier(.2,.8,.2,1)}
+.gpop-stat b{transition:color .2s ease}
+.lang-option.lang-add{transition:background .2s ease, border-color .2s ease, color .2s ease}
+.layout-opt .layout-prev i{transition:background .2s ease, opacity .24s ease}
+.layout-opt .layout-prev.rail .rp-rail{transition:background .2s ease, opacity .24s ease}
+.lg-edit{transition:background .2s ease, color .2s ease}
+.lg-item{transition:background var(--tr-fast), color var(--tr-fast), box-shadow .26s ease}
+.lg-item .lg-ck{transition:opacity .24s ease}
+.mt-close{transition:background var(--tr-fast), color var(--tr-fast), transform .32s cubic-bezier(.2,.8,.2,1)}
+.mt-ovl .lg-item{transition:background var(--tr-fast), color var(--tr-fast), box-shadow .26s ease}
+.mt-ovl .lg-item .lg-ck{transition:opacity .24s ease}
+.plugin-host input:not([class]){transition:border-color .2s ease, box-shadow .26s ease}
+.plugin-item-foot .btn.plugin-danger{transition:background .2s ease, border-color .2s ease, box-shadow .26s ease, color .2s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.plugin-item-state{transition:color .2s ease}
+.plugin-item-state i{transition:background .2s ease, box-shadow .26s ease}
+.renew-game-left-val{transition:color .2s ease}
+.renew-plan .renew-radio{transition:border-color .3s, border-width .35s cubic-bezier(.34,1.5,.5,1), border .2s ease}
+.renew-submit:not(:disabled){transition:box-shadow .26s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.right .act-btn:not(:disabled){transition:background .2s ease, color .2s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.right .bg-switch input+span{transition:background .2s ease, border-color .2s ease}
+.right .foot-btn.close{transition:background .2s ease, border-color .2s ease, color .2s ease}
+.sb-sub .sb-chev{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sk-grp>.sk-req .sk-caret{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sk-item{transition:background var(--tr-fast), color var(--tr-fast), box-shadow .26s ease}
+.sk-item .sk-chev{transition:color .2s ease, transform .32s cubic-bezier(.2,.8,.2,1)}
+.sl-btn{transition:background .2s ease, color .2s ease}
+.store-recent-clear{transition:background .2s ease, color .2s ease}
+.store-recent-item{transition:background .2s ease}
+.sub-time{transition:color .2s ease}
+.tb-btn.close{transition:border-color .2s ease, color .2s ease}
+.tb-lang{transition:background .2s ease, border-color .2s ease}
+.tb-more{transition:background .2s ease, border-color .2s ease, color .2s ease}
+.ui-btn-primary{transition:opacity .24s ease}
+.ui-close-btn{transition:background .2s ease, border-color .2s ease, color .2s ease}
+.ui-close-btn svg{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.ui-colour-row .ui-hex{transition:border-color var(--tr,.15s), box-shadow .26s ease}
+.ui-hex{transition:border-color var(--tr,.15s), box-shadow .26s ease}
+.ui-input{transition:border-color var(--tr,.15s), box-shadow .26s ease}
+.ui-log-tools button{transition:background .2s ease, color .2s ease}
+.ui-log-tools input{transition:border-color .2s ease, box-shadow .26s ease}
+.ui-mini.danger{transition:border-color .2s ease, color .2s ease}
+.ui-pop-item{transition:background-color .1s ease, color .2s ease}
+.ui-select{transition:background-color .25s, transform .35s cubic-bezier(.32,.72,0,1), border-color .2s ease, box-shadow .26s ease}
+.ui-swatch{transition:border-color var(--tr,.15s), background var(--tr,.15s), transform var(--tr,.15s), box-shadow .26s ease}
+.ui-swatch .ui-swatch-chip{transition:box-shadow .26s ease}
+.ui-swatch-del{transition:background .2s ease, color .2s ease}
+.wd-x{transition:background .2s ease, color .2s ease}
+.wh-copy{transition:border-color .2s ease, color .2s ease}
+.world-country-mark{transition:r .15s, filter .15s, stroke .2s ease}
+.world-country-row{transition:background .2s ease}
+button.detail-pill{transition:background .2s ease, border-color .2s ease}
+button.sl-row{transition:background .2s ease, color .2s ease}
+html[data-reduce-motion="1"] *,html[data-reduce-motion="1"] *::before,html[data-reduce-motion="1"] *::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important}
 
 #===MARKUP
 
@@ -1916,6 +1956,22 @@ html[data-reduce-motion="1"] .ui-log-rail-label { transform: none !important; tr
   </div>
 </div>
 #===SCRIPT
+/* Motion policy: the app always animates. Queries for "prefers-reduced-motion" answer "no" for every script (and plugin), so nothing switches
+   its animations off just because the system asks for less motion. To opt back in: localStorage.setItem('starline.reduceMotion', '1'), then reload. */
+(function uiMotionPolicy(){
+  var optIn = false;
+  try { optIn = localStorage.getItem('starline.reduceMotion') === '1'; } catch (e) {}
+  if (optIn && document.documentElement) { document.documentElement.setAttribute('data-reduce-motion', '1'); }
+  var real = window.matchMedia;
+  if (!real) { return; }
+  window.matchMedia = function (q) {
+    var text = String(q);
+    if (!/prefers-reduced-motion/i.test(text)) { return real.apply(window, arguments); }
+    var wantsNoPref = /no-preference/i.test(text);
+    return { matches: wantsNoPref ? !optIn : optIn, media: text, onchange: null,
+             addEventListener: function () {}, removeEventListener: function () {}, addListener: function () {}, removeListener: function () {}, dispatchEvent: function () { return false; } };
+  };
+})();
 
 var UI_CFG = __UI_CONFIG_JSON__;
 
@@ -2713,7 +2769,57 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.7', date:'2026-12-08', tag:'latest',
+  { v:'3.2.8', date:'2026-12-08', tag:'latest',
+    en:[
+      'Buttons, switches, menus, tabs, cards and lists now move smoothly when you hover, press or open them, instead of changing in a single frame.',
+      'Pages slide in gently when you switch between them, and drop-down lists open item by item.',
+      'Pressing a button gives a small, soft bounce.',
+      'All of these animations now play even if your computer is set to reduce animations.'
+    ],
+    zh:[
+      '按钮、开关、菜单、标签页、卡片和列表在悬停、按下或打开时现在都会平滑移动，不再一帧切换。',
+      '切换页面时会轻柔滑入，下拉列表会逐项展开。',
+      '按下按钮时会有轻微柔和的回弹。',
+      '即使电脑设置了减少动画，这些动画现在也会正常播放。'
+    ],
+    ru:[
+      'Кнопки, переключатели, меню, вкладки, карточки и списки теперь плавно двигаются при наведении, нажатии и открытии, а не меняются за один кадр.',
+      'Страницы мягко выезжают при переключении, а выпадающие списки раскрываются по пунктам.',
+      'При нажатии на кнопку появляется лёгкий мягкий отскок.',
+      'Все эти анимации теперь работают, даже если на компьютере включено уменьшение анимации.'
+    ],
+    de:[
+      'Schaltflächen, Schalter, Menüs, Tabs, Karten und Listen bewegen sich jetzt beim Darüberfahren, Drücken und Öffnen weich, statt in einem einzigen Bild zu springen.',
+      'Seiten gleiten beim Wechseln sanft ein, und Dropdown-Listen öffnen sich Eintrag für Eintrag.',
+      'Beim Drücken einer Schaltfläche gibt es ein kleines, weiches Nachfedern.',
+      'Alle diese Animationen laufen jetzt auch dann, wenn dein Computer auf reduzierte Animationen eingestellt ist.'
+    ],
+    ja:[
+      'ボタン、スイッチ、メニュー、タブ、カード、リストが、ホバー・押下・開閉のときに1フレームで切り替わらず、なめらかに動くようになりました。',
+      'ページを切り替えるとやさしくスライドインし、ドロップダウンは項目ごとに順に開きます。',
+      'ボタンを押すと、小さくやわらかなバウンスがあります。',
+      'パソコンでアニメーションの削減を設定していても、これらの動きが再生されます。'
+    ],
+    es:[
+      'Los botones, interruptores, menús, pestañas, tarjetas y listas ahora se mueven con suavidad al pasar el cursor, pulsar o abrir, en lugar de cambiar de golpe.',
+      'Las páginas entran con suavidad al cambiar de una a otra y las listas desplegables se abren elemento a elemento.',
+      'Al pulsar un botón hay un pequeño y suave rebote.',
+      'Todas estas animaciones ahora se reproducen aunque tu equipo esté configurado para reducir animaciones.'
+    ],
+    tr:[
+      'Düğmeler, anahtarlar, menüler, sekmeler, kartlar ve listeler artık üzerine gelince, basınca ve açılınca tek karede değişmek yerine yumuşakça hareket ediyor.',
+      'Sayfalar arasında geçerken yumuşakça kayarak gelir, açılır listeler öğe öğe açılır.',
+      'Bir düğmeye basınca küçük ve yumuşak bir sekme olur.',
+      'Bilgisayarınız animasyonları azaltacak şekilde ayarlıysa bile bu animasyonların hepsi oynatılır.'
+    ],
+    pt:[
+      'Botões, interruptores, menus, separadores, cartões e listas movem-se agora com suavidade ao passar o cursor, premir ou abrir, em vez de mudarem de uma só vez.',
+      'As páginas entram suavemente ao mudar de uma para outra e as listas pendentes abrem item a item.',
+      'Ao premir um botão há um pequeno ressalto suave.',
+      'Todas estas animações passam a funcionar mesmo que o seu computador esteja definido para reduzir animações.'
+    ]
+  },
+  { v:'3.2.7', date:'2026-12-08',
     en:[
       'Jumping to a release from the update log’s right-hand navigation now ends with a clearer soft bounce.',
       'The release you jump to now lights up for a moment every time, so it is easy to spot.',
@@ -5767,6 +5873,19 @@ function uiDlHandle(json){
   };
 })();
 
+/* press feedback: a small soft bounce on whatever you press (uses the separate "scale" property, so it never fights the element's own transform) */
+(function uiTapFeedback(){
+  var SEL = 'button:not(:disabled), [role="button"], .sb-item, .sb-mini, .ui-pop-item, .ctx-item, .lg-item, .sk-item, .lang-option, .admin-tab, .tb-btn, .genre-btn, .sec-filter button';
+  var opt = false; try { opt = localStorage.getItem('starline.reduceMotion') === '1'; } catch (e) {}
+  if (opt) { return; }
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!t || t.closest('.sb-resizer, .ui-heat-c, input, textarea, select')) { return; }
+    t.classList.remove('ui-tap'); void t.offsetWidth; t.classList.add('ui-tap');
+    clearTimeout(t._tapT); t._tapT = setTimeout(function () { t.classList.remove('ui-tap'); }, 340);
+  }, true);
+})();
+
 function uiRenderI18n(){
   var nodes = document.querySelectorAll('[data-ui]');
   for (var i = 0; i < nodes.length; i++) {
@@ -6010,7 +6129,7 @@ function uiRenewSort(mode){
   });
   uiRenewSortedGames().forEach(function(g){ if (chips[g]) { box.appendChild(chips[g]); } });
   box.scrollTop = 0;
-  var reduce = !!(window.matchMedia && false);
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (!reduce) {
     Object.keys(chips).forEach(function(code, i){
       var c = chips[code];
@@ -6102,7 +6221,7 @@ function uiRenewSwapGame(code){
   uiState.renewGame = code;
   var side = document.getElementById('renewSide');
   var parts = side ? Array.prototype.slice.call(side.querySelectorAll('[data-swap]')) : [];
-  var reduce = !!(window.matchMedia && false);
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (!side || !side.offsetParent || reduce || !parts.length || !parts[0].animate) {
     uiRenewRenderGame(); uiRenewPaintPrices(); return;
   }
@@ -6244,8 +6363,8 @@ function uiRenewBgStart(code){
   box.style.setProperty('--renew-bg-blur', Math.round(RENEW_BG_BLUR_MAX * RENEW_BG_BLUR_PCT / 100) + 'px');
   var list = [];
   try { if (code && typeof mediaItems === 'function') { list = mediaItems(code).slice(); } } catch (e) { list = []; }
-  /* 背景视频与轮播不受系统级「减少动态效果」设置影响。 */
-  if (window.matchMedia && false && typeof isVideoUrl === 'function') {
+  /* 系统设置了「减少动态效果」：不播视频、不轮换，只显示第一张图 */
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof isVideoUrl === 'function') {
     list = list.filter(function(x){ return !isVideoUrl(x); }).slice(0, 1);
   }
   rb.list = list;
@@ -6709,7 +6828,7 @@ function fxSet(name){
 function fxInit(){ fxSet('none'); }
 
 /* ── 主题装饰层（飘落粒子：雪 / 落叶 / 花瓣 / 南瓜 / 星 / 彩带）────── */
-var deco = { on:false, raf:0, last:0, w:0, h:0, parts:[], kind:'none', canvas:null, ctx:null };
+var deco = { on:false, raf:0, last:0, w:0, h:0, parts:[], kind:'none' };
 var DECO_SPECS = {
   snow:     { glyphs:['\u2744','\u2745','\u2746'], size:[10,22], speed:[18,46],  sway:[10,34], alpha:[.45,.9],  spin:0 },
   leaf:     { glyphs:['\u{1F342}','\u{1F341}'],    size:[14,26], speed:[26,60],  sway:[30,70], alpha:[.55,.95], spin:1 },
@@ -6746,14 +6865,14 @@ function decoSeed(){
 function decoResize(){
   var cv = document.getElementById('decoCanvas');
   if (!cv) { return; }
-  deco.canvas = cv;
-  deco.ctx = cv.getContext('2d');
   deco.w = window.innerWidth; deco.h = window.innerHeight;
   cv.width = deco.w; cv.height = deco.h;
   decoSeed();
 }
 function decoFrame(dt){
-  var ctx = deco.ctx;
+  var cv = document.getElementById('decoCanvas');
+  if (!cv) { return; }
+  var ctx = cv.getContext('2d');
   var spec = decoSpec();
   if (!ctx || !spec) { return; }
   ctx.clearRect(0, 0, deco.w, deco.h);
@@ -6791,7 +6910,8 @@ function decoSet(name){
   if (v === 'none' || document.hidden) {
     deco.on = false;
     if (deco.raf) { cancelAnimationFrame(deco.raf); deco.raf = 0; }
-    if (deco.ctx && deco.canvas) { deco.ctx.clearRect(0, 0, deco.canvas.width, deco.canvas.height); }
+    var cv = document.getElementById('decoCanvas');
+    if (cv) { var ctx = cv.getContext('2d'); if (ctx) { ctx.clearRect(0, 0, cv.width, cv.height); } }
     return;
   }
   if (deco.on) { decoSeed(); return; }
@@ -6894,7 +7014,7 @@ function decoInit(){
     mouseInteraction: true, hoverEffect: 'lift', mouseRadius: 1, mouseStrength: 0.6,
     trail: 0.3, parallax: 0.5, clickEffect: 'pulse',
     markers: 'none', glitch: 0, intro: true,
-    maxFps: 60, maxDpr: 1.25
+    maxFps: 30, maxDpr: 1.5
   };
 
   const FOV = 0.32;
@@ -7703,7 +7823,7 @@ void main() {
       gl.bindTexture(gl.TEXTURE_2D, texture);
     };
 
-    const reduce = (window.matchMedia && false) || false;
+    const reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
     const matrix = new Float32Array(16);
     const pulseData = new Float32Array(MAX_PULSES * 4);
     const glitchData = new Float32Array(12);
@@ -8450,8 +8570,8 @@ void main() {
     atmosphere: 1, intensity: 1, pulsating: false, fadeDistance: 1, saturation: 1,
     followMouse: true, mouseInfluence: 0.1, cursorShadow: true, clickPulse: true,
     noiseAmount: 0, distortion: 0, intro: true, opacity: 1,
-    maxDevicePixelRatio: 1.5,
-    maxFps: 60
+    maxDevicePixelRatio: 2,
+    maxFps: 30
   };
 
   const PIXEL_BUDGET = 2.4e6;
@@ -8714,7 +8834,7 @@ void main() {
     const shader = gl ? link(gl) : null;
     if (!gl || !shader) return null;
 
-    const reduced = false;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const vao = gl.createVertexArray();
     const size = { width: 1, height: 1, ratio: 1 };
     const pointer = { x: 0.5, y: 0.5, inside: false, seen: false };
@@ -9023,7 +9143,7 @@ void main() {
     mouseInteraction: true, mouseStrength: 1, mouseRadius: 0.22, mouseDampening: 0.15,
     clickPulse: true, intro: true, transparent: true, color: undefined, opacity: 1,
     paused: false,
-    maxFps: 60, maxDpr: 1.05
+    maxFps: 30, maxDpr: 1.25
   };
 
   const CELL = 1 / 3;
@@ -9553,7 +9673,7 @@ void main() {
       return rgb;
     };
 
-    const reduce = (window.matchMedia && false) || false;
+    const reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
     const tanHalf = Math.tan(FOV / 2);
     const view = { width: 1, height: 1, worldHeight: 10, scale: 0, tilt: -1, reach: 1 };
     const camera = { x: 0, y: 0, z: 1, forward: [0, 1, 0], upward: [0, 0, 1], far: 10, distance: 4 };
@@ -9962,7 +10082,7 @@ void main() {
   var BG_GL = { topography: TopoBg, lightrays: RaysBg, ferrofluid: FerroBg };
   function bgGlStop(keep){ for (var k in BG_GL) { if (BG_GL[k] !== keep) BG_GL[k].stop(); } }
   var BGFX_MAX_CHARS = 600000;
-  var bgfx = { raf:0, last:0, w:0, h:0, t:0, parts:[], canvas:null, ctx:null,
+  var bgfx = { raf:0, last:0, w:0, h:0, t:0, parts:[],
                rgb:[[59,130,246],[99,102,241],[56,189,248]] };
 
   function bgfxReadColors(){
@@ -10014,10 +10134,7 @@ void main() {
 
 
   function bgfxResize(){
-    var cv = bgfx.canvas || document.getElementById('bgCanvas');
-    if (!cv) return;
-    bgfx.canvas = cv;
-    if (!bgfx.ctx) bgfx.ctx = cv.getContext('2d');
+    var cv = document.getElementById('bgCanvas');
     bgfx.w = window.innerWidth; bgfx.h = window.innerHeight;
     cv.width = bgfx.w; cv.height = bgfx.h;
     bgfxSeed();
@@ -10099,15 +10216,19 @@ void main() {
 
   function bgfxLoop(ts){
     bgfx.raf = requestAnimationFrame(bgfxLoop);
-    if (ts - bgfx.last < 16) return;
-    var dt = bgfx.last ? Math.min(.05, (ts - bgfx.last) / 1000) : 1 / 60;
+    if (ts - bgfx.last < 33) return;
+    var dt = bgfx.last ? Math.min(.1, (ts - bgfx.last) / 1000) : .033;
     bgfx.last = ts; bgfx.t += dt;
-    if (bgfx.ctx) bgfxFrame(bgfx.ctx);
+    var cv = document.getElementById('bgCanvas');
+    var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+    if (ctx) bgfxFrame(ctx);
   }
 
   function bgfxStop(){
     if (bgfx.raf) { cancelAnimationFrame(bgfx.raf); bgfx.raf = 0; }
-    if (bgfx.ctx && bgfx.canvas) bgfx.ctx.clearRect(0, 0, bgfx.canvas.width, bgfx.canvas.height);
+    var cv = document.getElementById('bgCanvas');
+    var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+    if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
   }
 
 
@@ -10123,8 +10244,6 @@ void main() {
     var st = BGFX_STYLE;
     if (BGFX_STYLES.indexOf(st) < 0 || (st === 'image' && !BG_IMAGE)) st = 'aurora';
     BGFX_STYLE = st;
-    bgfx.canvas = cv;
-    bgfx.ctx = BGFX_CANVAS[st] ? cv.getContext('2d') : null;
     body.setAttribute('data-bgfx', 'on');
     body.setAttribute('data-bgstyle', st);
     fx.hidden = false;
@@ -11058,7 +11177,7 @@ function TargetCursor(options) {
     root.appendChild(labelEl);
     host.appendChild(root);
 
-    const reduce = false;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const style = document.createElement('style');
     document.head.appendChild(style);
 
@@ -12360,7 +12479,7 @@ function TechText(container, options) {
   };
   const signed = value => (value > 0 ? '+' + value : value < 0 ? '\u2212' + (-value) : '0');
 
-  const reducedMotion = window.matchMedia && false;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let width = 1;
   let height = 1;
   let dpr = 1;
@@ -13926,7 +14045,7 @@ void main() {
       const pulseData = new Float32Array(PULSES * 4);
       const u = shader.uniforms;
 
-      const reducedMotion = (window.matchMedia && false) || false;
+      const reducedMotion = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
       const pointer = { x: 0, y: 0, over: false };
       const hover = { x: 0, y: 0, vx: 0, vy: 0, power: 0 };
       const sparks = [];
@@ -14854,7 +14973,7 @@ window.chrome.webview.addEventListener('message', function(e) {
   if (!cv || !cv.getContext) { return; }
   var ctx = cv.getContext('2d');
   var W = 0, H = 0, stars = [], col = '255,255,255', raf = 0, last = 0, shoot = null, nextShoot = 0;
-  var still = !!(window.matchMedia && false);
+  var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function rnd(a, b){ return a + Math.random() * (b - a); }
   function readCol(){
     var v = getComputedStyle(document.documentElement).getPropertyValue('--lg-star');
@@ -14918,8 +15037,8 @@ window.chrome.webview.addEventListener('message', function(e) {
   }
   function loop(now){
     raf = requestAnimationFrame(loop);
-    if (now - last < 16.5) { return; }                          /* 目标约 60fps，跟随 requestAnimationFrame */
-    var dt = Math.min(0.05, (now - (last || now)) / 1000);
+    if (now - last < 33) { return; }                            /* 限 30fps：下面的毛玻璃卡片每帧都要重算模糊 */
+    var dt = Math.min(0.1, (now - (last || now)) / 1000);
     last = now;
     draw(dt, now);
   }
@@ -15140,9 +15259,6 @@ bgfxApply();
   }
   raw.forEach(function(a){mkCountry(a[0],a[1],a[2],a[3],false);});
   countries.forEach(function(c){c.sh=buildShape(c.name);});
-  /* 国家轮廓面积不随地球旋转变化，只排序一次，不在每一帧重复排序。 */
-  var shapedCountries=countries.filter(function(c){return !!c.sh;});
-  shapedCountries.sort(function(a,b){return b.sh.area-a.sh.area;});
   (function(){
     var T=T0+Math.floor(Math.random()*(T1-T0+1)),now=new Date(),w=countries.map(function(c){return c.base*dayF(c,now);}),ws=w.reduce(function(a,b){return a+b;},0),used=0,rem=[];
     countries.forEach(function(c,i){var e=w[i]/ws*T;c.count=Math.floor(e);used+=c.count;rem.push({i:i,f:e-c.count});});
@@ -15190,7 +15306,7 @@ bgfxApply();
   }
 
   /* ───────── 粒子：斐波那契球面均匀采样，陆地(含海岸加亮)沿真实经纬度保留，海洋仅留稀疏暗点 ───────── */
-  var N=9000,GA=Math.PI*(3-Math.sqrt(5)),PX=[],PY=[],PZ=[],PK=[],PS=[];
+  var N=15000,GA=Math.PI*(3-Math.sqrt(5)),PX=[],PY=[],PZ=[],PK=[],PS=[];
   for(var i=0;i<N;i++){
     var y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),th=GA*i,x=Math.cos(th)*rr,z=Math.sin(th)*rr;
     var lat=Math.asin(y)*180/Math.PI,lon=Math.atan2(x,z)*180/Math.PI;
@@ -15201,17 +15317,13 @@ bgfxApply();
     PX.push(x);PY.push(y);PZ.push(z);PK.push(kind);PS.push(Math.random()*6.283);
   }
   var PN=PX.length;
-  PX=Float32Array.from(PX);PY=Float32Array.from(PY);PZ=Float32Array.from(PZ);PK=Uint8Array.from(PK);PS=Float32Array.from(PS);
-  var PT=new Uint8Array(PN),TWINKLE=new Float32Array(256);
-  for(var ti=0;ti<256;ti++)TWINKLE[ti]=.5+.5*Math.sin(ti/256*6.28318530718);
-  for(var pi=0;pi<PN;pi++)PT[pi]=((PS[pi]/6.28318530718)*256)&255;
 
   /* ───────── 状态 ───────── */
   var canvas=document.getElementById('worldGlobeCanvas'),ctx=canvas.getContext('2d'),list=document.getElementById('worldCountryList'),tip=document.getElementById('worldCountryTip'),stage=canvas.parentElement,totalEl=document.getElementById('worldTotal');
   var W=900,H=560,rot=-1.2,tilt=.28,vel=0,dragging=false,lastX=0,lastY=0,downX=0,downY=0,moved=0,hoverIndex=-1,raf=0,frame=0,focus=null,touched=false,tot=S,langSeen=uiState.lang,timer=0,lastTick=Date.now(),listHover=false,lastSort=0;
   function geom(){var r=Math.min(W,H)*.42;return {r:r,cx:W/2,cy:H/2,sc:Math.max(.7,Math.min(1.45,r/300))};}
   function proj(v,g){var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),x=v.x*cr+v.z*sr,z0=v.z*cr-v.x*sr,y=v.y*ct-z0*st,z=v.y*st+z0*ct;return {x:g.cx+x*g.r,y:g.cy-y*g.r,z:z};}
-  function resize(){var dpr=Math.min(1.5,window.devicePixelRatio||1),rect=canvas.getBoundingClientRect();W=Math.max(300,rect.width);H=Math.max(300,rect.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function resize(){var dpr=Math.min(2,window.devicePixelRatio||1),rect=canvas.getBoundingClientRect();W=Math.max(300,rect.width);H=Math.max(300,rect.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
   function cname(c){var k='cn_'+c.code,tb=UI_T[uiState.lang],v=(tb&&tb[k])||UI_T.en[k];if(v)return v;if(c.dyn){var r=regionName(c.code);if(r)return r;}return c.name;}
 
   /* ───────── 绘制 ───────── */
@@ -15237,12 +15349,11 @@ bgfxApply();
     ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.strokeStyle=rgba(acc,light?.35:.28);ctx.lineWidth=1;ctx.stroke();
     ctx.globalCompositeOperation=light?'source-over':'lighter';
     var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),spr=theme.sprite;
-    var twinkleStep=(Math.floor(t*85.4)&255);
     for(var i=0;i<PN;i++){
       var X=PX[i],Y=PY[i],Z=PZ[i],x=X*cr+Z*sr,z0=Z*cr-X*sr,yy=Y*ct-z0*st,z=Y*st+z0*ct,k=PK[i],d,a;
       if(z<0){if(k===0||light)continue;a=.07;d=2.4*sc;}
       else{
-        var tw=.8+.4*TWINKLE[(PT[i]+twinkleStep)&255];
+        var tw=1+.2*Math.sin(t*2.1+PS[i]);
         if(k===0){a=.10+.18*z;d=2.2*sc*tw;}
         else if(k===1){a=.30+.70*z;d=(3.3+1.5*z)*sc*tw;}
         else{a=.55+.45*z;d=(4.6+1.8*z)*sc*tw;}
@@ -15250,17 +15361,17 @@ bgfxApply();
       ctx.globalAlpha=a;ctx.drawImage(spr,cx+x*R-d/2,cy-yy*R-d/2,d,d);
     }
     ctx.globalAlpha=1;
-    var vis=[];
+    var vis=[],shp=[];
     for(var j=0;j<countries.length;j++){
       var c=countries[j];c.ap+=((c.count>0?1:0)-c.ap)*.12;c.dr+=((c.radT||3)-c.dr)*.12;
       if(c.ap<.03)continue;
-      if(c.sh)continue;
+      if(c.sh){shp.push(c);continue;}
       var q=proj(c.v,g);if(q.z>.02){q.c=c;vis.push(q);}
     }
     /* 国家板块：按真实轮廓填色（人数越多颜色越深/越亮），背面顶点压到球体边缘，面积大的先画、小国压在上面 */
+    shp.sort(function(a,b){return b.sh.area-a.sh.area;});
     ctx.globalCompositeOperation='source-over';ctx.lineJoin='round';
-    shapedCountries.forEach(function(c){
-      if(c.ap<.03)return;
+    shp.forEach(function(c){
       var path=new Path2D(),zb=-2,ri,r,k,m,X,Y,Z,x,z0,yy,z,l,first;
       for(ri=0;ri<c.sh.rings.length;ri++){
         r=c.sh.rings[ri];z0=r.cz*cr-r.cx*sr;z=r.cy*st+z0*ct;
@@ -15569,121 +15680,6 @@ bgfxApply();
 
 
 
-
-
-<script>
-/* STARLINE Motion Observer
-   为初始界面和后续动态插入的按钮、卡片、菜单、弹窗、列表项补上统一入场动效。
-   只监听 DOM 新增 / 显隐相关属性，不会参与高频 canvas/WebGL 绘制。 */
-(function starlineMotionObserver(){
-  'use strict';
-  if (!document.body || !window.MutationObserver) return;
-
-  var selector = [
-    'button:not(:disabled)', '[role="button"]:not([aria-disabled="true"])',
-    '[role="tab"]', '[role="menuitem"]', 'a[href]',
-    '.ui-view', '.ui-card', '.card', '.plugin-api-item', '.ui-heat-card',
-    '.ui-tl-day', '.ui-tl-box', '.faq', '.cp', '.ui-pop', '.iosp',
-    '.sl-dl-card', '.gd-tip', '.tb-more-pop', '.modal', '.dialog',
-    '.popover', '.panel', '.toast', '.renew-chip', '.lang-option',
-    '.ui-swatch', '.sb-item', '.ui-log-rail-item'
-  ].join(',');
-  var seen = new WeakSet();
-  var queued = [];
-  var queuedSet = new WeakSet();
-  var raf = 0;
-
-  function isVisible(el){
-    if (!el || !el.isConnected || el.hidden || el.closest('[hidden],[data-motion-skip],.fv-stage')) return false;
-    for (var p=el; p && p.nodeType===1; p=p.parentElement) {
-      var cs;
-      try { cs = window.getComputedStyle(p); } catch (_) { return false; }
-      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-      if (p === document.body) break;
-    }
-    return true;
-  }
-
-  function hasRunningAnimation(el){
-    if (!el.getAnimations) return false;
-    try {
-      var list = el.getAnimations({subtree:false});
-      for (var i=0;i<list.length;i++) if (list[i].playState === 'running' || list[i].playState === 'pending') return true;
-    } catch (_) {}
-    return false;
-  }
-
-  function animateElement(el){
-    if (!el || el.nodeType !== 1 || seen.has(el) || !el.matches(selector)) return;
-    if (el.matches('canvas,video,audio,iframe,script,style') || el.closest('[data-motion-skip],.fv-stage')) return;
-    if (!isVisible(el)) return;
-    seen.add(el);
-    if (hasRunningAnimation(el)) return; /* 不覆盖组件自己正在播放的专属动画 */
-
-    var index = 0, parent = el.parentElement;
-    if (parent) {
-      var children = parent.children;
-      for (var i=0;i<children.length;i++) if (children[i] === el) { index = i; break; }
-    }
-    var delay = Math.min(index % 8, 7) * 24;
-    var duration = el.matches('.ui-view,.faq,.cp,.modal,.dialog,.popover,.panel,.tb-more-pop') ? 480 : 390;
-
-    if (typeof el.animate === 'function') {
-      var a;
-      try {
-        a = el.animate([
-          {opacity:0, translate:'0 12px', scale:'.985', filter:'blur(3px)'},
-          {opacity:1, translate:'0 -1px', scale:'1.002', filter:'blur(0px)', offset:.72},
-          {opacity:1, translate:'0 0', scale:'1', filter:'blur(0px)'}
-        ], {duration:duration, delay:delay, easing:'cubic-bezier(.34,1.28,.52,1)', fill:'both'});
-        a.onfinish = function(){ try { a.cancel(); } catch (_) {} };
-      } catch (_) { el.classList.add('st-motion-enter'); }
-    } else {
-      el.classList.add('st-motion-enter');
-      window.setTimeout(function(){ el.classList.remove('st-motion-enter'); }, duration + delay + 40);
-    }
-  }
-
-  function scan(root){
-    if (!root) return;
-    if (root.nodeType === 1) animateElement(root);
-    if (root.querySelectorAll) {
-      var nodes = root.querySelectorAll(selector);
-      for (var i=0;i<nodes.length;i++) animateElement(nodes[i]);
-    }
-  }
-
-  function enqueue(root){
-    if (!root || root.nodeType !== 1 || queuedSet.has(root)) return;
-    queuedSet.add(root); queued.push(root);
-    if (raf) return;
-    raf = window.requestAnimationFrame(function(){
-      raf = 0;
-      var batch = queued.splice(0, queued.length);
-      for (var i=0;i<batch.length;i++) { queuedSet.delete(batch[i]); scan(batch[i]); }
-    });
-  }
-
-  /* 首屏元素也做一次轻量错峰入场。 */
-  scan(document.body);
-
-  var observer = new MutationObserver(function(records){
-    for (var i=0;i<records.length;i++){
-      var r = records[i];
-      if (r.type === 'childList') {
-        for (var j=0;j<r.addedNodes.length;j++) enqueue(r.addedNodes[j]);
-      } else if (r.type === 'attributes') {
-        var target = r.target;
-        if (target && target.nodeType === 1 && (target.classList.contains('open') || target.classList.contains('show') || !target.hidden)) {
-          enqueue(target);
-        }
-      }
-    }
-  });
-  observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','hidden']});
-})();
-</script>
-
 </body>
 </html>
 #===DASHBOARD
@@ -15889,7 +15885,7 @@ body.sb-resizing-body,body.sb-resizing-body *{cursor:col-resize !important;-webk
 .sb-hint.kind-icons .sb-hint-ic,.sb-hint.kind-labels .sb-hint-ic{color:var(--ok,#10b981)}
 .sb-hint.kind-icons .sb-hint-bar::after,.sb-hint.kind-labels .sb-hint-bar::after{background:var(--ok,#10b981)}
 @keyframes sbHintPop{from{scale:.82}}
-@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.sidebar.sb-snap,.sidebar.sb-resizing.sb-snap{transition:none !important}.sidebar.sb-pop .sb-item svg,.sidebar.sb-pop .sb-mini-ico,.sidebar.sb-pop .sb-sub-ico,.sb-hint,.sb-hint-ic,.sb-resizer.flash::after{animation:none !important}}
+@media not all and (prefers-reduced-motion: reduce){.sidebar.sb-snap,.sidebar.sb-resizing.sb-snap{transition:none !important}.sidebar.sb-pop .sb-item svg,.sidebar.sb-pop .sb-mini-ico,.sidebar.sb-pop .sb-sub-ico,.sb-hint,.sb-hint-ic,.sb-resizer.flash::after{animation:none !important}}
 #navPlugins{flex-wrap:wrap}
 #navPlugins>span{white-space:nowrap;flex:0 1 auto}
 .sidebar.sb-compact .sb-brand{padding:18px 0 14px;justify-content:center}
@@ -16757,7 +16753,7 @@ html.store-detail-open #storeBackTop,html.store-detail-open #storeRecentToggle,h
 .cm-skel .sk-ico{width:36px;height:36px;border-radius:10px;flex:0 0 auto}
 .cm-skel .sk-line{height:11px;margin:7px 0}
 .cm-skel .sk-btn{width:96px;height:32px;border-radius:var(--radius-full)}
-@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.cm-skel .sk::after,.cm-in,.cm-spin{animation:none}}
+@media not all and (prefers-reduced-motion: reduce){.cm-skel .sk::after,.cm-in,.cm-spin{animation:none}}
 #wheelPage[hidden]{display:none!important}
 .wh-wrap{padding:24px 4px 40px;max-width:980px;margin:0 auto}
 .wh-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
@@ -17448,7 +17444,7 @@ body.dragging .qp-drop-hint{display:block}
 .card.is-reveal .card-sub{animation:cardUiIn .5s cubic-bezier(.2,.8,.2,1) .08s backwards}
 .card.is-reveal .card-price{animation:cardUiIn .5s cubic-bezier(.2,.8,.2,1) .14s backwards}
 .card.is-reveal .card-cta{animation:cardUiIn .5s cubic-bezier(.2,.8,.2,1) .2s backwards}
-@media (prefers-reduced-motion: reduce) and (min-width: 999999px){
+@media not all and (prefers-reduced-motion: reduce){
   .card.is-loading .card-img,.card.is-loading .card-title,.card.is-loading .card-sub,.card.is-loading .card-price,.card.is-loading .card-cta{animation:none}
   .card.is-reveal .card-badges,.card.is-reveal .card-wish,.card.is-reveal .card-sublen,.card.is-reveal .card-title,
   .card.is-reveal .card-sub,.card.is-reveal .card-price,.card.is-reveal .card-cta{animation:none}
@@ -17770,7 +17766,7 @@ body[data-fest="christmas"] .card:hover .card-cta:not(.owned){transform:translat
 body[data-fest="christmas"] .card-cta:not(.owned) svg{display:none}
 body[data-fest="christmas"] .card-cta:not(.owned)::before{content:'\1F381';display:inline-block;font-size:14px;line-height:1}
 body[data-fest="christmas"] .card:hover .card-cta:not(.owned)::before{animation:festWiggle .7s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce) and (min-width: 999999px){
+@media not all and (prefers-reduced-motion: reduce){
   body[data-fest] .card,body[data-fest] .card *,body[data-fest] .card::before,body[data-fest] .card-body::before,
   body[data-fest] .card-img::before,body[data-fest] .card-cta::before{animation:none!important}
 }
@@ -18801,7 +18797,7 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
 .gd-b{height:34px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:600;color:var(--text,#fff);background:var(--surface-2,rgba(255,255,255,.08));border:1px solid var(--border-2,rgba(255,255,255,.2));transition:filter .15s,transform .15s}
 .gd-b:hover{filter:brightness(1.15)}.gd-b:active{transform:scale(.97)}
 .gd-b.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#3b82f6),var(--accent-2,#60a5fa))}
-@media (prefers-reduced-motion: reduce) and (min-width: 999999px){.gd-spot,.gd-tip{transition:none !important;animation:none !important}}
+@media not all and (prefers-reduced-motion: reduce){.gd-spot,.gd-tip{transition:none !important;animation:none !important}}
 .plugin-guide{margin-top:16px;padding:22px 24px;background:var(--surface);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--border);border-radius:var(--radius-lg)}
 .plugin-guide[hidden]{display:none}
 .plugin-guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
@@ -20128,7 +20124,7 @@ var KERNELS = {
   floyd:    [[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]]
 };
 var MASK_SCALE = 0.5, MAX_BURSTS = 4, BURST_SECONDS = 1.2, HOLD = 1.6, INTRO_MS = 1100;
-var REDUCED = !!(window.matchMedia && false);
+var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 function dpr(){ return Math.min(window.devicePixelRatio || 1, 2); }
 
@@ -20958,7 +20954,7 @@ window.DitherVeilCards = { sync: sync, refresh: refresh, setEnabled: setEnabled,
 (function(){
 'use strict';
 
-var REDUCED = !!(window.matchMedia && false);
+var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 function dpr(){ return Math.min(window.devicePixelRatio || 1, 2); }
 function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
 
@@ -22676,7 +22672,7 @@ function AnimatedList(host, options){
   }
 
   /* ───── engine（原组件 useLayoutEffect 里的那一大段，逐行照搬）───── */
-  var reduced = !!(window.matchMedia && false);
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var springEase = (window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)')) ? SPRING : 'cubic-bezier(0.34, 1.4, 0.64, 1)';
   var transition = 'transform 620ms ' + springEase + ', opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease';
   var motion = { y: 0, h: 0, vy: 0, vh: 0, ty: 0, th: 0, ready: false };
@@ -31618,9 +31614,6 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   }
   raw.forEach(function(a){mkCountry(a[0],a[1],a[2],a[3],false);});
   countries.forEach(function(c){c.sh=buildShape(c.name);});
-  /* 轮廓面积固定，初始化时排序一次即可。 */
-  var shapedCountries=countries.filter(function(c){return !!c.sh;});
-  shapedCountries.sort(function(a,b){return b.sh.area-a.sh.area;});
   (function(){
     var T=T0+Math.floor(Math.random()*(T1-T0+1)),now=new Date(),w=countries.map(function(c){return c.base*dayF(c,now);}),ws=w.reduce(function(a,b){return a+b;},0),used=0,rem=[];
     countries.forEach(function(c,i){var e=w[i]/ws*T;c.count=Math.floor(e);used+=c.count;rem.push({i:i,f:e-c.count});});
@@ -31668,7 +31661,7 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   }
 
   /* ───────── 粒子：斐波那契球面均匀采样，陆地(含海岸加亮)沿真实经纬度保留，海洋仅留稀疏暗点 ───────── */
-  var N=9000,GA=Math.PI*(3-Math.sqrt(5)),PX=[],PY=[],PZ=[],PK=[],PS=[];
+  var N=15000,GA=Math.PI*(3-Math.sqrt(5)),PX=[],PY=[],PZ=[],PK=[],PS=[];
   for(var i=0;i<N;i++){
     var y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),th=GA*i,x=Math.cos(th)*rr,z=Math.sin(th)*rr;
     var lat=Math.asin(y)*180/Math.PI,lon=Math.atan2(x,z)*180/Math.PI;
@@ -31679,17 +31672,13 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     PX.push(x);PY.push(y);PZ.push(z);PK.push(kind);PS.push(Math.random()*6.283);
   }
   var PN=PX.length;
-  PX=Float32Array.from(PX);PY=Float32Array.from(PY);PZ=Float32Array.from(PZ);PK=Uint8Array.from(PK);PS=Float32Array.from(PS);
-  var PT=new Uint8Array(PN),TWINKLE=new Float32Array(256);
-  for(var ti=0;ti<256;ti++)TWINKLE[ti]=.5+.5*Math.sin(ti/256*6.28318530718);
-  for(var pi=0;pi<PN;pi++)PT[pi]=((PS[pi]/6.28318530718)*256)&255;
 
   /* ───────── 状态 ───────── */
   var canvas=document.getElementById('worldGlobeCanvas'),ctx=canvas.getContext('2d'),list=document.getElementById('worldCountryList'),tip=document.getElementById('worldCountryTip'),stage=canvas.parentElement,totalEl=document.getElementById('worldTotal');
   var W=900,H=560,rot=-1.2,tilt=.28,vel=0,dragging=false,lastX=0,lastY=0,downX=0,downY=0,moved=0,hoverIndex=-1,raf=0,frame=0,focus=null,touched=false,tot=S,langSeen=uiState.lang,timer=0,lastTick=Date.now(),listHover=false,lastSort=0;
   function geom(){var r=Math.min(W,H)*.42;return {r:r,cx:W/2,cy:H/2,sc:Math.max(.7,Math.min(1.45,r/300))};}
   function proj(v,g){var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),x=v.x*cr+v.z*sr,z0=v.z*cr-v.x*sr,y=v.y*ct-z0*st,z=v.y*st+z0*ct;return {x:g.cx+x*g.r,y:g.cy-y*g.r,z:z};}
-  function resize(){var dpr=Math.min(1.5,window.devicePixelRatio||1),rect=canvas.getBoundingClientRect();W=Math.max(300,rect.width);H=Math.max(300,rect.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function resize(){var dpr=Math.min(2,window.devicePixelRatio||1),rect=canvas.getBoundingClientRect();W=Math.max(300,rect.width);H=Math.max(300,rect.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
   function cname(c){var k='cn_'+c.code,tb=UI_T[uiState.lang],v=(tb&&tb[k])||UI_T.en[k];if(v)return v;if(c.dyn){var r=regionName(c.code);if(r)return r;}return c.name;}
 
   /* ───────── 绘制 ───────── */
@@ -31715,12 +31704,11 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.strokeStyle=rgba(acc,light?.35:.28);ctx.lineWidth=1;ctx.stroke();
     ctx.globalCompositeOperation=light?'source-over':'lighter';
     var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),spr=theme.sprite;
-    var twinkleStep=(Math.floor(t*85.4)&255);
     for(var i=0;i<PN;i++){
       var X=PX[i],Y=PY[i],Z=PZ[i],x=X*cr+Z*sr,z0=Z*cr-X*sr,yy=Y*ct-z0*st,z=Y*st+z0*ct,k=PK[i],d,a;
       if(z<0){if(k===0||light)continue;a=.07;d=2.4*sc;}
       else{
-        var tw=.8+.4*TWINKLE[(PT[i]+twinkleStep)&255];
+        var tw=1+.2*Math.sin(t*2.1+PS[i]);
         if(k===0){a=.10+.18*z;d=2.2*sc*tw;}
         else if(k===1){a=.30+.70*z;d=(3.3+1.5*z)*sc*tw;}
         else{a=.55+.45*z;d=(4.6+1.8*z)*sc*tw;}
@@ -31728,16 +31716,17 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
       ctx.globalAlpha=a;ctx.drawImage(spr,cx+x*R-d/2,cy-yy*R-d/2,d,d);
     }
     ctx.globalAlpha=1;
-    var vis=[];
+    var vis=[],shp=[];
     for(var j=0;j<countries.length;j++){
       var c=countries[j];c.ap+=((c.count>0?1:0)-c.ap)*.12;c.dr+=((c.radT||3)-c.dr)*.12;
-      if(c.ap<.03||c.sh)continue;
+      if(c.ap<.03)continue;
+      if(c.sh){shp.push(c);continue;}
       var q=proj(c.v,g);if(q.z>.02){q.c=c;vis.push(q);}
     }
-    /* 国家板块按预先排序的真实轮廓绘制，避免每帧创建/排序 shp 数组。 */
+    /* 国家板块：按真实轮廓填色（人数越多颜色越深/越亮），背面顶点压到球体边缘，面积大的先画、小国压在上面 */
+    shp.sort(function(a,b){return b.sh.area-a.sh.area;});
     ctx.globalCompositeOperation='source-over';ctx.lineJoin='round';
-    shapedCountries.forEach(function(c){
-      if(c.ap<.03)return;
+    shp.forEach(function(c){
       var path=new Path2D(),zb=-2,ri,r,k,m,X,Y,Z,x,z0,yy,z,l,first;
       for(ri=0;ri<c.sh.rings.length;ri++){
         r=c.sh.rings[ri];z0=r.cz*cr-r.cx*sr;z=r.cy*st+z0*ct;
@@ -32132,124 +32121,5 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   fit();setTimeout(fit,300);
 })();
 </script>
-<script>
-/* STARLINE Smooth Motion Queue
-   只处理新插入的可动画元素；不监听 class/style/hidden 变化，避免状态切换时反复扫描大 DOM。
-   每帧最多处理少量节点，使用 transform + opacity，避免 blur/filter 动画造成额外栅格化。 */
-(function starlineSmoothMotionQueue(){
-  'use strict';
-  if (!document.body || !window.MutationObserver) return;
-
-  var selector = [
-    'button:not(:disabled)', '[role="button"]:not([aria-disabled="true"])',
-    '[role="tab"]', '[role="menuitem"]', 'a[href]',
-    '.ui-view', '.ui-card', '.card', '.plugin-api-item', '.ui-heat-card',
-    '.ui-tl-day', '.ui-tl-box', '.faq', '.cp', '.ui-pop', '.iosp',
-    '.sl-dl-card', '.gd-tip', '.tb-more-pop', '.modal', '.dialog',
-    '.popover', '.panel', '.toast', '.renew-chip', '.lang-option',
-    '.ui-swatch', '.sb-item', '.ui-log-rail-item'
-  ].join(',');
-
-  var seen = new WeakSet();
-  var queued = new WeakSet();
-  var queue = [];
-  var raf = 0;
-  var MAX_QUEUE = 180;
-  var PER_FRAME = 12;
-  var MAX_FRAME_MS = 4;
-
-  function add(el){
-    if (!el || el.nodeType !== 1 || seen.has(el) || queued.has(el)) return;
-    if (queue.length >= MAX_QUEUE || !el.matches(selector)) return;
-    if (el.matches('canvas,video,audio,iframe,script,style') || el.closest('[data-motion-skip],.fv-stage')) return;
-    queued.add(el);
-    queue.push(el);
-  }
-
-  function collect(node){
-    if (!node || node.nodeType !== 1) return;
-    add(node);
-    if (queue.length >= MAX_QUEUE || !document.createTreeWalker) return;
-    var walker = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT);
-    var visited = 0, current;
-    while (queue.length < MAX_QUEUE && visited < 240 && (current = walker.nextNode())) {
-      add(current);
-      visited++;
-    }
-  }
-
-  function visibleEnough(el){
-    if (!el.isConnected || el.hidden || el.getAttribute('aria-hidden') === 'true') return false;
-    if (el.closest('[hidden],[data-motion-skip],.fv-stage')) return false;
-    return true;
-  }
-
-  function hasActiveMotion(el){
-    if (!el.getAnimations) return false;
-    try {
-      var animations = el.getAnimations({subtree:false});
-      for (var i = 0; i < animations.length; i++) {
-        if (animations[i].playState === 'running' || animations[i].playState === 'pending') return true;
-      }
-    } catch (_) {}
-    return false;
-  }
-
-  function animate(el, index){
-    if (!visibleEnough(el)) return;
-    if (hasActiveMotion(el)) return;
-    if (typeof el.animate !== 'function') {
-      el.classList.add('st-motion-enter');
-      window.setTimeout(function(){ el.classList.remove('st-motion-enter'); }, 420);
-      return;
-    }
-    var duration = el.matches('.ui-view,.faq,.cp,.modal,.dialog,.popover,.panel,.tb-more-pop') ? 340 : 280;
-    var animation;
-    try {
-      animation = el.animate([
-        { opacity: 0, transform: 'translate3d(0,9px,0) scale(.99)' },
-        { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }
-      ], {
-        duration: duration,
-        delay: Math.min(index, 5) * 14,
-        easing: 'cubic-bezier(.22,.82,.2,1)',
-        fill: 'both'
-      });
-      animation.onfinish = function(){ try { animation.cancel(); } catch (_) {} };
-    } catch (_) {}
-  }
-
-  function flush(){
-    raf = 0;
-    var start = performance.now();
-    var count = 0;
-    while (queue.length && count < PER_FRAME && performance.now() - start < MAX_FRAME_MS){
-      var el = queue.shift();
-      queued.delete(el);
-      if (!el || seen.has(el)) continue;
-      seen.add(el);
-      animate(el, count);
-      count++;
-    }
-    if (queue.length) raf = window.requestAnimationFrame(flush);
-  }
-
-  function enqueue(node){
-    collect(node);
-    if (queue.length && !raf) raf = window.requestAnimationFrame(flush);
-  }
-
-  var observer = new MutationObserver(function(records){
-    for (var i = 0; i < records.length; i++){
-      var added = records[i].addedNodes;
-      for (var j = 0; j < added.length; j++){
-        if (added[j].nodeType === 1) enqueue(added[j]);
-      }
-    }
-  });
-  observer.observe(document.body, { subtree:true, childList:true });
-})();
-</script>
-
 </body>
 </html>
