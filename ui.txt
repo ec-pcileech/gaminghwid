@@ -16591,7 +16591,9 @@ html.store-detail-open #storeBackTop,html.store-detail-open #storeRecentToggle,h
 /* 当前面板必须盖在另一张之上：两张面板同位置叠加，
    否则后一张的遮罩会把前一张的圆点等元素压住（看起来就像圆点消失）*/
 .hero-panel.on{z-index:2}
-.hero-panel.anim{transition:transform .48s cubic-bezier(.4,0,.2,1)}
+/* Banner 面板和圆点的选中态使用同一套位移变换参数。 */
+.hero{--hero-slide-duration:480ms;--hero-slide-ease:cubic-bezier(.4,0,.2,1)}
+.hero-panel.anim{transition:transform var(--hero-slide-duration) var(--hero-slide-ease)}
 /* 面板本身不吃点击，但图片和遮罩要能点进详情页 */
 .hero-panel .hero-overlay{pointer-events:auto;cursor:pointer}
 .hero-overlay{
@@ -16625,20 +16627,37 @@ html.store-detail-open #storeBackTop,html.store-detail-open #storeRecentToggle,h
 }
 .hero-meta{font-size:13px;color:rgba(255,255,255,.7);font-weight:500}
 .hero-actions{display:flex;gap:10px;flex-shrink:0;align-items:center;position:relative;z-index:4}
+/* 圆点靠左，计时条靠右，两者共用一条水平中心线；固定于 Banner 而非滑动面板。 */
+.hero-footer{
+  position:absolute;left:38px;right:38px;bottom:14px;height:8px;z-index:4;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  pointer-events:none;
+}
 .hero-nav{
-  position:absolute;left:38px;bottom:14px;z-index:3;
-  display:flex;align-items:center;gap:6px;
+  position:relative;display:flex;align-items:center;gap:6px;
+  flex:0 1 auto;min-width:0;padding:6px 0;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   pointer-events:auto;
 }
+.hero-nav::-webkit-scrollbar{display:none}
 .hero-dot{
-  width:8px;height:8px;border-radius:50%;
-  background:rgba(255,255,255,.35);
-  cursor:pointer;transition:all var(--tr);
-  border:none;padding:0;
+  position:relative;flex:0 0 auto;width:8px;height:8px;border-radius:var(--radius-full);
+  background:rgba(255,255,255,.35);cursor:pointer;border:none;padding:0;
+  transition:width var(--hero-slide-duration) var(--hero-slide-ease),
+             box-shadow var(--hero-slide-duration) var(--hero-slide-ease),background-color var(--tr);
 }
-/* 与圆点一样固定在轮播面板之外；进度走 transform，不受卡片滑动和 hover 过渡影响。 */
+.hero-dot::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(90deg,var(--accent),var(--accent-3));
+  opacity:0;pointer-events:none;
+  transition:opacity var(--hero-slide-duration) var(--hero-slide-ease);
+}
+.hero-dot:hover{background:rgba(255,255,255,.65)}
+.hero-dot.active{width:26px;box-shadow:0 0 12px var(--accent-glow)}
+.hero-dot.active::before{opacity:1}
+/* 短进度条：正常窗口长 120px，窄窗口等比收缩；始终与圆点垂直居中。 */
 .hero-progress{
-  position:absolute;left:38px;right:38px;bottom:5px;height:3px;z-index:4;
+  flex:0 0 auto;width:clamp(64px,16%,120px);height:4px;margin-left:auto;
   overflow:hidden;border-radius:var(--radius-full);
   background:rgba(255,255,255,.22);pointer-events:none;
   box-shadow:0 1px 5px rgba(0,0,0,.4);
@@ -16649,14 +16668,6 @@ html.store-detail-open #storeBackTop,html.store-detail-open #storeRecentToggle,h
   background:linear-gradient(90deg,var(--accent),var(--accent-3));
   transform:scaleX(0);transform-origin:left center;will-change:transform;
   transition:none;pointer-events:none;
-}
-.hero-dot:hover{background:rgba(255,255,255,.65)}
-.hero-dot.active{
-  width:26px;border-radius:var(--radius-full);
-  background:linear-gradient(90deg,var(--accent),var(--accent-3));
-
-
-  box-shadow:0 0 12px var(--accent-glow);
 }
 .hero-ctrl{
   position:absolute;top:50%;transform:translateY(-50%);
@@ -19253,10 +19264,11 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
         <button class="hero-ctrl next" data-nodrag onclick="heroNext(event)" title="Next game" data-ui-title="nextGame">
           <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
-        <!-- 圆点在面板之外：翻页时始终固定在左下角，不跟着滑走 -->
-        <div class="hero-nav" id="heroNav"></div>
-        <!-- 轮播计时条始终留在 Banner 底部，不与面板一起移动。 -->
-        <div class="hero-progress" id="heroProgress" aria-hidden="true" hidden><span class="hero-progress-fill" id="heroProgressFill"></span></div>
+        <!-- 圆点与进度条同一行，在面板之外，不会跟着轮播内容滑动。 -->
+        <div class="hero-footer">
+          <div class="hero-nav" id="heroNav"></div>
+          <div class="hero-progress" id="heroProgress" aria-hidden="true" hidden><span class="hero-progress-fill" id="heroProgressFill"></span></div>
+        </div>
       </div>
 
 
@@ -24275,8 +24287,7 @@ __UI_SCRIPT__
     /* 授权、语言、游戏目录等刷新可能正好发生在切换中；旧动画必须失效，不能再让旧定时器覆盖新内容。 */
     if (interrupted) {
       ++HERO_SLIDE_TK;
-      clearTimeout(HERO_SLIDE_TIMER);
-      HERO_SLIDE_TIMER = 0;
+      heroClearSlideEnd();
       HERO_ANIMATING = false;
       if (!orderChanged && HERO_TARGET >= 0 && HERO_TARGET < n) {
         HERO_POS = HERO_TARGET;
@@ -24308,9 +24319,18 @@ __UI_SCRIPT__
      上一张 → 整块向右移出、新的从左移入。动画结束后把内容并回一张面板，
      于是可以一直朝同一个方向循环，不会出现反向跳帧。
      圆点在面板之外（#heroNav），固定显示在左下角不跟着滑动。 */
-  var HERO_ANIM_MS = 480;          /* 与 .hero-panel.anim 的 transition 时长一致 */
+  var HERO_ANIM_MS = 480;          /* 与 --hero-slide-duration 的时长一致 */
   var HERO_SLIDE_TK = 0;
   var HERO_SLIDE_TIMER = 0;
+  var HERO_SLIDE_END_EL = null;
+  var HERO_SLIDE_END_FN = null;
+  function heroClearSlideEnd(){
+    clearTimeout(HERO_SLIDE_TIMER);
+    HERO_SLIDE_TIMER = 0;
+    if (HERO_SLIDE_END_EL && HERO_SLIDE_END_FN) HERO_SLIDE_END_EL.removeEventListener('transitionend', HERO_SLIDE_END_FN);
+    HERO_SLIDE_END_EL = null;
+    HERO_SLIDE_END_FN = null;
+  }
   var HERO_ANIMATING = false;
   var HERO_PENDING = -1;           /* 动画中收到的最后一个目标，落位后补做 */
   var HERO_PENDING_DIR = 0;
@@ -24427,7 +24447,7 @@ __UI_SCRIPT__
       if (!meta) continue;
       var cls = (j === HERO_POS) ? 'hero-dot active' : 'hero-dot';
       /* data-nodrag + stopPropagation：点圆点只切换 banner，不会跳进详情页 */
-      html += '<button type="button" class="' + cls + '" data-nodrag'
+      html += '<button type="button" class="' + cls + '" data-nodrag data-hero-index="' + j + '"'
             + ' onclick="event.stopPropagation();heroGo(' + j + ')"'
             + (j === HERO_POS ? ' aria-current="true"' : '')
             + ' title="' + uiEsc(meta.title || HERO_ORDER[j]) + '"></button>';
@@ -24437,14 +24457,25 @@ __UI_SCRIPT__
 
 
 
-  function heroRefreshDots(){
+  function heroRefreshDots(target){
     var nav = document.getElementById('heroNav');
     if (!nav) return;
-    var dots = nav.children;
+    var pos = typeof target === 'number' ? target : HERO_POS;
+    var dots = nav.children, selected = null;
     for (var k = 0; k < dots.length; k++){
-      dots[k].classList.toggle('active', k === HERO_POS);
-      if (k === HERO_POS) dots[k].setAttribute('aria-current', 'true');
-      else dots[k].removeAttribute('aria-current');
+      var active = Number(dots[k].getAttribute('data-hero-index')) === pos;
+      dots[k].classList.toggle('active', active);
+      if (active) {
+        dots[k].setAttribute('aria-current', 'true');
+        selected = dots[k];
+      } else dots[k].removeAttribute('aria-current');
+    }
+    /* 极多精选时允许左侧圆点滚动，保证变长的选中圆点可见；
+       常规数量不触发滚动，也不会移动右侧计时条。 */
+    if (selected && nav.scrollWidth > nav.clientWidth) {
+      var left = selected.offsetLeft, right = left + 26;
+      if (left < nav.scrollLeft) nav.scrollLeft = left;
+      else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = right - nav.clientWidth;
     }
   }
 
@@ -24475,7 +24506,7 @@ __UI_SCRIPT__
     heroPlace(cur, 0);
     heroPlace(other, 0);
     HERO_ANIMATING = false;
-    HERO_SLIDE_TIMER = 0;
+    heroClearSlideEnd();
     HERO_TARGET = -1;
     HERO_POS = target;
     HERO_GAME = HERO_ORDER[target];
@@ -24530,19 +24561,31 @@ __UI_SCRIPT__
 
 
     var tk = ++HERO_SLIDE_TK;
+    heroClearSlideEnd();
+    function finish(){
+      if (tk !== HERO_SLIDE_TK || !HERO_ANIMATING) return;
+      heroSlideSettle(target, (HERO_PANEL_IDX + 1) % 2);
+    }
+    /* 后台或禁用动画时 transitionend 可能不触发，保留安全兜底。 */
+    HERO_SLIDE_TIMER = setTimeout(finish, HERO_ANIM_MS + 90);
     requestAnimationFrame(function(){
-      if (tk !== HERO_SLIDE_TK) return;
+      if (tk !== HERO_SLIDE_TK || !HERO_ANIMATING) return;
+      /* 先提交两块面板的初始位移，让本帧的 transition 有正确的起点。 */
+      void other.offsetWidth;
       cur.classList.add('anim');
       other.classList.add('anim');
+      HERO_SLIDE_END_EL = other;
+      HERO_SLIDE_END_FN = function(e){
+        if (e.target === other && e.propertyName === 'transform') finish();
+      };
+      other.addEventListener('transitionend', HERO_SLIDE_END_FN);
       cur.style.transform   = 'translateX(' + (-sgn * w) + 'px)';
       other.style.transform = 'translateX(0px)';
+      /* 两个圆点扩张/收缩、主题色淡变与 Banner 同一帧开始，同一时长结束。 */
+      heroRefreshDots(target);
+      clearTimeout(HERO_SLIDE_TIMER);
+      HERO_SLIDE_TIMER = setTimeout(finish, HERO_ANIM_MS + 90);
     });
-
-    clearTimeout(HERO_SLIDE_TIMER);
-    HERO_SLIDE_TIMER = setTimeout(function(){
-      if (tk !== HERO_SLIDE_TK) return;
-      heroSlideSettle(target, (HERO_PANEL_IDX + 1) % 2);
-    }, HERO_ANIM_MS + 90);
   }
 
   /* 自动轮播 / 圆点直达：按距离选方向，保证动画方向合理 */
