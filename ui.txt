@@ -4102,7 +4102,8 @@ function uiAddT(dict){
   });
 }
 uiAddT({
-  heroPausedHover: ["Carousel paused — move away to resume","轮播已暂停，移开鼠标后继续","Слайд-шоу приостановлено — отведите курсор для продолжения","Karussell pausiert — Maus wegbewegen zum Fortsetzen","スライドショーを一時停止中 — カーソルを外すと再開","Carrusel en pausa — aleja el cursor para continuar","Slayt gösterisi duraklatıldı — devam etmek için imleci uzaklaştırın","Carrossel pausado — afaste o cursor para continuar"],
+  heroPause: ["Pause carousel","暂停轮播","Приостановить карусель","Karussell pausieren","カルーセルを一時停止","Pausar carrusel","Slayt gösterisini duraklat","Pausar carrossel"],
+  heroResume: ["Resume carousel","继续轮播","Возобновить карусель","Karussell fortsetzen","カルーセルを再開","Reanudar carrusel","Slayt gösterisini sürdür","Retomar carrossel"],
   ccToastOn:  ["Close prompt turned on","已开启关闭提示","Подтверждение закрытия включено","Hinweis beim Schließen aktiviert","終了時の確認をオンにしました","Aviso al cerrar activado","Kapatma uyarısı açıldı","Aviso ao fechar ativado"],
   ccToastOff: ["Close prompt turned off","已关闭关闭提示","Подтверждение закрытия выключено","Hinweis beim Schließen deaktiviert","終了時の確認をオフにしました","Aviso al cerrar desactivado","Kapatma uyarısı kapatıldı","Aviso ao fechar desativado"]
 });
@@ -16663,16 +16664,22 @@ html.store-detail-open #storeBackTop,html.store-detail-open #storeRecentToggle,h
 }
 .hero-timing[hidden]{display:none}
 .hero-pause-indicator{
-  flex:0 0 20px;width:20px;height:20px;border-radius:50%;
+  appearance:none;-webkit-appearance:none;
+  flex:0 0 20px;width:20px;height:20px;padding:0;border-radius:50%;
   display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.48);
-  border:1px solid rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.2);font:inherit;cursor:pointer;
   opacity:0;visibility:hidden;transform:scale(.88);pointer-events:none;
-  transition:opacity .18s ease,visibility .18s ease,transform .18s ease;
+  transition:opacity .18s ease,visibility .18s ease,transform .18s ease,background-color .18s ease,border-color .18s ease;
 }
 .hero-pause-indicator.show{
   opacity:1;visibility:visible;transform:none;pointer-events:auto;
 }
+.hero-pause-indicator:hover{background:rgba(0,0,0,.76);border-color:rgba(255,255,255,.42)}
+.hero-pause-indicator:focus-visible{outline:2px solid var(--accent-3);outline-offset:3px}
 .hero-pause-indicator svg{width:12px;height:12px;fill:currentColor;pointer-events:none}
+.hero-pause-indicator .hero-icon-play{display:none}
+.hero-pause-indicator.is-paused .hero-icon-pause{display:none}
+.hero-pause-indicator.is-paused .hero-icon-play{display:block}
 /* 短进度条：正常窗口长 120px，窄窗口等比收缩；始终与圆点垂直居中。 */
 .hero-progress{
   flex:1 1 auto;min-width:0;height:4px;
@@ -19285,9 +19292,12 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
         <div class="hero-footer">
           <div class="hero-nav" id="heroNav"></div>
           <div class="hero-timing" id="heroTiming" hidden>
-            <span class="hero-pause-indicator" id="heroPauseIndicator" role="img" aria-hidden="true" aria-label="Carousel paused — move away to resume" title="Carousel paused — move away to resume" data-ui-title="heroPausedHover" data-nodrag onclick="event.stopPropagation()">
-              <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx="1"/><rect x="7.2" y="1.5" width="2.8" height="9" rx="1"/></svg>
-            </span>
+            <button type="button" class="hero-pause-indicator" id="heroPauseIndicator" data-nodrag
+              aria-hidden="true" aria-pressed="false" aria-label="Pause carousel" title="Pause carousel"
+              data-ui-title="heroPause" onclick="heroToggleAutoplay(event)">
+              <svg class="hero-icon-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx="1"/><rect x="7.2" y="1.5" width="2.8" height="9" rx="1"/></svg>
+              <svg class="hero-icon-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.7a.8.8 0 0 1 1.2-.7l6.2 4.2a1 1 0 0 1 0 1.6l-6.2 4.2A.8.8 0 0 1 3 10.3z"/></svg>
+            </button>
             <div class="hero-progress" id="heroProgress" aria-hidden="true" hidden><span class="hero-progress-fill" id="heroProgressFill"></span></div>
           </div>
         </div>
@@ -24361,7 +24371,9 @@ __UI_SCRIPT__
   var HERO_CLOCK_STARTED = false;
   var HERO_CLOCK_AT = null;        /* 本次继续计时的时间点；null = 暂停 */
   var HERO_ELAPSED = 0;            /* 已经播放的毫秒数（暂停期间不增长） */
-  var HERO_HOVERED = false;
+  var HERO_HOVERED = false;        /* 悬停时冻结进度；显式点击播放可覆盖当前悬停冻结 */
+  var HERO_HOVER_RESUME = false;   /* 用户在悬停状态下点播放后，允许继续播放直到指针离开 */
+  var HERO_USER_PAUSED = false;    /* 用户手动暂停：离开 Banner 后仍保持暂停 */
   var HERO_CLOCK_ORDER = '';
   var HERO_CLOCK_GAME = '';
 
@@ -24630,11 +24642,12 @@ __UI_SCRIPT__
   });
 
   /* 10 秒轮播时钟：进度和自动切换始终取自同一份剩余时间，避免进度条与轮播不同步。
-     暂停时取消 rAF 并保存累计时间；恢复时从原进度继续，不另建 interval，也不补播后台积压的切换。 */
+     悬停冻结可在离开时恢复；手动暂停则跨越悬停/离开持续生效，点击继续后从原进度恢复。 */
   function heroClockCanRun(){
     var page = document.getElementById('storePage'), hero = document.getElementById('hero');
     var detail = document.getElementById('detail');
-    return HERO_CLOCK_STARTED && heroN() > 1 && !HERO_HOVERED && !document.hidden &&
+    return HERO_CLOCK_STARTED && heroN() > 1 && !HERO_USER_PAUSED &&
+      (!HERO_HOVERED || HERO_HOVER_RESUME) && !document.hidden &&
       !!page && !page.hidden && !!hero && !hero.hidden &&
       !(detail && detail.classList.contains('open'));
   }
@@ -24644,17 +24657,30 @@ __UI_SCRIPT__
     if (timing && timing.hidden !== !available) timing.hidden = !available;
     if (!icon) return;
     var show = HERO_CLOCK_STARTED && available && HERO_HOVERED && !document.hidden;
-    if (icon.classList.contains('show') !== show) {
-      icon.classList.toggle('show', show);
-      icon.setAttribute('aria-hidden', show ? 'false' : 'true');
+    var labelKey = HERO_USER_PAUSED ? 'heroResume' : 'heroPause';
+    var label = uiT(labelKey);
+    icon.classList.toggle('show', show);
+    icon.classList.toggle('is-paused', HERO_USER_PAUSED);
+    icon.setAttribute('aria-hidden', show ? 'false' : 'true');
+    icon.setAttribute('aria-pressed', HERO_USER_PAUSED ? 'true' : 'false');
+    if (icon.getAttribute('data-ui-title') !== labelKey) icon.setAttribute('data-ui-title', labelKey);
+    if (icon.getAttribute('aria-label') !== label) icon.setAttribute('aria-label', label);
+    if (icon.getAttribute('title') !== label) icon.setAttribute('title', label);
+  }
+
+  /* 控制按钮是持久化的暂停/继续开关；暂停后即使移开鼠标也不会自动恢复。
+     继续时保留当前进度，并允许在当前悬停状态下立即恢复计时。 */
+  function heroToggleAutoplay(ev){
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    if (heroN() < 2) return;
+    if (HERO_USER_PAUSED) {
+      HERO_USER_PAUSED = false;
+      HERO_HOVER_RESUME = HERO_HOVERED;
+    } else {
+      HERO_USER_PAUSED = true;
+      HERO_HOVER_RESUME = false;
     }
-    if (show) {
-      var label = uiT('heroPausedHover');
-      if (icon.getAttribute('aria-label') !== label) {
-        icon.setAttribute('aria-label', label);
-        icon.setAttribute('title', label);
-      }
-    }
+    heroClockSync();
   }
   function heroClockPaint(){
     var track = document.getElementById('heroProgress'), fill = document.getElementById('heroProgressFill');
@@ -24711,15 +24737,18 @@ __UI_SCRIPT__
       hero.addEventListener('pointerenter', function(e){
         if (e.pointerType === 'touch') return;
         HERO_HOVERED = true;
+        HERO_HOVER_RESUME = false;
         heroClockSync();
       });
       hero.addEventListener('pointerleave', function(e){
         if (e.pointerType === 'touch') return;
         HERO_HOVERED = false;
+        HERO_HOVER_RESUME = false;
         heroClockSync();
       });
       function syncVisibility(){
         HERO_HOVERED = !document.hidden && !page.hidden && hero.matches(':hover');
+        HERO_HOVER_RESUME = false;
         heroClockSync();
       }
       document.addEventListener('visibilitychange', syncVisibility);
