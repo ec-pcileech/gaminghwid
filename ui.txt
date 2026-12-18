@@ -16521,6 +16521,15 @@ html.store-detail-open #storeBackTop,html.store-detail-open #storeRecentToggle,h
 .store-recent-clear:hover{color:var(--accent);background:var(--accent-soft)}
 .store-recent-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:10px;background:transparent;color:var(--text-1);text-align:left;cursor:pointer}
 .store-recent-item:hover{background:var(--surface-2)}
+/* Popup 呼出时，最近浏览游戏从上到下依次淡入、轻微上滑及缩放；关闭后取消动画。 */
+#storeRecentPanel.open .store-recent-item.recent-enter{
+  animation:storeRecentItemIn .32s cubic-bezier(.2,.8,.2,1) backwards;
+  animation-delay:calc(40ms + var(--recent-i,0) * 36ms);
+}
+@keyframes storeRecentItemIn{
+  from{opacity:0;transform:translateY(9px) scale(.98)}
+  to{opacity:1;transform:none}
+}
 .store-recent-thumb{width:48px;height:32px;flex:none;object-fit:cover;border-radius:6px;background:var(--surface-3)}
 .store-recent-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:650}
 .store-recent-empty{padding:16px 8px;color:var(--text-3);font-size:12px;text-align:center}
@@ -31513,7 +31522,7 @@ __UI_SCRIPT__
   });
 
   /* 最近浏览：保留最近 8 款，只存游戏 ID，不存账号或个人信息 */
-  var recentKey='starline.store.recentGames',recentGames=[];
+  var recentKey='starline.store.recentGames',recentGames=[],recentRenderedHtml=null;
   try{var saved=JSON.parse(localStorage.getItem(recentKey)||'[]');if(Array.isArray(saved))recentGames=saved.filter(function(id){return typeof id==='string'&&id;}).slice(0,8);}catch(e){}
   function gameMeta(id){try{return typeof GAMES!=='undefined'?GAMES[id]:null;}catch(e){return null;}}
   function storeRecentRemember(id){
@@ -31521,17 +31530,26 @@ __UI_SCRIPT__
     try{localStorage.setItem(recentKey,JSON.stringify(recentGames));}catch(e){}
     renderRecent();updateButton();
   }
-  function renderRecent(){
-    if(!listNode)return;var valid=recentGames.filter(function(id){return !!gameMeta(id);});recentGames=valid.slice(0,8);
-    if(!valid.length){listNode.innerHTML='<div class="store-recent-empty">'+escapeHtml(tr('storeRecentEmpty','No recently viewed games yet'))+'</div>';return;}
-    listNode.innerHTML=valid.map(function(id){var m=gameMeta(id)||{},name=String(m.title||id),img=String(m.poster||m.img||'');
-      return '<button class="store-recent-item" type="button" data-recent-game="'+escapeHtml(id)+'"><img class="store-recent-thumb" src="'+escapeHtml(img)+'" alt="" loading="lazy"><span class="store-recent-name">'+escapeHtml(name)+'</span></button>';
-    }).join('');
+  function renderRecent(animate){
+    if(!listNode)return;var valid=recentGames.filter(function(id){return !!gameMeta(id);}).slice(0,8);recentGames=valid;
+    var html=valid.length?valid.map(function(id,i){var m=gameMeta(id)||{},name=String(m.title||id),img=String(m.poster||m.img||'');
+      return '<button class="store-recent-item" type="button" style="--recent-i:'+i+'" data-recent-game="'+escapeHtml(id)+'"><img class="store-recent-thumb" src="'+escapeHtml(img)+'" alt="" loading="lazy"><span class="store-recent-name">'+escapeHtml(name)+'</span></button>';
+    }).join(''):'<div class="store-recent-empty">'+escapeHtml(tr('storeRecentEmpty','No recently viewed games yet'))+'</div>';
+    /* 只有呼出 Popup 才强制重建并播放整组入场动画。
+       hover/focus 刷新文案时内容未变就保留现有节点，避免动画重复或中断。 */
+    if(!animate&&html===recentRenderedHtml)return;
+    listNode.innerHTML=html;recentRenderedHtml=html;
+    if(animate)listNode.querySelectorAll('.store-recent-item').forEach(function(item){item.classList.add('recent-enter');});
   }
   function escapeHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function closeRecent(){if(!panel||!recentBtn)return;panel.classList.remove('open');panel.setAttribute('aria-hidden','true');recentBtn.setAttribute('aria-expanded','false');}
   if(recentBtn&&panel){
-    recentBtn.addEventListener('click',function(e){e.stopPropagation();var open=!panel.classList.contains('open');panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',open?'false':'true');recentBtn.setAttribute('aria-expanded',open?'true':'false');if(open)renderRecent();});
+    recentBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(panel.classList.contains('open')){closeRecent();return;}
+      renderRecent(true); /* 先准备好带 stagger 的游戏条目，再与弹窗一起开始动画 */
+      panel.classList.add('open');panel.setAttribute('aria-hidden','false');recentBtn.setAttribute('aria-expanded','true');
+    });
     listNode.addEventListener('click',function(e){var item=e.target.closest('[data-recent-game]');if(!item)return;var id=item.getAttribute('data-recent-game');closeRecent();if(typeof openDetail==='function')openDetail(id);});
     clearBtn.addEventListener('click',function(){recentGames=[];try{localStorage.removeItem(recentKey);}catch(e){}renderRecent();closeRecent();updateButton();});
     document.addEventListener('pointerdown',function(e){if(panel.classList.contains('open')&&!panel.contains(e.target)&&e.target!==recentBtn&&!recentBtn.contains(e.target))closeRecent();});
