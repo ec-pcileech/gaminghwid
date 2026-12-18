@@ -18350,6 +18350,10 @@ button.detail-pill:hover{border-color:var(--border-3,var(--accent-2));background
 #revList.rev-list-loading{display:grid;gap:12px}
 .rev-skeleton{position:relative;overflow:hidden;min-height:142px;opacity:0;transform:translateY(8px);animation:revSkeletonIn .38s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--rev-i,0) * 65ms)}
 .rev-skeleton::after{content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-120%);background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.075) 48%,transparent 70%);animation:revSkeletonShimmer 1.35s ease-in-out infinite;animation-delay:calc(var(--rev-i,0) * 90ms)}
+.rev-more-skeleton{min-height:142px;animation:revSkeletonIn .32s cubic-bezier(.2,.8,.2,1) both}
+.rev-more-wrap button:disabled{opacity:.65;pointer-events:none}
+.rev-more-wrap button.is-loading svg{animation:revMoreSpin .9s linear infinite}
+@keyframes revMoreSpin{to{transform:rotate(180deg)}}
 .rev-skel-stars,.rev-skel-line,.rev-skel-avatar,.rev-skel-author i{display:block;background:var(--surface-3,rgba(255,255,255,.09));border-radius:8px}
 .rev-skel-stars{width:88px;height:13px;margin-bottom:17px}
 .rev-skel-line{width:62%;height:10px;margin:9px 0}
@@ -25379,6 +25383,29 @@ __UI_SCRIPT__
   var REV_FIRST = 3;         /* 首屏只显示 3 条 */
   var REV_STEP  = 6;         /* 每点一次「加载更多」再多 6 条（两行），要再点一次才继续 */
   var REV_LIMIT = 3;         /* 当前显示条数 */
+  var REV_MORE_BUSY = false;
+  var REV_MORE_TIMER = null;
+
+  function reviewCardHTML(r, i){
+    r = r || {};
+    var rating = parseInt(r.rating, 10);
+    if (!isFinite(rating) || rating < 1) rating = 5;
+    if (rating > 5) rating = 5;
+    var stars = '';
+    for (var s = 1; s <= 5; s++) stars += (s <= rating) ? '★' : '☆';
+    var name = String(r.username || '');
+    var initial = (name.replace(/^\s+/, '').charAt(0) || '?').toUpperCase();
+    var color = String(r.avatar || '');
+    if (!/^#[0-9a-fA-F]{3,8}$/.test(color)) color = '#e8375a';
+    return '<div class="rev-card" style="--rev-i:' + i + '">' 
+      + '<div class="rev-stars-line">' + stars + '</div>'
+      + '<div class="rev-text">“' + uiEsc(String(r.content || '')) + '”</div>'
+      + '<div class="rev-author">'
+      +   '<div class="rev-avatar" style="background:' + color + '">' + uiEsc(initial) + '</div>'
+      +   '<div><div class="rev-name">' + uiEsc(name) + '</div>'
+      +   '<div class="rev-meta">' + uiEsc(String(r.date || '')) + '</div></div>'
+      + '</div></div>';
+  }
 
   function renderReviews(){
     var box = document.getElementById('revList');
@@ -25409,34 +25436,59 @@ __UI_SCRIPT__
 
     var n = Math.min(list.length, REV_LIMIT);
     var html = '';
-    for (var i = 0; i < n; i++) {
-      var r = list[i] || {};
-      var rating = parseInt(r.rating, 10);
-      if (!isFinite(rating) || rating < 1) rating = 5;
-      if (rating > 5) rating = 5;
-      var stars = '';
-      for (var s = 1; s <= 5; s++) { stars += (s <= rating) ? '★' : '☆'; }
-      var name = String(r.username || '');
-      var initial = (name.replace(/^\s+/, '').charAt(0) || '?').toUpperCase();
-      var color = String(r.avatar || '');
-      if (!/^#[0-9a-fA-F]{3,8}$/.test(color)) color = '#e8375a';
-      html += '<div class="rev-card" style="--rev-i:' + i + '">'
-        + '<div class="rev-stars-line">' + stars + '</div>'
-        + '<div class="rev-text">“' + uiEsc(String(r.content || '')) + '”</div>'
-        + '<div class="rev-author">'
-        +   '<div class="rev-avatar" style="background:' + color + '">' + uiEsc(initial) + '</div>'
-        +   '<div><div class="rev-name">' + uiEsc(name) + '</div>'
-        +   '<div class="rev-meta">' + uiEsc(String(r.date || '')) + '</div></div>'
-        + '</div></div>';
-    }
+    for (var i = 0; i < n; i++) html += reviewCardHTML(list[i], i);
     box.innerHTML = html;
     if (more) more.hidden = (list.length <= n);      /* 全显示完了就收起按钮 */
   }
 
-  /* 加载更多：一次多两行（6 条），加载完还想看就再点一次 */
+  /* 增量加载：保留旧卡片，只在末尾显示骨架，完成后替换为新评论 */
   function loadMoreReviews(){
-    REV_LIMIT += REV_STEP;
-    renderReviews();
+    if (REV_MORE_BUSY || REV_LOADING) return;
+    var box = document.getElementById('revList');
+    var more = document.getElementById('revMoreWrap');
+    var list = REVIEWS || [];
+    var start = Math.min(REV_LIMIT, list.length);
+    var end = Math.min(start + REV_STEP, list.length);
+    var count = end - start;
+    if (!box || count <= 0) { if (more) more.hidden = true; return; }
+
+    REV_MORE_BUSY = true;
+    if (more) {
+      var button = more.querySelector('button');
+      if (button) { button.disabled = true; button.classList.add('is-loading'); }
+    }
+
+    var skeletonHTML = '';
+    for (var i = 0; i < count; i++) {
+      skeletonHTML += '<div class="rev-card rev-skeleton rev-more-skeleton" data-rev-skeleton="' + i + '" aria-hidden="true">'
+        + '<div class="rev-skel-stars"></div><div class="rev-skel-line wide"></div><div class="rev-skel-line"></div>'
+        + '<div class="rev-author"><div class="rev-skel-avatar"></div><div class="rev-skel-author"><i></i><i></i></div></div></div>';
+    }
+    box.insertAdjacentHTML('beforeend', skeletonHTML);
+
+    /* 轻微停留让骨架动画可见；不发起网络请求，也不重绘已显示的评论 */
+    REV_MORE_TIMER = setTimeout(function(){
+      var fragment = document.createElement('div');
+      fragment.innerHTML = list.slice(start, end).map(function(r, offset){
+        return reviewCardHTML(r, start + offset);
+      }).join('');
+      var skeletons = box.querySelectorAll('.rev-more-skeleton');
+      var cards = fragment.children;
+      for (var j = 0; j < cards.length; j++) {
+        if (skeletons[j] && skeletons[j].parentNode === box) box.replaceChild(cards[j], skeletons[j]);
+        else box.appendChild(cards[j]);
+      }
+      /* 清理可能因数据变化而多出的占位节点 */
+      box.querySelectorAll('.rev-more-skeleton').forEach(function(node){ node.remove(); });
+      REV_LIMIT = end;
+      REV_MORE_BUSY = false;
+      REV_MORE_TIMER = null;
+      if (more) {
+        more.hidden = (REV_LIMIT >= list.length);
+        var button = more.querySelector('button');
+        if (button) { button.disabled = false; button.classList.remove('is-loading'); }
+      }
+    }, 620);
   }
 
   /* 详情页每次打开都刷一次；宿主那边有 120 秒缓存，不会每次都跑网络 */
@@ -28715,6 +28767,8 @@ __UI_SCRIPT__
         var rv = JSON.parse(msg.slice(12));
         REVIEWS = (rv && rv.reviews) || [];
       } catch (err) { REVIEWS = []; }
+      if (REV_MORE_TIMER) { clearTimeout(REV_MORE_TIMER); REV_MORE_TIMER = null; }
+      REV_MORE_BUSY = false;
       REV_LIMIT = REV_FIRST;        /* 新数据回来：回到首屏 3 条 */
       REV_LOADING = false;
       renderReviews();
