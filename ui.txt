@@ -1,5 +1,5 @@
 #STARLINE-UI 1
-#VERSION 2026-12-08
+#VERSION 2026-12-18
 #===THEME_CSS
 
 :root{
@@ -2769,7 +2769,49 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.8', date:'2026-12-08', tag:'latest',
+  { v:'3.2.9', date:'2026-12-18', tag:'latest',
+    en:[
+      'Added a sorting popup to the game store for both card and list views: default order, name A–Z, name Z–A and subscribed first (soonest expiry first).',
+      'Games now glide from their old positions to their new positions with a soft spring animation when you change the sort order, without rebuilding their covers.',
+      'The selected sort order is remembered across card/list switches and app reloads; use default order to keep manual drag reordering.'
+    ],
+    zh:[
+      '游戏商店的卡片和列表新增图标排序弹窗：默认顺序、名称 A→Z、名称 Z→A、已订阅优先（快到期的排在前面）。',
+      '切换排序时，游戏卡片和列表行会带着轻微回弹从原位置滑到新位置，无需重新加载封面。',
+      '卡片/列表切换及重新启动后会记住排序方式；选择默认顺序即可继续手动拖动排序。'
+    ],
+    ru:[
+      'В магазине появился выбор сортировки для карточек и списка: по умолчанию, по названию A–Z и Z–A, сначала с подпиской (ближайшее окончание первым).',
+      'При смене сортировки игры плавно перемещаются на новые места с лёгким отскоком, без повторной загрузки обложек.',
+      'Выбранная сортировка сохраняется при смене вида и перезапуске. Для ручного перетаскивания выберите порядок по умолчанию.'
+    ],
+    de:[
+      'Neues Sortiermenü für Karten und Listen im Store: Standard, Name A–Z, Name Z–A und Abonnierte zuerst (kürzeste Restlaufzeit zuerst).',
+      'Spiele gleiten beim Sortieren mit sanftem Nachfedern an ihre neuen Positionen, ohne die Cover neu zu laden.',
+      'Die Sortierung bleibt beim Ansichtswechsel und Neustart erhalten; manuelles Verschieben ist in der Standardreihenfolge möglich.'
+    ],
+    ja:[
+      'ストアのカード表示・リスト表示にソートメニューを追加：デフォルト順、名前 A→Z・Z→A、購読中を先頭に（期限が近い順）。',
+      '並べ替えるとゲームがカバーを再読み込みせず、軽く弾むアニメーションで新しい位置へ移動します。',
+      '表示切替や再起動後もソート順を記憶します。手動でドラッグして並べ替えるにはデフォルト順を選びます。'
+    ],
+    es:[
+      'Nuevo menú de orden para las tarjetas y la lista de la tienda: predeterminado, nombre A–Z, nombre Z–A y suscritos primero (los que vencen antes).',
+      'Al cambiar el orden, los juegos se deslizan a su nueva posición con un pequeño rebote, sin volver a cargar las portadas.',
+      'El orden se guarda al cambiar de vista o reiniciar; usa el orden predeterminado para reordenar arrastrando.'
+    ],
+    tr:[
+      'Mağazada kart ve liste görünümleri için sıralama menüsü: varsayılan, ad A–Z, ad Z–A ve aboneler önce (süresi yakında dolanlar önce).',
+      'Sıralama değiştiğinde oyunlar kapakları yeniden yüklemeden hafif bir sekmeyle yeni konumlarına kayar.',
+      'Sıralama görünüm değişiminde ve yeniden başlatmada hatırlanır; elle sürükleyip sıralamak için varsayılan sırayı seçin.'
+    ],
+    pt:[
+      'Novo menu de ordenação para cartões e lista da loja: padrão, nome A–Z, nome Z–A e assinados primeiro (os que expiram mais cedo).',
+      'Ao mudar a ordem, os jogos deslizam suavemente para as novas posições com um pequeno ressalto, sem recarregar as capas.',
+      'A ordenação é guardada ao trocar de vista ou reiniciar; use a ordem padrão para reorganizar por arrasto.'
+    ]
+  },
+  { v:'3.2.8', date:'2026-12-08',
     en:[
       'Buttons, switches, menus, tabs, cards and lists now move smoothly when you hover, press or open them, instead of changing in a single frame.',
       'Pages slide in gently when you switch between them, and drop-down lists open item by item.',
@@ -6171,6 +6213,8 @@ uiAddT({
   renewPlanLabel: ['Plan', '套餐', 'Тариф', 'Tarif', 'プラン', 'Plan', 'Plan', 'Plano'],
   renewGames:     ['Games', '游戏', 'Игры', 'Spiele', 'ゲーム', 'Juegos', 'Oyunlar', 'Jogos'],
   renewTotal:     ['Total', '合计', 'Итого', 'Gesamt', '合計', 'Total', 'Toplam', 'Total'],
+  storeSort: ['Sort games', '游戏排序', 'Сортировка игр', 'Spiele sortieren', 'ゲームを並べ替え', 'Ordenar juegos', 'Oyunları sırala', 'Ordenar jogos'],
+  storeSortManual: ['Use default order to drag and reorder', '使用默认顺序可拖动排序', 'Для перетаскивания выберите порядок по умолчанию', 'Zum Verschieben Standardreihenfolge wählen', '手動で並べ替えるにはデフォルト順を選択', 'Usa el orden predeterminado para arrastrar', 'Sürüklemek için varsayılan sırayı seçin', 'Use a ordem padrão para arrastar'],
   renewSortDefault: ['Default order', '默认顺序', 'По умолчанию', 'Standardreihenfolge', 'デフォルト順', 'Orden predeterminado', 'Varsayılan sıra', 'Ordem padrão'],
   renewSortAz:      ['Name A \u2192 Z', '名称 A \u2192 Z', 'Название A \u2192 Z', 'Name A \u2192 Z', '名前 A \u2192 Z', 'Nombre A \u2192 Z', 'Ad A \u2192 Z', 'Nome A \u2192 Z'],
   renewSortZa:      ['Name Z \u2192 A', '名称 Z \u2192 A', 'Название Z \u2192 A', 'Name Z \u2192 A', '名前 Z \u2192 A', 'Nombre Z \u2192 A', 'Ad Z \u2192 A', 'Nome Z \u2192 A'],
@@ -17106,6 +17150,23 @@ body.dragging .qp-drop-hint{display:block}
 .genre-pop button.active .tick{opacity:1}
 .genre-pop .genre-sep{height:1px;margin:5px 4px;background:var(--border)}
 .genre-pop .genre-none{padding:8px 10px;font-size:12px;color:var(--text-3)}
+/* 游戏排序：跟类型筛选共用圆形图标按钮及弹层的配色、圆角与阴影。 */
+#storeSortWrap.sort-open{z-index:45}
+#storeSortBtn.open{color:var(--accent-2);border-color:var(--accent)}
+#storeSortBtn.active.open{color:#fff}
+.store-sort-pop{width:max-content;min-width:184px;max-height:none;overflow:visible;
+  transform-origin:var(--sort-arrow-x,calc(100% - 19px)) 0}
+.store-sort-pop::before,.store-sort-pop::after{position:absolute;float:none;margin:0;left:var(--sort-arrow-x,calc(100% - 19px));transform:translateX(-50%);top:-8px}
+.store-sort-pop::after{top:-6px}
+.store-sort-pop.up{top:auto;bottom:calc(100% + 10px);transform-origin:var(--sort-arrow-x,calc(100% - 19px)) 100%}
+.store-sort-pop.up::before,.store-sort-pop.up::after{top:auto;bottom:-8px;border-bottom:0;border-top:8px solid var(--border-2)}
+.store-sort-pop.up::after{bottom:-6px;border-top:7px solid var(--surface-3)}
+.store-sort-pop button{gap:9px;white-space:normal}
+.store-sort-pop button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.store-sort-pop button .sort-opt-icon{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.store-sort-pop button span{flex:1;min-width:0}
+.store-sort-pop .sort-manual-hint{padding:5px 10px 3px;border-top:1px solid var(--border);margin-top:4px;font-size:11px;color:var(--text-3);max-width:230px}
+.store-sort-pop .sort-manual-hint[hidden]{display:none}
 .grid{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
@@ -19170,6 +19231,35 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
               <span id="genreBtnTxt" class="genre-btn-label" data-ui="genres">Genres</span>
             </button>
             <div class="genre-pop" id="genrePop" hidden></div>
+          </div>
+          <div class="genre-wrap" id="storeSortWrap">
+            <button class="genre-btn" id="storeSortBtn" type="button" onclick="toggleStoreSortPop(event)"
+              aria-haspopup="menu" aria-expanded="false" aria-controls="storeSortPop" aria-label="Sort games" data-tip="Sort games">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M18 14v6m-3-3 3 3 3-3"/></svg>
+            </button>
+            <div class="genre-pop store-sort-pop" id="storeSortPop" role="menu" aria-labelledby="storeSortBtn" hidden>
+              <button class="sort-option active" type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-store-sort="default">
+                <svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                <span data-ui="renewSortDefault">Default order</span>
+                <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="az">
+                <svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M20 8h-5"/><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10"/><path d="M15 14h5l-5 6h5"/></svg>
+                <span data-ui="renewSortAz">Name A → Z</span>
+                <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="za">
+                <svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 4v16"/><path d="M15 4h5l-5 6h5"/><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20"/><path d="M20 18h-5"/></svg>
+                <span data-ui="renewSortZa">Name Z → A</span>
+                <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="owned">
+                <svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span data-ui="renewSortOwned">Subscribed first</span>
+                <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <div class="sort-manual-hint" id="storeSortManualHint" data-ui="storeSortManual" hidden></div>
+            </div>
           </div>
           <div class="sec-filter" id="secFilter">
             <button class="active" data-filter="all" data-ui="fAll">All</button>
@@ -23345,6 +23435,7 @@ __UI_SCRIPT__
     return { icon: 'pin', label: uiT('ctxPin'),
              run: function(){
                GRID_ORDER = [g].concat(GRID_ORDER.filter(function(x){ return x !== g; }));
+               if (STORE_SORT !== 'default') rememberStoreSort('default');
                saveGridOrder();
                renderGrid();
              } };
@@ -24410,6 +24501,196 @@ __UI_SCRIPT__
   })();
   function saveGridOrder(){ wv('UI_GORDER:' + GRID_ORDER.join(',')); }
 
+  /* 商店的排序偏好独立于续费页；两种显示布局共享同一个选择。
+     default 保留已有收藏优先 + 自定义顺序；其它模式只改变显示顺序，不改写 GRID_ORDER。 */
+  var STORE_SORT_KEY = 'starline.storeSort';
+  var STORE_SORT_LABELS = { default:'renewSortDefault', az:'renewSortAz', za:'renewSortZa', owned:'renewSortOwned' };
+  var STORE_SORT = (function(){
+    try {
+      var m = localStorage.getItem(STORE_SORT_KEY);
+      if (Object.prototype.hasOwnProperty.call(STORE_SORT_LABELS, m)) return m;
+    } catch (e) {}
+    return 'default';
+  })();
+  function storeSortedGames(list){
+    var order = new Map();
+    GRID_ORDER.forEach(function(g, i){ order.set(g, i); });
+    var base = function(a, b){ return order.get(a) - order.get(b); };
+    var cmp = function(a, b){ return uiRenewGameLabel(a).localeCompare(uiRenewGameLabel(b), undefined, { numeric:true, sensitivity:'base' }); };
+    return list.slice().sort(function(a, b){
+      if (STORE_SORT === 'az') return cmp(a, b) || base(a, b);
+      if (STORE_SORT === 'za') return cmp(b, a) || base(a, b);
+      if (STORE_SORT === 'owned') {
+        var la = hasLic(a) ? licOf(a) : null, lb = hasLic(b) ? licOf(b) : null;
+        if (!!la !== !!lb) return la ? -1 : 1;
+        if (la && lb) {
+          /* 永久订阅的 seconds 可能为 -1；除永久外依照续费页将临近到期者排前。 */
+          var sa = la.type === 'LIFETIME' || la.seconds < 0 ? Infinity : Number(la.seconds || 0);
+          var sb = lb.type === 'LIFETIME' || lb.seconds < 0 ? Infinity : Number(lb.seconds || 0);
+          return (sa - sb) || base(a, b);
+        }
+        return base(a, b);
+      }
+      return Number(isWished(b)) - Number(isWished(a)) || base(a, b);
+    });
+  }
+  function renderStoreSort(){
+    var btn = document.getElementById('storeSortBtn'), pop = document.getElementById('storeSortPop');
+    if (!btn || !pop) return;
+    var label = uiT('storeSort') + ': ' + uiT(STORE_SORT_LABELS[STORE_SORT]);
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('data-tip', label);
+    btn.classList.toggle('active', STORE_SORT !== 'default');
+    pop.querySelectorAll('[data-store-sort]').forEach(function(b){
+      var on = b.getAttribute('data-store-sort') === STORE_SORT;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      if (on && STORE_SORT !== 'default') {
+        var icon = b.querySelector('.sort-opt-icon'), target = btn.querySelector('svg');
+        if (icon && target) target.innerHTML = icon.innerHTML;
+      }
+    });
+    if (STORE_SORT === 'default') btn.querySelector('svg').innerHTML =
+      '<path d="M4 6h16M4 12h12M4 18h8"/><path d="M18 14v6m-3-3 3 3 3-3"/>';
+    var hint = document.getElementById('storeSortManualHint');
+    if (hint) hint.hidden = STORE_SORT === 'default';
+  }
+  function storeSortOpen(){
+    var pop = document.getElementById('storeSortPop'), page = document.getElementById('storePage');
+    return !!(pop && !pop.hidden && page && !page.hidden);
+  }
+  function placeStoreSortPop(){
+    if (!storeSortOpen()) return;
+    var wrap = document.getElementById('storeSortWrap'), pop = document.getElementById('storeSortPop');
+    var r = wrap.getBoundingClientRect(), page = document.getElementById('storePage').getBoundingClientRect();
+    pop.style.maxWidth = Math.max(184, Math.min(page.width - 16, window.innerWidth - 16)) + 'px';
+    var w = pop.offsetWidth, h = pop.offsetHeight;
+    var left = Math.max(page.left + 8, Math.min(r.right - w, page.right - w - 8));
+    pop.style.left = (left - r.left) + 'px';
+    pop.style.right = 'auto';
+    pop.style.setProperty('--sort-arrow-x', (r.left + r.width / 2 - left) + 'px');
+    pop.classList.toggle('up', page.bottom - r.bottom < h + 12 && r.top - page.top > page.bottom - r.bottom);
+  }
+  function openStoreSortPop(){
+    var pop = document.getElementById('storeSortPop'), btn = document.getElementById('storeSortBtn');
+    if (!pop || !btn) return;
+    closeGenrePop();
+    renderStoreSort();
+    pop.hidden = false;
+    btn.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    document.getElementById('storeSortWrap').classList.add('sort-open');
+    placeStoreSortPop();
+    var selected = pop.querySelector('button.active');
+    if (selected) selected.focus({preventScroll:true});
+  }
+  function closeStoreSortPop(restoreFocus){
+    var pop = document.getElementById('storeSortPop'), btn = document.getElementById('storeSortBtn');
+    if (pop) pop.hidden = true;
+    if (btn) {
+      btn.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) btn.focus({preventScroll:true});
+    }
+    var wrap = document.getElementById('storeSortWrap');
+    if (wrap) wrap.classList.remove('sort-open');
+  }
+  function toggleStoreSortPop(ev){
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    if (storeSortOpen()) closeStoreSortPop(true); else openStoreSortPop();
+  }
+  function rememberStoreSort(mode){
+    STORE_SORT = mode;
+    try { localStorage.setItem(STORE_SORT_KEY, mode); } catch (e) {}
+    renderStoreSort();
+  }
+  /* FLIP：跟续费页的排序动画一致（560ms + 轻微回弹）。
+     读取当前真实位置，取消尚未结束的排序动画，移动原节点，然后从旧位置滑入；
+     独立的 translate 不会覆盖卡片原有 hover 的 transform，也不重建图片/Canvas。
+     连续切换排序时从正在显示的位置继续滑动，不跳回旧终点。 */
+  var STORE_SORT_ANIMS = new WeakMap();
+  function storeReorderVisible(){
+    var grid = document.getElementById('grid');
+    if (!grid) return;
+    if (GRID_DEFER) { renderGrid(); return; }  /* 正在等待筛选/布局切换：先处理最后一次渲染 */
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.card[data-game]'));
+    if (!cards.length) return;
+    var nodes = new Map(), before = new Map();
+    cards.forEach(function(c){
+      nodes.set(c.getAttribute('data-game'), c);
+      before.set(c, c.getBoundingClientRect());
+    });
+    cards.forEach(function(c){
+      var a = STORE_SORT_ANIMS.get(c);
+      if (a) { a.cancel(); STORE_SORT_ANIMS.delete(c); }
+    });
+    var order = storeSortedGames(cards.map(function(c){ return c.getAttribute('data-game'); }));
+    order.forEach(function(g, i){
+      var c = nodes.get(g), at = grid.children[i] || null;
+      if (c === at) return;
+      /* moveBefore 在支持的内核里保留更多节点状态，旧版 WebView2 用 insertBefore。 */
+      if (typeof grid.moveBefore === 'function') grid.moveBefore(c, at);
+      else grid.insertBefore(c, at);
+    });
+    if (typeof gpopHide === 'function') gpopHide();
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (!reduce) {
+      var after = new Map();
+      cards.forEach(function(c){ after.set(c, c.getBoundingClientRect()); });
+      cards.forEach(function(c){
+        var a = before.get(c), b = after.get(c), dx = a.left - b.left, dy = a.top - b.top;
+        if (!c.animate || (Math.abs(dx) < 1 && Math.abs(dy) < 1)) return;
+        var anim = c.animate([{translate:dx + 'px ' + dy + 'px'}, {translate:'0px 0px'}],
+          {duration:560, easing:'cubic-bezier(.34,1.2,.5,1)'});
+        STORE_SORT_ANIMS.set(c, anim);
+        anim.onfinish = function(){ if (STORE_SORT_ANIMS.get(c) === anim) STORE_SORT_ANIMS.delete(c); };
+      });
+    }
+    if (LAYOUT === 'list') {
+      var previous = PANE.code;
+      paneShow(nodes.has(previous) ? previous : gridFirstCode());
+    }
+  }
+  function setStoreSort(mode){
+    if (!Object.prototype.hasOwnProperty.call(STORE_SORT_LABELS, mode)) mode = 'default';
+    closeStoreSortPop(true);
+    if (mode === STORE_SORT) return;
+    rememberStoreSort(mode);
+    storeReorderVisible();
+  }
+  (function initStoreSortPop(){
+    var wrap = document.getElementById('storeSortWrap'), pop = document.getElementById('storeSortPop'), btn = document.getElementById('storeSortBtn');
+    if (!wrap || !pop || !btn) return;
+    pop.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-store-sort]');
+      if (b) setStoreSort(b.getAttribute('data-store-sort'));
+    });
+    btn.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openStoreSortPop(); }
+    });
+    pop.addEventListener('keydown', function(e){
+      var buttons = Array.prototype.slice.call(pop.querySelectorAll('button[data-store-sort]'));
+      var i = buttons.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') i = (i + 1) % buttons.length;
+      else if (e.key === 'ArrowUp') i = (i - 1 + buttons.length) % buttons.length;
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = buttons.length - 1;
+      else return;
+      e.preventDefault(); buttons[i].focus({preventScroll:true});
+    });
+    document.addEventListener('pointerdown', function(e){
+      if (storeSortOpen() && !wrap.contains(e.target)) closeStoreSortPop();
+    }, true);
+    document.addEventListener('focusin', function(e){
+      if (storeSortOpen() && !wrap.contains(e.target)) closeStoreSortPop();
+    });
+    window.addEventListener('resize', placeStoreSortPop);
+    document.getElementById('storePage').addEventListener('scroll', placeStoreSortPop, {passive:true});
+    if (window.MutationObserver) new MutationObserver(function(){
+      if (document.getElementById('storePage').hidden) closeStoreSortPop();
+    }).observe(document.getElementById('storePage'), {attributes:true, attributeFilter:['hidden']});
+  })();
+
 
   /* 工具栏（全部 / 已拥有 / 未拥有 / 收藏、卡片 / 列表）的点击：先让高亮滑块滑起来，再做 renderGrid。
      renderGrid 会同步重建整个网格（innerHTML）并让 CardFx 建画布 / 传纹理，要占住主线程一阵子；
@@ -24491,6 +24772,7 @@ __UI_SCRIPT__
     var pop = document.getElementById('genrePop');
     var btn = document.getElementById('genreBtn');
     if (!pop) return;
+    closeStoreSortPop();
     renderGenrePop();
     pop.hidden = false;
     if (btn) { btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
@@ -25011,6 +25293,8 @@ __UI_SCRIPT__
 
   function dndStart(e){
     var origin = DND.el;
+    var sortAnim = STORE_SORT_ANIMS.get(origin);
+    if (sortAnim) { sortAnim.cancel(); STORE_SORT_ANIMS.delete(origin); }
     var r = origin.getBoundingClientRect();
     DND.pending = false;
     DND.fw = r.width; DND.fh = r.height;
@@ -25082,6 +25366,7 @@ __UI_SCRIPT__
   }
 
   function dndReorder(target){
+    if (STORE_SORT !== 'default') return;   /* 自动排序时仍可拖到侧栏，但不能改写自定义顺序 */
     var grid = document.getElementById('grid');
     var origin = DND.el;
     if (!origin || !origin.isConnected || !target || target === origin) return;
@@ -25229,6 +25514,7 @@ __UI_SCRIPT__
 
 
   function dndCommitOrder(){
+    if (STORE_SORT !== 'default') return;
     var grid = document.getElementById('grid');
     var ids = [].slice.call(grid.querySelectorAll('.card[data-game]')).map(function(c){
       return c.getAttribute('data-game');
@@ -25383,6 +25669,7 @@ __UI_SCRIPT__
     if (GRID_DEFER) { clearTimeout(GRID_DEFER); GRID_DEFER = 0; }   /* 已经在渲染了：取消还没执行的延迟渲染 */
     var grid = document.getElementById('grid');
     grid.className = 'grid' + (LAYOUT === 'list' ? ' list' : '');
+    renderStoreSort();
     applyGridCols();
     document.getElementById('gameCount').textContent = ORDER.length;
 
@@ -25408,11 +25695,7 @@ __UI_SCRIPT__
       return true;
     });
 
-    list.sort(function(a, b){
-      var wa = isWished(a) ? 0 : 1;
-      var wb = isWished(b) ? 0 : 1;
-      return wa - wb;
-    });
+    list = storeSortedGames(list);
 
 
     if (!list.length) {
@@ -25433,6 +25716,7 @@ __UI_SCRIPT__
         + reqBtn
         + '</div>';
       try { if (window.CardFx) window.CardFx.sync(grid); else if (window.DitherVeilCards) window.DitherVeilCards.sync(grid); } catch (e) {}
+      paneHide();
       return;
     }
 
@@ -26487,6 +26771,7 @@ __UI_SCRIPT__
   }
 
   function openDetail(g){
+    closeStoreSortPop();
     if (typeof storeRecentRemember === 'function') storeRecentRemember(g);
     CURRENT_GAME = g;
     var meta = GAMES[g];
@@ -27572,6 +27857,7 @@ __UI_SCRIPT__
 
   function onUiViewOpened(view){
     if (view === 'settings' || view === 'renew' || view === 'changelog') {
+      closeStoreSortPop();
       VIEW_FROM_PAGE = currentPage();
       VIEW_FROM_GAME = CURRENT_GAME || '';
       closeDetail();
@@ -27580,7 +27866,8 @@ __UI_SCRIPT__
 
   /* ESC：详情页 → 返回上一页；个人资料 → 返回商店页 */
   function onUiEscBack(){
-    /* Genres 弹层最先生效，ESC 先把它收掉 */
+    /* 商店排序 / Genres 弹层最先生效，ESC 先把它收掉 */
+    if (storeSortOpen()) { closeStoreSortPop(true); return true; }
     if (typeof genreOpen === 'function' && genreOpen()) { closeGenrePop(); return true; }
     /* 视频全屏时 ESC 只退全屏，第二次 ESC 才关详情页 */
     if (dvExitFull()) { return true; }
@@ -27625,6 +27912,7 @@ __UI_SCRIPT__
     renderDownloads();
     renderGenreBtn();      /* 类型名/“Genres” 文案跟着语言走 */
     renderGenrePop();
+    renderStoreSort(); placeStoreSortPop();
     renderProfileLangs();
     renderLayoutOpts();
     renderBgOpts();
