@@ -1487,16 +1487,25 @@ html[data-reduce-motion="1"] .ui-log-rail-label { transform: none !important; tr
 
 /* =====================================================================================================
    MOTION LAYER. Every interaction moves: state changes are eased instead of switching in one frame, pages and dialogs
-   slide in, lists open item by item, buttons give a soft bounce when pressed. It plays even when the system asks for
-   reduced motion (opt back in: localStorage 'starline.reduceMotion' = '1').
+   slide in, lists open item by item, buttons give a soft bounce when pressed. The shared policy respects system
+   reduced motion or the existing localStorage setting starline.reduceMotion.
    ===================================================================================================== */
+:root{
+  --motion-fast:160ms;--motion-tap:210ms;--motion-pop:220ms;--motion-page:340ms;--motion-move:300ms;
+  --motion-ease:cubic-bezier(.2,.8,.2,1);--motion-settle:cubic-bezier(.22,1,.36,1);
+  --popup-radius:16px;--popup-gap:6px;--popup-edge:var(--border-2,var(--ui-border));
+  --popup-bg:var(--surface-solid,var(--surface-1,var(--ui-surface-3)));--popup-shadow:var(--shadow-3,0 18px 44px rgba(0,0,0,.3));
+}
+.ui-pop{border-radius:var(--popup-radius);border-color:var(--popup-edge);background:var(--popup-bg);box-shadow:var(--popup-shadow);overscroll-behavior:contain;animation-duration:var(--motion-pop);animation-timing-function:var(--motion-ease)}
+.ui-pop.smart-up{transform-origin:bottom center;animation-name:uiPopUp}
+@keyframes uiPopUp{from{transform:translateY(6px)}to{transform:none}}
 @keyframes uiMotionRise{from{opacity:0;translate:0 14px;scale:.975}}
 @keyframes uiMotionFade{from{opacity:0}}
 @keyframes uiMotionItem{from{opacity:0;translate:0 8px}}
 @keyframes uiMotionPage{from{opacity:0;translate:0 14px}}
-@keyframes uiMotionTap{0%{scale:1}38%{scale:.95}100%{scale:1}}
-.ui-tap{animation:uiMotionTap .3s cubic-bezier(.2,.8,.2,1) !important}
-.page:not([hidden]):not(.page-back):not(.page-fwd){animation:uiMotionPage .36s cubic-bezier(.2,.8,.2,1) both}
+@keyframes uiMotionTap{0%{scale:1}35%{scale:.955}100%{scale:1}}
+.ui-tap{animation:uiMotionTap var(--motion-tap,210ms) var(--motion-ease,cubic-bezier(.2,.8,.2,1)) !important}
+.page:not([hidden]):not(.page-back):not(.page-fwd){animation:uiMotionPage var(--motion-page,340ms) var(--motion-ease) both}
 .wh-modal.on{animation:uiMotionFade .24s ease both}
 .wh-modal.on>*{animation:uiMotionRise .4s cubic-bezier(.2,.9,.25,1.08) both}
 .plugin-dialog-overlay{animation:uiMotionFade .24s ease both}
@@ -1956,24 +1965,96 @@ html[data-reduce-motion="1"] *,html[data-reduce-motion="1"] *::before,html[data-
   </div>
 </div>
 #===SCRIPT
-/* Motion policy: the app always animates. Queries for "prefers-reduced-motion" answer "no" for every script (and plugin), so nothing switches
-   its animations off just because the system asks for less motion. To opt back in: localStorage.setItem('starline.reduceMotion', '1'), then reload. */
-(function uiMotionPolicy(){
-  var optIn = false;
-  try { optIn = localStorage.getItem('starline.reduceMotion') === '1'; } catch (e) {}
-  if (optIn && document.documentElement) { document.documentElement.setAttribute('data-reduce-motion', '1'); }
-  var real = window.matchMedia;
-  if (!real) { return; }
-  window.matchMedia = function (q) {
-    var text = String(q);
-    if (!/prefers-reduced-motion/i.test(text)) { return real.apply(window, arguments); }
-    var wantsNoPref = /no-preference/i.test(text);
-    return { matches: wantsNoPref ? !optIn : optIn, media: text, onchange: null,
-             addEventListener: function () {}, removeEventListener: function () {}, addListener: function () {}, removeListener: function () {}, dispatchEvent: function () { return false; } };
-  };
+/* 共享动效规范：统一时长、缓动与减少动态效果策略。 */
+var UI_MOTION = {fast:160, pop:220, page:340, move:300, slide:480, ease:'cubic-bezier(.2,.8,.2,1)', settle:'cubic-bezier(.22,1,.36,1)'};
+function uiMotionReduced(){
+  try{if(localStorage.getItem('starline.reduceMotion')==='1')return true;}catch(e){}
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+(function(){
+  function sync(){var reduced=uiMotionReduced();document.documentElement.toggleAttribute('data-ui-reduced',reduced);if(reduced)document.documentElement.setAttribute('data-reduce-motion','1');else document.documentElement.removeAttribute('data-reduce-motion');}
+  sync();
+  try{var q=window.matchMedia('(prefers-reduced-motion: reduce)');if(q.addEventListener)q.addEventListener('change',sync);else if(q.addListener)q.addListener(sync);}catch(e){}
 })();
 
 var UI_CFG = __UI_CONFIG_JSON__;
+
+/* Shared anchor placement, using layout sizes rather than animated transforms. */
+function uiPopupGeometry(r,w,h,b,align,prefer,gap){
+  gap=gap==null?10:gap;var pad=8,lo=b.left+pad,hi=b.right-pad;
+  var below=Math.max(0,b.bottom-pad-r.bottom-gap),above=Math.max(0,r.top-gap-b.top-pad);
+  var up=prefer==='up'?(above>=h||above>=below):(below<h&&above>below);
+  var room=up?above:below, height=Math.min(h,room);
+  var x=align==='left'?r.left:align==='center'?r.left+(r.width-w)/2:r.right-w;
+  x=Math.max(lo,Math.min(x,hi-w));
+  var y=up?r.top-gap-height:r.bottom+gap;
+  y=Math.max(b.top+pad,Math.min(y,b.bottom-pad-height));
+  return {left:Math.round(x),top:Math.round(y),up:up,room:Math.floor(room),arrow:Math.max(12,Math.min(w-12,r.left+r.width/2-x))};
+}
+function uiPopupBounds(){return {left:0,top:0,right:document.documentElement.clientWidth,bottom:document.documentElement.clientHeight};}
+function uiPlaceSmartPopup(pop,anchor,options){
+  if(!pop||!anchor||pop.hidden)return null;
+  options=options||{};var bounds=options.bounds||uiPopupBounds(),r=anchor.getBoundingClientRect(),width=Math.max(0,bounds.right-bounds.left-16);
+  pop.style.maxWidth=width+'px';pop.style.minWidth=Math.min(width,options.minWidth||0)+'px';
+  var scroll=options.scroll||pop;
+  scroll.style.maxHeight='';scroll.style.overflowY='';
+  var w=pop.offsetWidth,h=pop.offsetHeight;
+  var g=uiPopupGeometry(r,w,h,bounds,options.align||'right',options.prefer||'down',options.gap);
+  var chrome=scroll===pop?0:Math.max(0,h-scroll.offsetHeight);
+  if(h>g.room){scroll.style.maxHeight=Math.max(0,g.room-chrome)+'px';scroll.style.overflowY='auto';}
+  pop.classList.toggle('smart-scroll',h>g.room&&scroll===pop);
+  pop.classList.toggle('smart-up',g.up);
+  g=uiPopupGeometry(r,pop.offsetWidth,pop.offsetHeight,bounds,options.align||'right',g.up?'up':'down',options.gap);
+  var parent=options.parent,base=parent?parent.getBoundingClientRect():{left:0,top:0};
+  pop.style.left=(g.left-base.left)+'px';pop.style.top=(g.top-base.top)+'px';pop.style.right='auto';pop.style.bottom='auto';
+  pop.style.setProperty('--menu-arrow',g.arrow+'px');
+  return g;
+}
+/* Accent/case/punctuation tolerant, all search words required; fuzzy matching is bounded to title/id/genre tokens. */
+function uiSearchNorm(v){
+  var s=String(v==null?'':v).toLowerCase();
+  try{s=s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');}catch(e){}
+  return s.replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
+}
+function uiSearchDistance(a,b,limit){
+  if(Math.abs(a.length-b.length)>limit)return limit+1;
+  var prev=[],prev2=null,i,j;
+  for(j=0;j<=b.length;j++)prev[j]=j;
+  for(i=1;i<=a.length;i++){
+    var row=[i];for(j=1;j<=b.length;j++){
+      var v=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(prev2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,prev2[j-2]+1);
+      row[j]=v;
+    }
+    prev2=prev;prev=row;
+  }
+  return prev[b.length];
+}
+function uiSearchScore(query,title,other,fuzzy){
+  var q=uiSearchNorm(query),t=uiSearchNorm(title),s=uiSearchNorm(other);
+  if(!q)return 0;if(t===q)return 1000;if(t.indexOf(q)===0)return 850;
+  if(t.indexOf(q)>=0)return 700;if(s.indexOf(q)>=0)return 560;
+  var compact=q.replace(/ /g,'');if(compact.length>2&&t.replace(/ /g,'').indexOf(compact)>=0)return 650;
+  var words=q.split(' '),tw=t.split(' '),sw=s.split(' '),score=0;
+  for(var i=0;i<words.length;i++){
+    var w=words[i],best=0;
+    if(tw.indexOf(w)>=0)best=100;
+    else if(tw.some(function(x){return x.indexOf(w)===0;}))best=82;
+    else if(t.indexOf(w)>=0)best=68;
+    else if(s.indexOf(w)>=0)best=48;
+    else if(fuzzy&&w.length>=4&&w.length<=32){
+      var lim=w.length>=8?2:1;
+      tw.concat(sw).some(function(x){if(x.length&&x.length<=34&&uiSearchDistance(w,x,lim)<=lim){best=22;return true;}return false;});
+    }
+    if(!best)return -1;score+=best;
+  }
+  return 100+score/words.length;
+}
+function uiGameSearchScore(q,id,m){
+  m=m||{};var gen=Array.isArray(m.gen)?m.gen:[];
+  return uiSearchScore(q,m.title||id,[id,m.short,m.dev,gen.join(' '),gen.map(function(x){return typeof tagT==='function'?tagT(x):x;}).join(' ')].join(' '),true);
+}
+
 
 var UI_LANGS = [
   { code:'en', flag:'us', native:'English',   latin:'English'    },
@@ -4102,8 +4183,13 @@ function uiAddT(dict){
   });
 }
 uiAddT({
-  heroPause: ["Pause carousel","暂停轮播","Приостановить карусель","Karussell pausieren","カルーセルを一時停止","Pausar carrusel","Slayt gösterisini duraklat","Pausar carrossel"],
-  heroResume: ["Resume carousel","继续轮播","Возобновить карусель","Karussell fortsetzen","カルーセルを再開","Reanudar carrusel","Slayt gösterisini sürdür","Retomar carrossel"],
+ uiSearchSuggestions:["Suggested genres","推荐游戏类型","Рекомендуемые жанры","Empfohlene Genres","おすすめジャンル","Géneros sugeridos","Önerilen türler","Gêneros sugeridos"],
+ storeRecentRemove:["Remove from history","从历史记录移除","Удалить из истории","Aus Verlauf entfernen","履歴から削除","Eliminar del historial","Geçmişten kaldır","Remover do histórico"],
+ storeRecentUnknownTime:["Earlier visit","此前浏览","Предыдущий просмотр","Früherer Besuch","以前の閲覧","Visita anterior","Önceki ziyaret","Visita anterior"]
+});
+uiAddT({
+  heroPauseAuto: ["Pause banner autoplay","暂停 Banner 自动轮播","Приостановить автопрокрутку баннера","Banner-Autoplay pausieren","バナーの自動切り替えを一時停止","Pausar la rotación automática del banner","Banner otomatik geçişini duraklat","Pausar a rotação automática do banner"],
+  heroResumeAuto: ["Resume banner autoplay","恢复 Banner 自动轮播","Возобновить автопрокрутку баннера","Banner-Autoplay fortsetzen","バナーの自動切り替えを再開","Reanudar la rotación automática del banner","Banner otomatik geçişini sürdür","Retomar a rotação automática do banner"],
   ccToastOn:  ["Close prompt turned on","已开启关闭提示","Подтверждение закрытия включено","Hinweis beim Schließen aktiviert","終了時の確認をオンにしました","Aviso al cerrar activado","Kapatma uyarısı açıldı","Aviso ao fechar ativado"],
   ccToastOff: ["Close prompt turned off","已关闭关闭提示","Подтверждение закрытия выключено","Hinweis beim Schließen deaktiviert","終了時の確認をオフにしました","Aviso al cerrar desactivado","Kapatma uyarısı kapatıldı","Aviso ao fechar desativado"]
 });
@@ -4838,13 +4924,8 @@ function uiOpenSelectPopup(sel){
     uiCloseAllPopups();
     uiOnStylePick(sel.id === 'uiFxPick' ? 'fx' : (sel.id === 'uiDecoPick' ? 'deco' : 'layout'));
   };
-  var r = sel.getBoundingClientRect();
-  pop.style.left = Math.round(r.left) + 'px';
-  pop.style.top = Math.round(r.bottom + 4) + 'px';
-  pop.style.minWidth = Math.round(r.width) + 'px';
-  var pr = pop.getBoundingClientRect();
-  if (pr.bottom > window.innerHeight - 8) { pop.style.top = Math.round(r.top - pr.height - 4) + 'px'; }
-  if (pr.right > window.innerWidth - 8) { pop.style.left = Math.round(window.innerWidth - pr.width - 8) + 'px'; }
+  var r=sel.getBoundingClientRect();
+  uiPlaceSmartPopup(pop,sel,{align:'left',minWidth:Math.max(176,r.width),gap:5});
 }
 function uiSyncEditorInputs(skipColorInputs){
   var fields = UI_COLOR_FIELDS;
@@ -5703,7 +5784,7 @@ var UI_SB_RESIST = 0.36;        /* inside the resistance zones only this share o
 
 /* Update-log motion (soft-bounce scroll, arrival highlight, rail animation) is a deliberate part of the design, so it does NOT follow the system
    "reduce motion" flag. To honour that flag anyway: localStorage.setItem('starline.reduceMotion', '1') */
-function uiLogReduce(){ try { return localStorage.getItem('starline.reduceMotion') === '1'; } catch (e) { return false; } }
+function uiLogReduce(){ return uiMotionReduced(); }
 (function uiLogMotionFlag(){ if (uiLogReduce()) { document.documentElement.setAttribute('data-reduce-motion', '1'); } })();
 
 /* the element that really scrolls the log (found by walking up from the entry, so it does not depend on a class name) */
@@ -5953,15 +6034,21 @@ function uiDlHandle(json){
 
 /* press feedback: a small soft bounce on whatever you press (uses the separate "scale" property, so it never fights the element's own transform) */
 (function uiTapFeedback(){
-  var SEL = 'button:not(:disabled), [role="button"], .sb-item, .sb-mini, .ui-pop-item, .ctx-item, .lg-item, .sk-item, .lang-option, .admin-tab, .tb-btn, .genre-btn, .sec-filter button';
-  var opt = false; try { opt = localStorage.getItem('starline.reduceMotion') === '1'; } catch (e) {}
-  if (opt) { return; }
-  document.addEventListener('pointerdown', function (e) {
-    var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
-    if (!t || t.closest('.sb-resizer, .ui-heat-c, input, textarea, select')) { return; }
-    t.classList.remove('ui-tap'); void t.offsetWidth; t.classList.add('ui-tap');
-    clearTimeout(t._tapT); t._tapT = setTimeout(function () { t.classList.remove('ui-tap'); }, 340);
-  }, true);
+  var SEL='button:not(:disabled),[role="button"],.sb-item,.sb-mini,.ui-pop-item,.ctx-item,.lg-item,.sk-item,.lang-option,.admin-tab,.tb-btn,.genre-btn,.sec-filter button';
+  var active=new WeakMap();
+  function feedback(t){
+    if(!t||uiMotionReduced()||t.matches(':disabled,[aria-disabled="true"]')||t.closest('.sb-resizer,.ui-heat-c,input,textarea,select,[aria-disabled="true"]'))return;
+    if(t.animate){
+      var old=active.get(t);if(old)old.cancel();
+      var anim=t.animate([{scale:'1'},{scale:'.955',offset:.35},{scale:'1'}],{duration:210,easing:UI_MOTION.ease});
+      active.set(t,anim);anim.onfinish=function(){if(active.get(t)===anim)active.delete(t);};
+    }else{
+      t.classList.remove('ui-tap');void t.offsetWidth;t.classList.add('ui-tap');
+      clearTimeout(t._tapT);t._tapT=setTimeout(function(){t.classList.remove('ui-tap');},230);
+    }
+  }
+  document.addEventListener('pointerdown',function(e){if(e.button===0&&e.target.closest)feedback(e.target.closest(SEL));},true);
+  document.addEventListener('keydown',function(e){if(!e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest)feedback(e.target.closest('button:not(:disabled),[role="button"]'));},true);
 })();
 
 function uiRenderI18n(){
@@ -5990,6 +6077,7 @@ function uiSetLang(code, persist){
   try{if(typeof window.pluginRefreshLabels==='function')window.pluginRefreshLabels();}catch(e){}
   try{if(typeof window.ctRefreshLabels==='function')window.ctRefreshLabels();}catch(e){}
   uiRenderLangGrid(); uiRenderI18n(); uiRenderChangelog();
+  try { if (typeof heroSyncPauseIndicator === 'function') heroSyncPauseIndicator(); } catch (e) {}
   if (typeof onUiLangChanged === 'function') { onUiLangChanged(code); }
   uiPaintPrices();
   if (persist !== false) { uiSend('UI_LANG:' + code); }
@@ -16657,29 +16745,28 @@ html.store-detail-open #storeBackTop,html.store-detail-open #storeRecentToggle,h
 .hero-dot:hover{background:rgba(255,255,255,.65)}
 .hero-dot.active{width:26px;box-shadow:0 0 12px var(--accent-glow)}
 .hero-dot.active::before{opacity:1}
-/* 暂停提示紧邻进度条左侧，预留图标宽度，悬停时不移动进度条或圆点。 */
+/* 暂停/继续按钮紧邻进度条左侧；出现时不推动进度条或圆点。 */
 .hero-timing{
   flex:0 0 auto;width:clamp(92px,calc(16% + 28px),148px);margin-left:auto;
   display:flex;align-items:center;gap:8px;pointer-events:none;
 }
 .hero-timing[hidden]{display:none}
 .hero-pause-indicator{
-  appearance:none;-webkit-appearance:none;
-  flex:0 0 20px;width:20px;height:20px;padding:0;border-radius:50%;
-  display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.48);
-  border:1px solid rgba(255,255,255,.2);font:inherit;cursor:pointer;
-  opacity:0;visibility:hidden;transform:scale(.88);pointer-events:none;
+  appearance:none;-webkit-appearance:none;flex:0 0 22px;width:22px;height:22px;padding:0;
+  border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.52);
+  border:1px solid rgba(255,255,255,.24);box-shadow:0 2px 8px rgba(0,0,0,.22);
+  opacity:0;visibility:hidden;transform:scale(.88);pointer-events:none;cursor:pointer;
   transition:opacity .18s ease,visibility .18s ease,transform .18s ease,background-color .18s ease,border-color .18s ease;
 }
 .hero-pause-indicator.show{
   opacity:1;visibility:visible;transform:none;pointer-events:auto;
 }
-.hero-pause-indicator:hover{background:rgba(0,0,0,.76);border-color:rgba(255,255,255,.42)}
-.hero-pause-indicator:focus-visible{outline:2px solid var(--accent-3);outline-offset:3px}
+.hero-pause-indicator:hover{background:rgba(0,0,0,.82);border-color:rgba(255,255,255,.42);transform:scale(1.06)}
+.hero-pause-indicator:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .hero-pause-indicator svg{width:12px;height:12px;fill:currentColor;pointer-events:none}
-.hero-pause-indicator .hero-icon-play{display:none}
-.hero-pause-indicator.is-paused .hero-icon-pause{display:none}
-.hero-pause-indicator.is-paused .hero-icon-play{display:block}
+.hero-pause-indicator .hero-play-icon{display:none}
+.hero-pause-indicator.is-paused .hero-pause-icon{display:none}
+.hero-pause-indicator.is-paused .hero-play-icon{display:block}
 /* 短进度条：正常窗口长 120px，窄窗口等比收缩；始终与圆点垂直居中。 */
 .hero-progress{
   flex:1 1 auto;min-width:0;height:4px;
@@ -19292,11 +19379,9 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
         <div class="hero-footer">
           <div class="hero-nav" id="heroNav"></div>
           <div class="hero-timing" id="heroTiming" hidden>
-            <button type="button" class="hero-pause-indicator" id="heroPauseIndicator" data-nodrag
-              aria-hidden="true" aria-pressed="false" aria-label="Pause carousel" title="Pause carousel"
-              data-ui-title="heroPause" onclick="heroToggleAutoplay(event)">
-              <svg class="hero-icon-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx="1"/><rect x="7.2" y="1.5" width="2.8" height="9" rx="1"/></svg>
-              <svg class="hero-icon-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.7a.8.8 0 0 1 1.2-.7l6.2 4.2a1 1 0 0 1 0 1.6l-6.2 4.2A.8.8 0 0 1 3 10.3z"/></svg>
+            <button class="hero-pause-indicator" id="heroPauseIndicator" type="button" aria-hidden="true" aria-label="Pause autoplay" aria-pressed="false" title="Pause autoplay" data-ui-title="heroPauseAuto" data-nodrag onclick="heroToggleAutoplay(event)">
+              <svg class="hero-pause-icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx="1"/><rect x="7.2" y="1.5" width="2.8" height="9" rx="1"/></svg>
+              <svg class="hero-play-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5a.7.7 0 0 1 1.05-.6l6.2 4.4a.85.85 0 0 1 0 1.4l-6.2 4.4A.7.7 0 0 1 3 10.5z"/></svg>
             </button>
             <div class="hero-progress" id="heroProgress" aria-hidden="true" hidden><span class="hero-progress-fill" id="heroProgressFill"></span></div>
           </div>
@@ -19385,7 +19470,7 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5M12 7v5l3.5 2"/></svg>
     </button>
     <section id="storeRecentPanel" aria-label="Recently viewed games" aria-hidden="true">
-      <div class="store-recent-head"><span id="storeRecentTitle">Recently viewed</span><button class="store-recent-clear" id="storeRecentClear" type="button">Clear</button></div>
+      <div class="store-recent-head"><span id="storeRecentTitle">Recently viewed</span><span id="storeRecentCount" class="store-recent-count"></span><button class="store-recent-clear" id="storeRecentClear" type="button">Clear</button></div>
       <div id="storeRecentList"></div>
     </section>
     <button id="storeBackTop" type="button" aria-label="Back to top" title="">
@@ -24371,9 +24456,8 @@ __UI_SCRIPT__
   var HERO_CLOCK_STARTED = false;
   var HERO_CLOCK_AT = null;        /* 本次继续计时的时间点；null = 暂停 */
   var HERO_ELAPSED = 0;            /* 已经播放的毫秒数（暂停期间不增长） */
-  var HERO_HOVERED = false;        /* 悬停时冻结进度；显式点击播放可覆盖当前悬停冻结 */
-  var HERO_HOVER_RESUME = false;   /* 用户在悬停状态下点播放后，允许继续播放直到指针离开 */
-  var HERO_USER_PAUSED = false;    /* 用户手动暂停：离开 Banner 后仍保持暂停 */
+  var HERO_HOVERED = false;       /* 仅控制暂停按钮显隐；悬停本身不再暂停自动轮播 */
+  var HERO_USER_PAUSED = false;   /* 用户点击暂停按钮后保持暂停，直到再次点击 */
   var HERO_CLOCK_ORDER = '';
   var HERO_CLOCK_GAME = '';
 
@@ -24426,7 +24510,9 @@ __UI_SCRIPT__
     el.setAttribute('data-game', gid);
     /* 先让 buildSlide 设好背景（它会清空 innerHTML），再铺面板内容。
        海报挂了就退回 icon，避免出现空白 banner。 */
-    buildSlide(el, g.poster || g.img || '', g.img || '');
+    el.innerHTML='';el.style.backgroundImage='';el.removeAttribute('data-sl-url');
+    var art=document.createElement('div');art.className='hero-art';el.appendChild(art);
+    buildSlide(art, g.poster || g.img || '', g.img || '');
     el.insertAdjacentHTML('beforeend',
       '<div class="hero-overlay" onclick="heroOpenDetail(event)"></div>'
       + '<div class="hero-body">'
@@ -24557,7 +24643,7 @@ __UI_SCRIPT__
     if (!n) return;
     var target = ((i % n) + n) % n;
     /* 自动与手动切换使用同一计时器；就算点击当前圆点也要重置。
-       如果指针仍停在 Banner 上，清零后的进度继续保持冻结，直到移开。 */
+       如果用户已暂停，手动切换仍重置进度，但不会自动恢复。 */
     heroClockReset();
     if (HERO_ANIMATING){                              /* 正在滑：记住最后一次请求 */
       HERO_PENDING = target;
@@ -24642,45 +24728,38 @@ __UI_SCRIPT__
   });
 
   /* 10 秒轮播时钟：进度和自动切换始终取自同一份剩余时间，避免进度条与轮播不同步。
-     悬停冻结可在离开时恢复；手动暂停则跨越悬停/离开持续生效，点击继续后从原进度恢复。 */
+     暂停时取消 rAF 并保存累计时间；恢复时从原进度继续，不另建 interval，也不补播后台积压的切换。 */
   function heroClockCanRun(){
     var page = document.getElementById('storePage'), hero = document.getElementById('hero');
     var detail = document.getElementById('detail');
-    return HERO_CLOCK_STARTED && heroN() > 1 && !HERO_USER_PAUSED &&
-      (!HERO_HOVERED || HERO_HOVER_RESUME) && !document.hidden &&
+    return HERO_CLOCK_STARTED && heroN() > 1 && !HERO_USER_PAUSED && !document.hidden &&
       !!page && !page.hidden && !!hero && !hero.hidden &&
       !(detail && detail.classList.contains('open'));
   }
   function heroSyncPauseIndicator(){
     var timing = document.getElementById('heroTiming'), icon = document.getElementById('heroPauseIndicator');
+    var page = document.getElementById('storePage');
     var available = heroN() > 1;
     if (timing && timing.hidden !== !available) timing.hidden = !available;
     if (!icon) return;
-    var show = HERO_CLOCK_STARTED && available && HERO_HOVERED && !document.hidden;
-    var labelKey = HERO_USER_PAUSED ? 'heroResume' : 'heroPause';
-    var label = uiT(labelKey);
-    icon.classList.toggle('show', show);
-    icon.classList.toggle('is-paused', HERO_USER_PAUSED);
-    icon.setAttribute('aria-hidden', show ? 'false' : 'true');
-    icon.setAttribute('aria-pressed', HERO_USER_PAUSED ? 'true' : 'false');
-    if (icon.getAttribute('data-ui-title') !== labelKey) icon.setAttribute('data-ui-title', labelKey);
+    /* 悬停时显示控制按钮；用户暂停后即使移开鼠标也保留按钮，方便再次点击恢复。 */
+    var show = HERO_CLOCK_STARTED && available && (HERO_HOVERED || HERO_USER_PAUSED) &&
+      !document.hidden && !!page && !page.hidden;
+    if(icon.classList.contains('show')!==show){icon.classList.toggle('show',show);icon.setAttribute('aria-hidden',show?'false':'true');}
+    if(icon.classList.contains('is-paused')!==HERO_USER_PAUSED){icon.classList.toggle('is-paused',HERO_USER_PAUSED);icon.setAttribute('aria-pressed',HERO_USER_PAUSED?'true':'false');}
+    var key = HERO_USER_PAUSED ? 'heroResumeAuto' : 'heroPauseAuto';
+    var label = uiT(key);
+    if (icon.getAttribute('data-ui-title') !== key) icon.setAttribute('data-ui-title', key);
     if (icon.getAttribute('aria-label') !== label) icon.setAttribute('aria-label', label);
-    if (icon.getAttribute('title') !== label) icon.setAttribute('title', label);
+    if(icon.getAttribute('data-tip')!==label){icon.setAttribute('data-tip',label);icon.setAttribute('title',label);}
   }
-
-  /* 控制按钮是持久化的暂停/继续开关；暂停后即使移开鼠标也不会自动恢复。
-     继续时保留当前进度，并允许在当前悬停状态下立即恢复计时。 */
   function heroToggleAutoplay(ev){
     if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-    if (heroN() < 2) return;
-    if (HERO_USER_PAUSED) {
-      HERO_USER_PAUSED = false;
-      HERO_HOVER_RESUME = HERO_HOVERED;
-    } else {
-      HERO_USER_PAUSED = true;
-      HERO_HOVER_RESUME = false;
-    }
-    heroClockSync();
+    if (heroN() < 2 || !HERO_CLOCK_STARTED) return;
+    HERO_USER_PAUSED = !HERO_USER_PAUSED;
+    if (HERO_USER_PAUSED) heroClockPause();
+    else heroClockSync();
+    heroSyncPauseIndicator();
   }
   function heroClockPaint(){
     var track = document.getElementById('heroProgress'), fill = document.getElementById('heroProgressFill');
@@ -24737,18 +24816,15 @@ __UI_SCRIPT__
       hero.addEventListener('pointerenter', function(e){
         if (e.pointerType === 'touch') return;
         HERO_HOVERED = true;
-        HERO_HOVER_RESUME = false;
         heroClockSync();
       });
       hero.addEventListener('pointerleave', function(e){
         if (e.pointerType === 'touch') return;
         HERO_HOVERED = false;
-        HERO_HOVER_RESUME = false;
         heroClockSync();
       });
       function syncVisibility(){
         HERO_HOVERED = !document.hidden && !page.hidden && hero.matches(':hover');
-        HERO_HOVER_RESUME = false;
         heroClockSync();
       }
       document.addEventListener('visibilitychange', syncVisibility);
@@ -24838,18 +24914,17 @@ __UI_SCRIPT__
     var pop = document.getElementById('storeSortPop'), page = document.getElementById('storePage');
     return !!(pop && !pop.hidden && page && !page.hidden);
   }
-  function placeStoreSortPop(){
-    if (!storeSortOpen()) return;
-    var wrap = document.getElementById('storeSortWrap'), pop = document.getElementById('storeSortPop');
-    var r = wrap.getBoundingClientRect(), page = document.getElementById('storePage').getBoundingClientRect();
-    pop.style.maxWidth = Math.max(184, Math.min(page.width - 16, window.innerWidth - 16)) + 'px';
-    var w = pop.offsetWidth, h = pop.offsetHeight;
-    var left = Math.max(page.left + 8, Math.min(r.right - w, page.right - w - 8));
-    pop.style.left = (left - r.left) + 'px';
-    pop.style.right = 'auto';
-    pop.style.setProperty('--sort-arrow-x', (r.left + r.width / 2 - left) + 'px');
-    pop.classList.toggle('up', page.bottom - r.bottom < h + 12 && r.top - page.top > page.bottom - r.bottom);
+  function placeStoreMenu(popId,wrapId){
+    var pop=document.getElementById(popId),wrap=document.getElementById(wrapId),page=document.getElementById('storePage');
+    if(!pop||pop.hidden||!wrap||!page||page.hidden)return;
+    var pb=page.getBoundingClientRect(),vb=uiPopupBounds();
+    var bounds={left:Math.max(pb.left,vb.left),top:Math.max(pb.top,vb.top),right:Math.min(pb.right,vb.right),bottom:Math.min(pb.bottom,vb.bottom)};
+    var ar=wrap.getBoundingClientRect();if(ar.bottom<=bounds.top||ar.top>=bounds.bottom){if(popId==='storeSortPop')closeStoreSortPop();else closeGenrePop();return;}
+    var g=uiPlaceSmartPopup(pop,wrap,{bounds:bounds,parent:wrap,minWidth:popId==='storeSortPop'?184:176});
+    if(g){pop.classList.toggle('up',g.up);pop.style.setProperty('--sort-arrow-x',g.arrow+'px');}
   }
+  function placeStoreSortPop(){if(storeSortOpen())placeStoreMenu('storeSortPop','storeSortWrap');}
+  function placeGenrePop(){if(genreOpen())placeStoreMenu('genrePop','genreWrap');}
   function openStoreSortPop(){
     var pop = document.getElementById('storeSortPop'), btn = document.getElementById('storeSortBtn');
     if (!pop || !btn) return;
@@ -24861,7 +24936,7 @@ __UI_SCRIPT__
     document.getElementById('storeSortWrap').classList.add('sort-open');
     placeStoreSortPop();
     var selected = pop.querySelector('button.active');
-    if (selected) selected.focus({preventScroll:true});
+    if(selected){selected.focus({preventScroll:true});if(pop.scrollHeight>pop.clientHeight)pop.scrollTop=Math.max(0,selected.offsetTop-(pop.clientHeight-selected.offsetHeight)/2);}
   }
   function closeStoreSortPop(restoreFocus){
     var pop = document.getElementById('storeSortPop'), btn = document.getElementById('storeSortBtn');
@@ -24904,6 +24979,7 @@ __UI_SCRIPT__
       if (a) { a.cancel(); STORE_SORT_ANIMS.delete(c); }
     });
     var order = storeSortedGames(cards.map(function(c){ return c.getAttribute('data-game'); }));
+    if(SEARCH&&STORE_SORT==='default'){var scores=new Map();order.forEach(function(id){scores.set(id,uiGameSearchScore(SEARCH,id,GAMES[id]));});order.sort(function(a,b){return scores.get(b)-scores.get(a);});}
     order.forEach(function(g, i){
       var c = nodes.get(g), at = grid.children[i] || null;
       if (c === at) return;
@@ -24956,6 +25032,7 @@ __UI_SCRIPT__
       else if (e.key === 'End') i = buttons.length - 1;
       else return;
       e.preventDefault(); buttons[i].focus({preventScroll:true});
+      var item=buttons[i];if(item.offsetTop<pop.scrollTop)pop.scrollTop=item.offsetTop;else if(item.offsetTop+item.offsetHeight>pop.scrollTop+pop.clientHeight)pop.scrollTop=item.offsetTop+item.offsetHeight-pop.clientHeight;
     });
     document.addEventListener('pointerdown', function(e){
       if (storeSortOpen() && !wrap.contains(e.target)) closeStoreSortPop();
@@ -25055,6 +25132,7 @@ __UI_SCRIPT__
     renderGenrePop();
     pop.hidden = false;
     if (btn) { btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+    placeGenrePop();
   }
   function closeGenrePop(){
     var pop = document.getElementById('genrePop');
@@ -25096,6 +25174,8 @@ __UI_SCRIPT__
       if (wrap && wrap.contains(e.target)) return;
       closeGenrePop();
     }, true);
+    window.addEventListener('resize',placeGenrePop);
+    document.getElementById('storePage').addEventListener('scroll',placeGenrePop,{passive:true});
   })();
 
   var COLS_OPTS = ['auto', '2', '3', '4', '5', '6'];
@@ -25644,29 +25724,29 @@ __UI_SCRIPT__
     DND.raf = requestAnimationFrame(dndTick);
   }
 
+  var DND_FLIP=new WeakMap();
   function dndReorder(target){
-    if (STORE_SORT !== 'default') return;   /* 自动排序时仍可拖到侧栏，但不能改写自定义顺序 */
-    var grid = document.getElementById('grid');
-    var origin = DND.el;
-    if (!origin || !origin.isConnected || !target || target === origin) return;
-    var tid = target.getAttribute('data-game');
-    if (isWished(tid) !== isWished(DND.id)) return;
-    var now = performance.now();
-    if (now - DND.swapAt < 140) return;
-    DND.swapAt = now;
-    var cards = [].slice.call(grid.querySelectorAll('.card[data-game]'));
-    var before = new Map();
-    cards.forEach(function(c){ before.set(c, c.getBoundingClientRect()); });
-    var ci = cards.indexOf(origin), ti = cards.indexOf(target);
-    if (ci < ti) target.after(origin); else target.before(origin);
+    if(STORE_SORT!=='default'||SEARCH)return; /* 搜索相关性结果不是手动顺序 */
+    var grid=document.getElementById('grid'),origin=DND.el;
+    if(!origin||!origin.isConnected||!target||target===origin)return;
+    var tid=target.getAttribute('data-game');
+    if(isWished(tid)!==isWished(DND.id))return;
+    var now=performance.now(),scroll=document.getElementById('storePage').scrollTop;
+    if(now-DND.swapAt<110)return;
+    if(DND.lastSwap&&Math.hypot(DND.px-DND.lastSwap.x,DND.py-DND.lastSwap.y)<7&&Math.abs(scroll-DND.lastSwap.scroll)<10)return;
+    DND.swapAt=now;DND.lastSwap={x:DND.px,y:DND.py,scroll:scroll};
+    var cards=Array.prototype.slice.call(grid.querySelectorAll('.card[data-game]')),before=new Map();
+    cards.forEach(function(c){before.set(c,c.getBoundingClientRect());});
+    cards.forEach(function(c){var a=DND_FLIP.get(c),b=STORE_SORT_ANIMS.get(c);if(a){a.cancel();DND_FLIP.delete(c);}if(b){b.cancel();STORE_SORT_ANIMS.delete(c);}});
+    var ci=cards.indexOf(origin),ti=cards.indexOf(target);if(ci<ti)target.after(origin);else target.before(origin);
+    if(uiMotionReduced())return;
+    var after=new Map();cards.forEach(function(c){after.set(c,c.getBoundingClientRect());});
     cards.forEach(function(c){
-      var a = before.get(c), b = c.getBoundingClientRect();
-      var dx = a.left - b.left, dy = a.top - b.top;
-      if (!dx && !dy) return;
-      c.animate(
-        [{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'translate(0,0)' }],
-        { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' }
-      );
+      if(c===origin||!c.animate)return;
+      var a=before.get(c),b=after.get(c),dx=a.left-b.left,dy=a.top-b.top;
+      if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+      var anim=c.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:UI_MOTION.move,easing:UI_MOTION.settle});
+      DND_FLIP.set(c,anim);anim.onfinish=function(){if(DND_FLIP.get(c)===anim)DND_FLIP.delete(c);};
     });
   }
 
@@ -25744,8 +25824,9 @@ __UI_SCRIPT__
 
   function dndTween(to, done){
     var from = dndMetrics();
-    var t0 = performance.now(), dur = 240;
+    var t0 = performance.now(), dur = UI_MOTION.move;
     DND.finishing = true;
+    if(uiMotionReduced()){dndPaint({x:to.x,y:to.y,w:to.w,h:to.h,ax:to.w/2,ay:to.h/2},to.op);done();return;}
     function step(now){
       var t = Math.min(1, (now - t0) / dur);
       var e = 1 - Math.pow(1 - t, 3);
@@ -25793,7 +25874,7 @@ __UI_SCRIPT__
 
 
   function dndCommitOrder(){
-    if (STORE_SORT !== 'default') return;
+    if (STORE_SORT !== 'default' || SEARCH) return;
     var grid = document.getElementById('grid');
     var ids = [].slice.call(grid.querySelectorAll('.card[data-game]')).map(function(c){
       return c.getAttribute('data-game');
@@ -25965,17 +26046,16 @@ __UI_SCRIPT__
         }
         if (!hit) return false;
       }
-      if (SEARCH) {
-        var s = SEARCH.toLowerCase();
-        var t1 = String(meta.title || '').toLowerCase();
-        var t2 = String(meta.dev || '').toLowerCase();
-        if (t1.indexOf(s) < 0 && t2.indexOf(s) < 0) return false;
-      }
+      if (SEARCH && uiGameSearchScore(SEARCH,g,meta)<0) return false;
       return true;
     });
 
     list = storeSortedGames(list);
-
+    if(SEARCH&&STORE_SORT==='default'){
+      var score=new Map();list.forEach(function(id){score.set(id,uiGameSearchScore(SEARCH,id,GAMES[id]));});
+      list.sort(function(a,b){return score.get(b)-score.get(a);});
+    }
+    document.getElementById('gameCount').textContent=list.length;
 
     if (!list.length) {
       var anyOwned = ORDER.some(function(g){ return hasLic(g); });
@@ -26670,7 +26750,7 @@ __UI_SCRIPT__
     if (!url) return;
     if (!isVideoUrl(url)) {
       el.style.backgroundImage = "url('" + url + "')";
-      uiImgWatch(el, url);
+      uiImgWatch(el, url, fallback);
       return;
     }
     var sk = document.createElement('div');
@@ -28299,6 +28379,7 @@ __UI_SCRIPT__
      这里做个防抖，停手 140ms 后再渲染一次。 */
   var searchTimer = 0;
   searchInput.addEventListener('input', function(){
+    if(arguments[0]&&arguments[0].isComposing)return;
     var v = this.value.trim();
     if (searchTimer) { clearTimeout(searchTimer); }
     searchTimer = setTimeout(function(){
@@ -28308,6 +28389,9 @@ __UI_SCRIPT__
       renderGrid();
     }, 140);
   });
+
+  searchInput.addEventListener('compositionend',function(){searchInput.dispatchEvent(new Event('input',{bubbles:true}));});
+  searchInput.addEventListener('keydown',function(e){var p=document.getElementById('skPop');if(e.key==='Enter'&&!e.isComposing&&(!p||p.hidden)&&typeof window.skRememberQuery==='function')window.skRememberQuery();});
 
   document.getElementById('secFilter').addEventListener('click', function(e){
     var btn = e.target.closest('button');
@@ -28959,22 +29043,10 @@ __UI_SCRIPT__
   }
   /* 定位：贴在图标正下方，箭头对准图标中心 */
   function annPlace(){
-    var btn = document.getElementById('tbAnn');
-    var pop = document.getElementById('annPop');
-    var arr = document.getElementById('annArrow');
-    if (!btn || !pop) return;
-    var r = btn.getBoundingClientRect();
-    var pw = pop.offsetWidth || 340;
-    var ph = pop.offsetHeight || 260;
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var x = r.left + r.width / 2 - pw / 2;
-    if (x + pw > vw - 10) x = vw - pw - 10;
-    if (x < 10) x = 10;
-    var y = r.bottom + 10;
-    if (y + ph > vh - 10) { y = Math.max(10, r.top - ph - 10); }   /* 空间不够就翻到上面 */
-    pop.style.left = Math.round(x) + 'px';
-    pop.style.top  = Math.round(y) + 'px';
-    if (arr) arr.style.left = Math.round(r.left + r.width / 2 - x) + 'px';
+    var btn=document.getElementById('tbAnn'),pop=document.getElementById('annPop'),arr=document.getElementById('annArrow');
+    if(!btn||!pop||pop.hidden)return;
+    var g=uiPlaceSmartPopup(pop,btn,{align:'center'});
+    if(g&&arr)arr.style.left=g.arrow+'px';
   }
   function openAnn(ev){
     if (ev) { ev.stopPropagation(); ev.preventDefault(); }
@@ -29027,22 +29099,10 @@ __UI_SCRIPT__
 
   /* ══════════ 详情页自己的两个弹窗：游戏公告 / About（照搬上面全局公告弹窗那一套开合/定位逻辑） ══════════ */
   function detailAnnPlace(){
-    var btn = document.getElementById('detailAnnBtn');
-    var pop = document.getElementById('detailAnnPop');
-    var arr = document.getElementById('detailAnnArrow');
-    if (!btn || !pop) return;
-    var r = btn.getBoundingClientRect();
-    var pw = pop.offsetWidth || 340;
-    var ph = pop.offsetHeight || 260;
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var x = r.left;
-    if (x + pw > vw - 10) x = vw - pw - 10;
-    if (x < 10) x = 10;
-    var y = r.bottom + 10;
-    if (y + ph > vh - 10) { y = Math.max(10, r.top - ph - 10); }
-    pop.style.left = Math.round(x) + 'px';
-    pop.style.top  = Math.round(y) + 'px';
-    if (arr) arr.style.left = Math.round(r.left + r.width / 2 - x) + 'px';
+    var btn=document.getElementById('detailAnnBtn'),pop=document.getElementById('detailAnnPop'),arr=document.getElementById('detailAnnArrow');
+    if(!btn||!pop||pop.hidden)return;
+    var g=uiPlaceSmartPopup(pop,btn,{align:'left'});
+    if(g&&arr)arr.style.left=g.arrow+'px';
   }
   function openDetailAnnPop(ev){
     if (ev) { ev.stopPropagation(); ev.preventDefault(); }
@@ -29524,7 +29584,7 @@ __UI_SCRIPT__
 
   /* ── 范围筛选（全部/游戏/FAQ/消息/操作）、操作项、最近搜索 ── */
   var RK='starline.sk.recent.v1',scope='all',recent=[];
-  try{recent=JSON.parse(localStorage.getItem(RK)||'[]');if(!Array.isArray(recent))recent=[];}catch(e){recent=[];}
+  try{recent=JSON.parse(localStorage.getItem(RK)||'[]');recent=Array.isArray(recent)?recent.filter(function(x){return typeof x==='string'&&x.trim();}).slice(0,6):[];}catch(e){recent=[];}
   function saveRecent(){var q=String(input.value||'').trim();if(q.length<2)return;recent=recent.filter(function(x){return x.toLowerCase()!==q.toLowerCase();});recent.unshift(q);recent=recent.slice(0,6);try{localStorage.setItem(RK,JSON.stringify(recent));}catch(e){}}
   var ACT=[['settings','skActSettings','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'],
     ['log','skActLog','<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>'],
@@ -29549,7 +29609,13 @@ __UI_SCRIPT__
       +recent.map(function(q){return '<button type="button" class="sk-item sk-rec" data-recent="'+esc(q)+'"><i class="sk-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="sk-t">'+esc(q)+'</span></button>';}).join('')+'</div>';
   }
   function tag(h,name){return h.replace('<div class="sk-sec','<div data-sec="'+name+'" class="sk-sec');}
-  function build(){scroll.innerHTML=chipsHtml()+recentHtml()+tag(themeHtml(),'actions')+tag(actionsHtml(),'actions')+tag(msgsHtml(),'msgs')+tag(faqHtml(),'faq')+tag(gamesHtml(),'games');}
+  function suggestedHtml(){
+    var counts=new Map();gameIds().forEach(function(id){var m=GAMES[id];if(Array.isArray(m.gen))m.gen.forEach(function(x){var k=String(x||'').trim();if(k)counts.set(k,(counts.get(k)||0)+1);});});
+    var tags=Array.from(counts.keys()).sort(function(a,b){return counts.get(b)-counts.get(a)||a.localeCompare(b);}).slice(0,6);
+    if(!tags.length)return '';
+    return '<div class="sk-sec" data-sec="suggestions"><div class="sk-h"><span>'+esc(uiT('uiSearchSuggestions'))+'</span></div><div class="sk-suggestions">'+tags.map(function(x){var name=typeof tagT==='function'?tagT(x):x;return '<button type="button" data-search-suggestion="'+esc(name)+'">'+esc(name)+'</button>';}).join('')+'</div></div>';
+  }
+  function build(){scroll.innerHTML=chipsHtml()+recentHtml()+suggestedHtml()+tag(themeHtml(),'actions')+tag(actionsHtml(),'actions')+tag(msgsHtml(),'msgs')+tag(faqHtml(),'faq')+tag(gamesHtml(),'games');}
 
   /* 搜索框里有字时，弹窗里的游戏列表同步过滤；清空就是全部游戏 */
   function filter(){
@@ -29557,20 +29623,20 @@ __UI_SCRIPT__
     Array.prototype.forEach.call(scroll.querySelectorAll('[data-sec]'),function(sec){
       var nm=sec.getAttribute('data-sec'),show=(scope==='all')||(scope===nm);
       if(nm==='recent')show=(scope==='all')&&!q;
+      if(nm==='suggestions')show=(scope==='all'||scope==='games')&&!q;
       sec.style.display=show?'':'none';
     });
-    Array.prototype.forEach.call(scroll.querySelectorAll('.sk-actn'),function(b){b.hidden=!!q&&b.getAttribute('data-lbl').indexOf(q)<0;});
+    Array.prototype.forEach.call(scroll.querySelectorAll('.sk-actn'),function(b){b.hidden=!!q&&uiSearchScore(q,b.getAttribute('data-lbl'),' ',true)<0;});
     var th=$('skTheme');if(th)th.hidden=!!q&&String(uiT('toggleTheme')).toLowerCase().indexOf(q)<0;
-    Array.prototype.forEach.call(scroll.querySelectorAll('.sk-faq'),function(b){b.hidden=!!q&&b.textContent.toLowerCase().indexOf(q)<0;});
+    Array.prototype.forEach.call(scroll.querySelectorAll('.sk-faq'),function(b){b.hidden=!!q&&uiSearchScore(q,b.textContent,'',false)<0;});
     Array.prototype.forEach.call(scroll.querySelectorAll('.sk-grp'),function(g){g.hidden=!!q&&(g.getAttribute('data-k')||'').split('|')[0].toLowerCase().indexOf(q)<0;});
     var list=$('skGames');
-    if(list)Array.prototype.forEach.call(list.children,function(b){
-      var id=b.getAttribute('data-game'),m=GAMES[id]||{};
-      var hit=!q||String(m.title||'').toLowerCase().indexOf(q)>=0
-                 ||String(m.dev||'').toLowerCase().indexOf(q)>=0
-                 ||String(id).toLowerCase().indexOf(q)>=0;
-      b.hidden=!hit;if(hit)n++;
-    });
+    if(list){
+      var rows=Array.prototype.slice.call(list.children),rank=new Map(),base=new Map(gameIds().map(function(id,i){return [id,i];}));
+      rows.forEach(function(b){var id=b.getAttribute('data-game'),v=uiGameSearchScore(q,id,GAMES[id]);rank.set(b,v);b.hidden=v<0;if(v>=0)n++;});
+      rows.sort(function(a,b){return rank.get(b)-rank.get(a)||base.get(a.getAttribute('data-game'))-base.get(b.getAttribute('data-game'));});
+      rows.forEach(function(b,i){if(list.children[i]!==b)list.insertBefore(b,list.children[i]||null);});
+    }
     var cnt=$('skCount');if(cnt)cnt.textContent=n;
     var none=$('skNone');if(none)none.hidden=n>0;
     /* 有搜索词时，没有任何命中的区块整块收起 */
@@ -29581,6 +29647,7 @@ __UI_SCRIPT__
         if(!vis)sec.style.display='none';
       });
     });
+    if(!pop.hidden)place();
   }
 
   /* ── 消息详情（右侧带箭头的小弹窗） ── */
@@ -29629,13 +29696,10 @@ __UI_SCRIPT__
 
   /* ── 弹窗定位：fixed，箭头对准 Ctrl+K 按钮中心 ── */
   function place(){
-    var br=kbd.getBoundingClientRect(),r=box.getBoundingClientRect();
-    var vw=document.documentElement.clientWidth;
-    var w=Math.min(440,vw-24);
-    var left=Math.max(12,Math.min(r.right-w,vw-12-w));
-    pop.style.width=w+'px';pop.style.left=Math.round(left)+'px';pop.style.top=Math.round(r.bottom+14)+'px';
-    var ar=Math.max(16,Math.min(w-30,Math.round(left+w-(br.left+br.width/2)-6)));
-    pop.style.setProperty('--sk-ar',ar+'px');
+    var vw=document.documentElement.clientWidth, w=Math.max(0,Math.min(440,vw-20));
+    pop.style.width=w+'px';
+    var g=uiPlaceSmartPopup(pop,box,{align:'right',scroll:scroll,gap:14});
+    if(g){var br=kbd.getBoundingClientRect();pop.style.setProperty('--sk-ar',Math.max(12,Math.min(w-24,g.left+w-br.left-br.width/2-6))+'px');}
   }
 
   function blocked(){
@@ -29659,8 +29723,8 @@ __UI_SCRIPT__
   }
   function open(){
     if(blocked())return;
-    labels();build();filter();place();
-    pop.hidden=false;kbd.classList.add('open');kbd.setAttribute('aria-expanded','true');
+    labels();build();filter();pop.hidden=false;place();
+    kbd.classList.add('open');kbd.setAttribute('aria-expanded','true');
     scroll.scrollTop=0;
     if(typeof wv==='function'){try{wv('INBOX');}catch(e){}}   /* 顺手刷新一下消息 */
     try{input.focus();}catch(e){}
@@ -29671,6 +29735,7 @@ __UI_SCRIPT__
     pop.hidden=true;kbd.classList.remove('open');kbd.setAttribute('aria-expanded','false');
   }
   window.skOpen=open;
+  window.skRememberQuery=saveRecent;
   /* Esc：先收消息详情，再收主弹窗 */
   window.skClose=function(){if(!det.hidden){hideDet();return;}close();};
 
@@ -29693,6 +29758,8 @@ __UI_SCRIPT__
     if(cp){scope=cp.getAttribute('data-scope');Array.prototype.forEach.call(scroll.querySelectorAll('.sk-chip'),function(x){x.classList.toggle('on',x===cp);});filter();hideDet();scroll.scrollTop=0;return;}
     var cl=e.target.closest?e.target.closest('.sk-clr'):null;
     if(cl){e.preventDefault();recent=[];try{localStorage.removeItem(RK);}catch(_){}var rs=$('skRecent');if(rs)rs.parentNode.removeChild(rs);return;}
+    var suggestion=e.target.closest?e.target.closest('[data-search-suggestion]'):null;
+    if(suggestion){input.value=suggestion.getAttribute('data-search-suggestion');input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();return;}
     var rc=e.target.closest?e.target.closest('.sk-rec'):null;
     if(rc){input.value=rc.getAttribute('data-recent');try{input.dispatchEvent(new Event('input',{bubbles:true}));}catch(_){}filter();try{input.focus();}catch(_){}return;}
     var fb=e.target.closest?e.target.closest('.sk-foldbtn'):null;
@@ -29731,14 +29798,16 @@ __UI_SCRIPT__
   });
   scroll.addEventListener('scroll',placeDet);
 
-  input.addEventListener('input',function(){if(!pop.hidden)filter();});
+  input.addEventListener('input',function(e){if(!pop.hidden&&!e.isComposing)filter();});
   /* 弹窗开着且搜索框有字：回车 = 执行第一个可见结果（操作 → FAQ → 游戏） */
   input.addEventListener('keydown',function(e){
     if(pop.hidden||e.key!=='Enter'||!String(input.value||'').trim())return;
     var items=Array.prototype.filter.call(pop.querySelectorAll('.sk-item'),function(b){
       return !b.hidden&&!b.closest('[hidden]')&&b.offsetParent&&!b.classList.contains('sk-req')&&!b.classList.contains('sk-kid')&&!b.classList.contains('sk-rec')&&b.id!=='skTheme';
     });
-    if(!items.length)return;e.preventDefault();items[0].click();
+    if(!items.length)return;e.preventDefault();
+    var top=items[0];if(scope==='all'){var games=items.filter(function(b){return b.classList.contains('sk-game');});if(games.length){var gid=games[0].getAttribute('data-game');if(uiGameSearchScore(input.value,gid,GAMES[gid])>=560)top=games[0];}}
+    top.click();
   });
 
   document.addEventListener('mousedown',function(e){
@@ -29824,11 +29893,8 @@ __UI_SCRIPT__
   }
   /* 箭头对准国旗按钮中心，弹窗在按钮正下方 */
   function place(){
-    var br=btn.getBoundingClientRect(),vw=document.documentElement.clientWidth;
-    var w=pop.offsetWidth,cx=br.left+br.width/2;
-    var left=Math.max(12,Math.min(Math.round(cx-w/2),vw-12-w));
-    pop.style.left=left+'px';pop.style.top=Math.round(br.bottom+12)+'px';
-    pop.style.setProperty('--lg-ar',Math.max(14,Math.min(w-26,Math.round(cx-left-6)))+'px');
+    var g=uiPlaceSmartPopup(pop,btn,{align:'center',gap:12,minWidth:176});
+    if(g)pop.style.setProperty('--lg-ar',Math.max(12,g.arrow-6)+'px');
   }
   function open(){
     render();pop.hidden=false;place();
@@ -31540,10 +31606,14 @@ __UI_SCRIPT__
     if(clearBtn)clearBtn.textContent=tr('storeRecentClear','Clear');
     if(listNode)renderRecent();
   }
+  var prevRecentLang=window.onUiLangChanged;
+  window.onUiLangChanged=function(){var r=typeof prevRecentLang==='function'?prevRecentLang.apply(this,arguments):undefined;refreshLabels();return r;};
   btn.addEventListener('mouseenter',refreshLabels);btn.addEventListener('focus',refreshLabels);
   if(recentBtn){recentBtn.addEventListener('mouseenter',refreshLabels);recentBtn.addEventListener('focus',refreshLabels);}
-  var raf=0,token=0,threshold=180;
-  function cancelAutoScroll(){if(!raf)return;cancelAnimationFrame(raf);raf=0;token++;}
+  var raf=0,token=0,threshold=180,scrollPaint=0,oldBehavior=null;
+  function restoreScrollBehavior(){if(oldBehavior!==null){page.style.scrollBehavior=oldBehavior;oldBehavior=null;}}
+  function cancelAutoScroll(){if(raf){cancelAnimationFrame(raf);raf=0;token++;}restoreScrollBehavior();}
+  function queueStorePaint(){if(!scrollPaint)scrollPaint=requestAnimationFrame(function(){scrollPaint=0;updateButton();});}
   function updateButton(){
     var detailEl=document.getElementById('detail');
     var detailOpen=!!(detailEl&&detailEl.classList.contains('open')&&!detailEl.classList.contains('closing'));
@@ -31559,9 +31629,14 @@ __UI_SCRIPT__
     /* 只在游戏商店显示快捷按钮；回到顶部隐藏时，最近浏览自动占据它的位置 */
     document.documentElement.classList.toggle('store-tools-active',onStore);
     document.documentElement.classList.toggle('store-backtop-visible',showBackTop);
+    if(!onStore)cancelAutoScroll();
+    if(panel&&panel.classList.contains('open')){
+      var bottom=parseFloat(getComputedStyle(panel).bottom)||82;
+      panel.style.maxHeight=Math.max(0,Math.min(430,window.innerHeight-bottom-10))+'px';
+    }
     if(recentBtn){var showRecent=onStore;recentBtn.classList.toggle('visible',showRecent);recentBtn.setAttribute('aria-hidden',showRecent?'false':'true');if(!onStore)closeRecent();}
   }
-  page.addEventListener('scroll',updateButton,{passive:true});window.addEventListener('resize',updateButton,{passive:true});
+  page.addEventListener('scroll',queueStorePaint,{passive:true});window.addEventListener('resize',queueStorePaint,{passive:true});
   page.addEventListener('wheel',cancelAutoScroll,{passive:true});page.addEventListener('touchstart',cancelAutoScroll,{passive:true});
   page.addEventListener('pointerdown',function(e){if(e.target!==btn&&!btn.contains(e.target))cancelAutoScroll();},{passive:true});
   document.addEventListener('keydown',function(e){
@@ -31571,48 +31646,79 @@ __UI_SCRIPT__
   });
   btn.addEventListener('click',function(){
     cancelAutoScroll();var myToken=++token,start=page.scrollTop;if(start<=0){updateButton();return;}
-    var startTime=0,duration=Math.max(420,Math.min(1250,480+start*.22));
-    function step(now){if(myToken!==token)return;if(!startTime)startTime=now;var t=Math.min(1,(now-startTime)/duration),eased=t*t*t;page.scrollTop=start*(1-eased);if(t<1&&page.scrollTop>.5){raf=requestAnimationFrame(step);}else{page.scrollTop=0;raf=0;updateButton();}}
+    if(uiMotionReduced()){page.scrollTo({top:0,behavior:'instant'});updateButton();return;}
+    oldBehavior=page.style.scrollBehavior;page.style.scrollBehavior='auto';
+    var startTime=0,duration=Math.max(420,Math.min(900,360+start*.16));
+    function step(now){if(myToken!==token)return;if(!startTime)startTime=now;var t=Math.min(1,(now-startTime)/duration),eased=1-Math.pow(1-t,3);page.scrollTop=start*(1-eased);if(t<1&&page.scrollTop>.5){raf=requestAnimationFrame(step);}else{page.scrollTop=0;raf=0;restoreScrollBehavior();updateButton();}}
     raf=requestAnimationFrame(step);
   });
 
-  /* 最近浏览：保留最近 8 款，只存游戏 ID，不存账号或个人信息 */
+  /* 最近浏览：迁移旧的 ID 数组；保留最近 12 款及真实浏览时间，不虚构旧时间。 */
   var recentKey='starline.store.recentGames',recentGames=[],recentRenderedHtml=null;
-  try{var saved=JSON.parse(localStorage.getItem(recentKey)||'[]');if(Array.isArray(saved))recentGames=saved.filter(function(id){return typeof id==='string'&&id;}).slice(0,8);}catch(e){}
+  var countNode=document.getElementById('storeRecentCount');
+  try{var saved=JSON.parse(localStorage.getItem(recentKey)||'[]'),seen=new Set();
+    if(Array.isArray(saved))recentGames=saved.map(function(x){return typeof x==='string'?{id:x,time:null}:x;}).filter(function(x){if(!x||typeof x.id!=='string'||!x.id||seen.has(x.id))return false;seen.add(x.id);return true;}).slice(0,12);
+  }catch(e){}
   function gameMeta(id){try{return typeof GAMES!=='undefined'?GAMES[id]:null;}catch(e){return null;}}
+  function persistRecent(){try{localStorage.setItem(recentKey,JSON.stringify(recentGames));}catch(e){}}
   function storeRecentRemember(id){
-    if(!id||!gameMeta(id))return;recentGames=recentGames.filter(function(x){return x!==id;});recentGames.unshift(id);recentGames=recentGames.slice(0,8);
-    try{localStorage.setItem(recentKey,JSON.stringify(recentGames));}catch(e){}
-    renderRecent();updateButton();
+    if(!id||!gameMeta(id))return;
+    recentGames=recentGames.filter(function(x){return x.id!==id;});recentGames.unshift({id:id,time:Date.now()});recentGames=recentGames.slice(0,12);
+    persistRecent();renderRecent();updateButton();
+  }
+  function visitTime(time){
+    if(!Number.isFinite(time)||time<=0)return tr('storeRecentUnknownTime','Earlier visit');
+    try{var locale=typeof uiState!=='undefined'?uiState.lang:document.documentElement.lang,delta=Math.max(0,Date.now()-time);
+      var rtf=new Intl.RelativeTimeFormat(locale,{numeric:'auto'});if(delta<60000)return rtf.format(0,'minute');
+      if(delta<3600000)return rtf.format(-Math.floor(delta/60000),'minute');if(delta<86400000)return rtf.format(-Math.floor(delta/3600000),'hour');
+      if(delta<7*86400000)return rtf.format(-Math.floor(delta/86400000),'day');
+      return new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',year:'numeric'}).format(new Date(time));
+    }catch(e){return new Date(time).toLocaleString();}
   }
   function renderRecent(animate){
-    if(!listNode)return;var valid=recentGames.filter(function(id){return !!gameMeta(id);}).slice(0,8);recentGames=valid;
-    var html=valid.length?valid.map(function(id,i){var m=gameMeta(id)||{},name=String(m.title||id),img=String(m.poster||m.img||'');
-      return '<button class="store-recent-item" type="button" style="--recent-i:'+i+'" data-recent-game="'+escapeHtml(id)+'"><img class="store-recent-thumb" src="'+escapeHtml(img)+'" alt="" loading="lazy"><span class="store-recent-name">'+escapeHtml(name)+'</span></button>';
+    if(!listNode)return;var valid=recentGames.filter(function(x){return !!gameMeta(x.id);}).slice(0,12);
+    if(countNode)countNode.textContent=String(valid.length);if(clearBtn)clearBtn.disabled=!valid.length;
+    var html=valid.length?valid.map(function(entry,i){
+      var id=entry.id,m=gameMeta(id)||{},name=String(m.title||id),img=String(m.img||m.poster||''),status=typeof gameStatusChip==='function'?gameStatusChip(m):'';
+      var full=Number.isFinite(entry.time)&&entry.time>0?new Date(entry.time).toLocaleString():tr('storeRecentUnknownTime','Earlier visit');
+      return '<div class="store-recent-row" style="--recent-i:'+i+'"><button class="store-recent-item" type="button" data-recent-game="'+escapeHtml(id)+'"><img class="store-recent-thumb" src="'+escapeHtml(img)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="store-recent-copy"><span class="store-recent-name">'+escapeHtml(name)+'</span><span class="store-recent-sub">'+status+'<span class="store-recent-time" title="'+escapeHtml(full)+'">'+escapeHtml(visitTime(entry.time))+'</span></span></span></button><button type="button" class="store-recent-remove" data-recent-remove="'+escapeHtml(id)+'" title="'+escapeHtml(tr('storeRecentRemove','Remove from history'))+'" aria-label="'+escapeHtml(tr('storeRecentRemove','Remove from history')+': '+name)+'"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg></button></div>';
     }).join(''):'<div class="store-recent-empty">'+escapeHtml(tr('storeRecentEmpty','No recently viewed games yet'))+'</div>';
-    /* 只有呼出 Popup 才强制重建并播放整组入场动画。
-       hover/focus 刷新文案时内容未变就保留现有节点，避免动画重复或中断。 */
     if(!animate&&html===recentRenderedHtml)return;
-    listNode.innerHTML=html;recentRenderedHtml=html;
-    if(animate)listNode.querySelectorAll('.store-recent-item').forEach(function(item){item.classList.add('recent-enter');});
+    var y=listNode.parentElement.scrollTop;listNode.innerHTML=html;recentRenderedHtml=html;
+    if(animate){panel.scrollTop=0;listNode.querySelectorAll('.store-recent-row').forEach(function(item){item.classList.add('recent-enter');});}
+    else panel.scrollTop=y;
   }
   function escapeHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function closeRecent(){if(!panel||!recentBtn)return;panel.classList.remove('open');panel.setAttribute('aria-hidden','true');recentBtn.setAttribute('aria-expanded','false');}
   if(recentBtn&&panel){
+    panel.addEventListener('transitionend',function(e){if(e.target===panel&&e.propertyName==='bottom'&&panel.classList.contains('open'))queueStorePaint();});
     recentBtn.addEventListener('click',function(e){
       e.stopPropagation();
       if(panel.classList.contains('open')){closeRecent();return;}
       renderRecent(true); /* 先准备好带 stagger 的游戏条目，再与弹窗一起开始动画 */
-      panel.classList.add('open');panel.setAttribute('aria-hidden','false');recentBtn.setAttribute('aria-expanded','true');
+      panel.classList.add('open');panel.setAttribute('aria-hidden','false');recentBtn.setAttribute('aria-expanded','true');updateButton();
     });
-    listNode.addEventListener('click',function(e){var item=e.target.closest('[data-recent-game]');if(!item)return;var id=item.getAttribute('data-recent-game');closeRecent();if(typeof openDetail==='function')openDetail(id);});
-    clearBtn.addEventListener('click',function(){recentGames=[];try{localStorage.removeItem(recentKey);}catch(e){}renderRecent();closeRecent();updateButton();});
+    listNode.addEventListener('click',function(e){
+      var remove=e.target.closest('[data-recent-remove]');if(remove){var rid=remove.getAttribute('data-recent-remove');recentGames=recentGames.filter(function(x){return x.id!==rid;});persistRecent();renderRecent();return;}
+      var item=e.target.closest('[data-recent-game]');if(!item)return;var id=item.getAttribute('data-recent-game');closeRecent();if(typeof openDetail==='function')openDetail(id);
+    });
+    clearBtn.addEventListener('click',function(){recentGames=[];try{localStorage.removeItem(recentKey);}catch(e){}renderRecent();updateButton();});
     document.addEventListener('pointerdown',function(e){if(panel.classList.contains('open')&&!panel.contains(e.target)&&e.target!==recentBtn&&!recentBtn.contains(e.target))closeRecent();});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')closeRecent();});
   }
   window.storeRecentRemember=storeRecentRemember;
   var observer=new MutationObserver(updateButton);[page,document.getElementById('pluginsPage'),document.getElementById('pluginViewPage'),document.getElementById('profilePage'),document.getElementById('adminPage'),document.getElementById('detail')].filter(Boolean).forEach(function(el){observer.observe(el,{attributes:true,attributeFilter:['hidden','class']});});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.sb-item'))setTimeout(updateButton,0);},true);
   refreshLabels();renderRecent();updateButton();
+  var remembered=new WeakMap();
+  ['storePage','profilePage','pluginsPage','communityPage','adminPage'].forEach(function(id){
+    var p=document.getElementById(id);if(!p)return;
+    var state={top:p.scrollTop,hidden:p.hidden,seq:0};remembered.set(p,state);
+    p.addEventListener('scroll',function(){if(!p.hidden)state.top=p.scrollTop;},{passive:true});
+    if(window.MutationObserver)new MutationObserver(function(){
+      if(p.hidden===state.hidden)return;state.hidden=p.hidden;var seq=++state.seq;
+      if(!p.hidden){var y=state.top;requestAnimationFrame(function(){if(!p.hidden&&seq===state.seq)p.scrollTo({top:Math.min(y,Math.max(0,p.scrollHeight-p.clientHeight)),behavior:'instant'});});}
+    }).observe(p,{attributes:true,attributeFilter:['hidden']});
+  });
 })();
 </script>
 
@@ -32645,10 +32751,8 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     more.classList.toggle('has-dot',compact&&((b&&!b.hidden)||(d&&!d.hidden)));
   }
   function place(){
-    var r=more.getBoundingClientRect(),pw=pop.offsetWidth||196,vw=document.documentElement.clientWidth;
-    var x=r.left+r.width/2-pw/2;if(x+pw>vw-10)x=vw-pw-10;if(x<10)x=10;
-    pop.style.left=Math.round(x)+'px';pop.style.top=Math.round(r.bottom+10)+'px';
-    arrow.style.left=Math.round(r.left+r.width/2-x)+'px';
+    var g=uiPlaceSmartPopup(pop,more,{align:'center'});
+    if(g)arrow.style.left=g.arrow+'px';
   }
   function show(){
     if(!compact)return;var t=++tk;pop.hidden=false;place();
@@ -32697,5 +32801,77 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   fit();setTimeout(fit,300);
 })();
 </script>
+
+<style id="starline-experience-upgrade">
+
+/* STARLINE shared interaction tokens: non-modal popups, responsive panels and motion. */
+:is(.ui-pop,.genre-pop,.sk-pop,.sk-det,.lg-pop,.tb-more-pop,.ann-pop,.ctx-menu,#storeRecentPanel){
+  border-radius:var(--popup-radius);border-color:var(--popup-edge);background:var(--popup-bg);
+  box-shadow:var(--popup-shadow);overscroll-behavior:contain;
+}
+:is(.genre-pop,.lg-pop,.sk-pop,.sk-det){animation-duration:var(--motion-pop);animation-timing-function:var(--motion-ease)}
+:is(.tb-more-pop,.ann-pop,.ctx-menu){transition:opacity var(--motion-fast) ease,transform var(--motion-pop) var(--motion-ease)}
+:is(.genre-pop,.lg-pop,.sk-item,.store-recent-item,.ui-pop-item,.ctx-item) button,
+:is(.genre-pop button,.lg-item,.sk-item,.store-recent-item,.ui-pop-item,.ctx-item){
+  transition:background-color var(--motion-fast) ease,color var(--motion-fast) ease,border-color var(--motion-fast) ease;
+}
+:is(.genre-pop button,.lg-item,.sk-item,.store-recent-item,.store-recent-remove,.store-recent-clear):focus-visible{
+  outline:2px solid var(--accent);outline-offset:-2px;
+}
+.genre-pop{padding:6px;width:max-content;overscroll-behavior:contain;scrollbar-width:thin}
+#genrePop::before,#genrePop::after{display:none}
+#genrePop,#storeSortPop{transform-origin:var(--menu-arrow,50%) 0}
+#genrePop.up,#storeSortPop.up{transform-origin:var(--menu-arrow,50%) 100%}
+#storeSortPop.smart-scroll::before,#storeSortPop.smart-scroll::after{display:none}
+.sk-pop.smart-up,.lg-pop.smart-up{animation-name:slPopUp;transform-origin:50% 100%}
+.sk-pop.smart-up::before,.lg-pop.smart-up::before,.tb-more-pop.smart-up .tb-more-arrow,.ann-pop.smart-up .ann-arrow{
+  top:auto;bottom:-7px;transform:rotate(225deg)
+}
+@keyframes slPopUp{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.lg-pop.smart-scroll::before,.ann-pop.smart-scroll .ann-arrow,.tb-more-pop.smart-scroll .tb-more-arrow{display:none}
+:is(.page,.detail-scroll,.sk-scroll,.lg-pop,.genre-pop,#storeRecentPanel){scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;overscroll-behavior-y:contain}
+#storePage{overflow-anchor:auto}
+.hero-panel .hero-art{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;background-color:#0e1016;pointer-events:none}
+.hero-panel .hero-art video{width:100%;height:100%;object-fit:cover}
+.hero-panel .hero-overlay{
+  background:radial-gradient(ellipse at 90% 10%,var(--accent-soft) 0%,transparent 55%),
+  linear-gradient(90deg,rgba(7,11,21,.76) 0%,rgba(7,11,21,.23) 56%,transparent 80%),
+  linear-gradient(0deg,rgba(5,8,16,.88) 0%,rgba(5,8,16,.12) 58%,rgba(6,10,18,.13) 100%);
+}
+.hero{border:1px solid var(--border-2)}
+.hero-title{font-size:clamp(25px,3.6vw,42px);letter-spacing:-.035em;text-shadow:0 3px 18px rgba(0,0,0,.5)}
+.hero-meta{color:rgba(255,255,255,.84);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero-panel.anim:not(.on) .hero-art{animation:slHeroArt var(--hero-slide-duration,480ms) var(--motion-settle) both}
+.hero-panel.anim:not(.on) .hero-body,.hero-panel.anim:not(.on) .hero-badge{animation:slHeroCopy var(--hero-slide-duration,480ms) var(--motion-ease) both}
+@keyframes slHeroArt{from{scale:1.055}to{scale:1}}
+@keyframes slHeroCopy{from{opacity:.36;translate:0 8px}to{opacity:1;translate:0 0}}
+#storeRecentPanel{width:min(368px,calc(100vw - 28px));max-height:min(430px,calc(100vh - 154px));min-height:0;overflow:auto}
+.store-recent-head{position:sticky;top:-12px;z-index:2;margin:-12px -12px 6px;padding:12px 12px 8px;background:var(--popup-bg);border-bottom:1px solid var(--border)}
+.store-recent-count{color:var(--text-3);font-size:11px;font-weight:550;margin-left:auto}
+.store-recent-clear:disabled{opacity:.4;cursor:default;pointer-events:none}
+.store-recent-row{display:flex;align-items:center;gap:4px;border-radius:11px;}
+.store-recent-row:hover{background:var(--surface-2)}
+.store-recent-item{flex:1;min-width:0;padding:7px;text-align:left;gap:10px}
+.store-recent-item:hover{background:transparent}
+.store-recent-thumb{width:54px;height:40px}
+.store-recent-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.store-recent-name{display:block}
+.store-recent-sub{display:flex;align-items:center;gap:6px;min-width:0;font-size:10.5px;color:var(--text-3)}
+.store-recent-time{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.store-recent-sub .card-status{font-size:9px;padding:2px 6px;line-height:1.2;flex:none}
+.store-recent-remove{width:27px;height:27px;flex:none;display:grid;place-items:center;border:0;background:transparent;color:var(--text-3);border-radius:8px;cursor:pointer;opacity:.6}
+.store-recent-remove:hover,.store-recent-remove:focus-visible{opacity:1;color:var(--err);background:var(--surface-3)}
+.store-recent-remove svg{width:12px;height:12px;stroke:currentColor;stroke-width:2;fill:none}
+#storeRecentPanel.open .store-recent-row.recent-enter{animation:storeRecentItemIn var(--motion-page) var(--motion-ease) backwards;animation-delay:calc(30ms + min(var(--recent-i,0),8) * 32ms)}
+.sk-suggestions{display:flex;flex-wrap:wrap;gap:5px;padding:2px 6px 8px}
+.sk-suggestions button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--border);background:var(--surface-2);color:var(--text-2);font:inherit;font-size:11px;border-radius:8px;padding:5px 9px;cursor:pointer}
+.sk-suggestions button:hover,.sk-suggestions button:focus-visible{border-color:var(--accent);color:var(--accent-2)}
+html[data-ui-reduced] :is(.hero-panel,.hero-dot,.hero-art,.hero-body,.hero-badge,.store-recent-row,.store-recent-item,.page,.ui-tap,.genre-pop,.lg-pop,.sk-pop,.sk-det,.ann-pop,.tb-more-pop,#storeRecentPanel){
+  animation-duration:.01ms !important;animation-delay:0ms !important;transition-duration:.01ms !important
+}
+html[data-ui-reduced] :is(.page,.detail-scroll,.sk-scroll){scroll-behavior:auto!important}
+@media(max-width:680px){.hero-info{max-width:58%}.hero-title{font-size:26px}.hero-body{gap:12px;left:24px;right:24px}.hero-actions{gap:6px}.hero-actions .btn{padding:0 12px}.hero-footer{left:24px;right:24px}}
+
+</style>
 </body>
 </html>
