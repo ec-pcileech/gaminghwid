@@ -18345,6 +18345,24 @@ button.detail-pill:hover{border-color:var(--border-3,var(--accent-2));background
   border-radius:var(--radius-lg);padding:24px 26px;
 }
 
+/* 玩家评论加载骨架：请求期间显示占位卡片，数据返回后淡入真实内容 */
+#revList{transition:opacity .22s ease,transform .22s ease}
+#revList.rev-list-loading{display:grid;gap:12px}
+.rev-skeleton{position:relative;overflow:hidden;min-height:142px;opacity:0;transform:translateY(8px);animation:revSkeletonIn .38s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--rev-i,0) * 65ms)}
+.rev-skeleton::after{content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-120%);background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.075) 48%,transparent 70%);animation:revSkeletonShimmer 1.35s ease-in-out infinite;animation-delay:calc(var(--rev-i,0) * 90ms)}
+.rev-skel-stars,.rev-skel-line,.rev-skel-avatar,.rev-skel-author i{display:block;background:var(--surface-3,rgba(255,255,255,.09));border-radius:8px}
+.rev-skel-stars{width:88px;height:13px;margin-bottom:17px}
+.rev-skel-line{width:62%;height:10px;margin:9px 0}
+.rev-skel-line.wide{width:88%}
+.rev-skel-avatar{width:32px;height:32px;border-radius:50%;flex:none}
+.rev-skel-author{display:flex;flex-direction:column;gap:6px}
+.rev-skel-author i:first-child{width:88px;height:9px}
+.rev-skel-author i:last-child{width:58px;height:7px;opacity:.65}
+@keyframes revSkeletonIn{to{opacity:1;transform:translateY(0)}}
+@keyframes revSkeletonShimmer{to{transform:translateX(120%)}}
+#revList:not(.rev-list-loading) .rev-card{animation:revCardIn .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--rev-i,0) * 55ms)}
+@keyframes revCardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+
 /* About 弹窗：复用现成的 .overlay/.modal，只加一点内边距 */
 .about-modal{max-width:460px}
 .about-meta-grid{padding:20px 26px 26px}
@@ -19353,19 +19371,7 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
       <button class="world-map-btn" id="worldMapOpen" type="button" title="World online players" aria-label="World online players" data-ui-title="worldBtnTitle">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.5 2.5 3.7 5.6 3.7 9.2s-1.2 6.7-3.7 9.2c-2.5-2.5-3.7-5.6-3.7-9.2S9.5 5.3 12 2.8z"/></svg>
         </button>
-      <button class="tb-btn tb-layout-quick" id="tbLayoutQuick" type="button" onclick="uiMainLayoutToggle()" title="Navigation layout" aria-label="Navigation layout" aria-expanded="false" data-ui-title="layoutQuickTitle">
-        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg>
-      </button>
-      <div class="tb-layout-pop" id="tbLayoutPop" hidden>
-        <div class="tb-layout-pop-title" data-ui="layoutQuickTitle">Navigation layout</div>
-        <button type="button" data-nav-layout-choice="rail-l" onclick="uiNavPrefsSetLayout('rail-l')"><span class="tb-layout-glyph side-left"></span><span data-ui="layoutRailL">Left sidebar</span><i></i></button>
-        <button type="button" data-nav-layout-choice="rail-r" onclick="uiNavPrefsSetLayout('rail-r')"><span class="tb-layout-glyph side-right"></span><span data-ui="layoutRailR">Right sidebar</span><i></i></button>
-        <button type="button" data-nav-layout-choice="nav-top" onclick="uiNavPrefsSetLayout('nav-top')"><span class="tb-layout-glyph top-nav"></span><span data-ui="layoutTop">Top navigation</span><i></i></button>
-        <div class="tb-layout-pop-sep"></div>
-        <div class="tb-layout-pop-label" data-ui="layoutDisplayMode">Navigation display</div>
-        <button type="button" data-nav-mode-choice="icons" onclick="uiNavPrefsSetMode('icons')"><span class="tb-layout-mode-icon">◈</span><span data-ui="layoutIcons">Icons only</span><i></i></button>
-        <button type="button" data-nav-mode-choice="labels" onclick="uiNavPrefsSetMode('labels')"><span class="tb-layout-mode-icon">☷</span><span data-ui="layoutIconsText">Icons + text</span><i></i></button>
-      </div>
+
       <div class="tb-spacer"></div>
       <div class="tb-actions">
         <button class="tb-btn tb-lang" id="tbLang" type="button" title="Language" data-ui-title="language" aria-haspopup="listbox" aria-expanded="false" aria-controls="lgPop"></button>
@@ -25368,6 +25374,7 @@ __UI_SCRIPT__
   /* ════════ What players say：网站后台已审核的评价 ════════ */
   var REVIEWS = null;        /* [{username, rating, content, date, avatar}] */
   var REV_BUSY = false;
+  var REV_LOADING = false;
   var REV_RATING = 5;
   var REV_FIRST = 3;         /* 首屏只显示 3 条 */
   var REV_STEP  = 6;         /* 每点一次「加载更多」再多 6 条（两行），要再点一次才继续 */
@@ -25378,6 +25385,18 @@ __UI_SCRIPT__
     var empty = document.getElementById('revEmpty');
     var more = document.getElementById('revMoreWrap');
     if (!box) return;
+    if (REV_LOADING) {
+      box.classList.add('rev-list-loading');
+      box.innerHTML = Array.from({length:3},function(_,i){
+        return '<div class="rev-card rev-skeleton" style="--rev-i:'+i+'" aria-hidden="true">'+
+          '<div class="rev-skel-stars"></div><div class="rev-skel-line wide"></div><div class="rev-skel-line"></div>'+
+          '<div class="rev-author"><div class="rev-skel-avatar"></div><div class="rev-skel-author"><i></i><i></i></div></div></div>';
+      }).join('');
+      if (empty) empty.hidden = true;
+      if (more) more.hidden = true;
+      return;
+    }
+    box.classList.remove('rev-list-loading');
     var list = REVIEWS || [];
     if (!list.length) {
       box.innerHTML = '';
@@ -25401,7 +25420,7 @@ __UI_SCRIPT__
       var initial = (name.replace(/^\s+/, '').charAt(0) || '?').toUpperCase();
       var color = String(r.avatar || '');
       if (!/^#[0-9a-fA-F]{3,8}$/.test(color)) color = '#e8375a';
-      html += '<div class="rev-card">'
+      html += '<div class="rev-card" style="--rev-i:' + i + '">'
         + '<div class="rev-stars-line">' + stars + '</div>'
         + '<div class="rev-text">“' + uiEsc(String(r.content || '')) + '”</div>'
         + '<div class="rev-author">'
@@ -25422,7 +25441,8 @@ __UI_SCRIPT__
 
   /* 详情页每次打开都刷一次；宿主那边有 120 秒缓存，不会每次都跑网络 */
   function loadReviews(){
-    if (!(REVIEWS && REVIEWS.length)) { renderReviews(); }
+    REV_LOADING = true;
+    renderReviews();
     wv('REVIEWS');
   }
 
@@ -27607,7 +27627,6 @@ __UI_SCRIPT__
     if(layout!=='rail-l'&&layout!=='rail-r'&&layout!=='nav-top')return;
     try{localStorage.setItem(UI_NAV_LAYOUT_KEY,layout);}catch(e){}
     uiNavPrefsApply();renderProfileRail();
-    var pop=document.getElementById('tbLayoutPop');if(pop)pop.hidden=false;
   }
   function uiNavPrefsSetMode(mode){
     if(mode!=='icons'&&mode!=='labels')return;
@@ -27648,13 +27667,6 @@ __UI_SCRIPT__
   });
   /* JS 在主界面 DOM 创建后执行：恢复用户上次选择 */
   uiNavPrefsApply();
-  document.addEventListener('click',function(e){
-    var pop=document.getElementById('tbLayoutPop'),btn=document.getElementById('tbLayoutQuick');
-    if(pop&&!pop.hidden&&!pop.contains(e.target)&&e.target!==btn&&(!btn||!btn.contains(e.target))){
-      pop.hidden=true;if(btn)btn.setAttribute('aria-expanded','false');
-    }
-  });
-
   function renderProfileLangs(){
     var box = document.getElementById('profileLangGrid');
     if (!box || typeof UI_LANGS === 'undefined') return;
@@ -28704,13 +28716,15 @@ __UI_SCRIPT__
         REVIEWS = (rv && rv.reviews) || [];
       } catch (err) { REVIEWS = []; }
       REV_LIMIT = REV_FIRST;        /* 新数据回来：回到首屏 3 条 */
+      REV_LOADING = false;
       renderReviews();
     }
     else if (msg.indexOf('REVIEWS_ERR:') === 0) {
+      REV_LOADING = false;
       REVIEWS = [];
       var revBox = document.getElementById('revList');
       var revEmpty = document.getElementById('revEmpty');
-      if (revBox) revBox.innerHTML = '';
+      if (revBox) { revBox.innerHTML = ''; revBox.classList.remove('rev-list-loading'); }
       if (revEmpty) { revEmpty.textContent = uiT('revErrLoad'); revEmpty.hidden = false; }
     }
     else if (msg === 'REVIEW_OK') {
