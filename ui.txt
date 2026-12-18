@@ -2769,7 +2769,41 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.9', date:'2026-12-18', tag:'latest',
+  { v:'3.2.10', date:'2026-12-18', tag:'latest',
+    en:[
+      'The featured game banner now advances every 10 seconds with a progress bar.',
+      'Hovering pauses both the progress bar and autoplay. Moving away resumes from the same position; using the arrows or dots resets the countdown.'
+    ],
+    zh:[
+      '精选游戏 Banner 改为每 10 秒自动轮播，并在底部显示进度条。',
+      '鼠标悬停时冻结进度条和自动轮播，移开后从原进度继续；通过左右箭头或圆点手动切换会重置计时。'
+    ],
+    ru:[
+      'Баннер избранных игр теперь переключается каждые 10 секунд и показывает индикатор прогресса.',
+      'При наведении индикатор и автопрокрутка приостанавливаются, а после ухода курсора продолжаются с того же места. Стрелки и точки сбрасывают отсчёт.'
+    ],
+    de:[
+      'Der Banner mit empfohlenen Spielen wechselt nun alle 10 Sekunden und zeigt einen Fortschrittsbalken.',
+      'Beim Überfahren pausieren Fortschritt und Autoplay; danach wird an gleicher Stelle fortgesetzt. Pfeile und Punkte setzen den Countdown zurück.'
+    ],
+    ja:[
+      'おすすめゲームのバナーが10秒ごとに切り替わり、進行状況バーが表示されるようになりました。',
+      'マウスを重ねると進行状況と自動再生が一時停止し、離すと続きから再開します。矢印やドットで切り替えるとカウントダウンがリセットされます。'
+    ],
+    es:[
+      'El banner de juegos destacados cambia ahora cada 10 segundos e incluye una barra de progreso.',
+      'Al pasar el cursor se pausan la barra y la reproducción automática; al retirarlo continúan desde el mismo punto. Las flechas y los puntos reinician la cuenta atrás.'
+    ],
+    tr:[
+      'Öne çıkan oyun bannerı artık ilerleme çubuğuyla her 10 saniyede bir değişiyor.',
+      'Fare üzerine geldiğinde ilerleme ve otomatik oynatma duraklar, ayrıldığında kaldığı yerden sürer. Oklar ve noktalar geri sayımı sıfırlar.'
+    ],
+    pt:[
+      'O banner de jogos em destaque passa a mudar a cada 10 segundos e inclui uma barra de progresso.',
+      'Ao passar o cursor, a barra e a reprodução automática pausam e retomam do mesmo ponto quando o cursor sai. As setas e os pontos reiniciam a contagem.'
+    ]
+  },
+  { v:'3.2.9', date:'2026-12-18',
     en:[
       'Added a sorting popup to the game store for both card and list views: default order, name A–Z, name Z–A and subscribed first (soonest expiry first).',
       'Games now glide from their old positions to their new positions with a soft spring animation when you change the sort order, without rebuilding their covers.',
@@ -16602,6 +16636,20 @@ html.store-detail-open #storeBackTop,html.store-detail-open #storeRecentToggle,h
   cursor:pointer;transition:all var(--tr);
   border:none;padding:0;
 }
+/* 与圆点一样固定在轮播面板之外；进度走 transform，不受卡片滑动和 hover 过渡影响。 */
+.hero-progress{
+  position:absolute;left:38px;right:38px;bottom:5px;height:3px;z-index:4;
+  overflow:hidden;border-radius:var(--radius-full);
+  background:rgba(255,255,255,.22);pointer-events:none;
+  box-shadow:0 1px 5px rgba(0,0,0,.4);
+}
+.hero-progress[hidden]{display:none}
+.hero-progress-fill{
+  display:block;width:100%;height:100%;border-radius:inherit;
+  background:linear-gradient(90deg,var(--accent),var(--accent-3));
+  transform:scaleX(0);transform-origin:left center;will-change:transform;
+  transition:none;pointer-events:none;
+}
 .hero-dot:hover{background:rgba(255,255,255,.65)}
 .hero-dot.active{
   width:26px;border-radius:var(--radius-full);
@@ -19207,6 +19255,8 @@ html[data-layout="rail-r"] .sb-sub-item.active::before{left:auto;right:-11px;bor
         </button>
         <!-- 圆点在面板之外：翻页时始终固定在左下角，不跟着滑走 -->
         <div class="hero-nav" id="heroNav"></div>
+        <!-- 轮播计时条始终留在 Banner 底部，不与面板一起移动。 -->
+        <div class="hero-progress" id="heroProgress" aria-hidden="true" hidden><span class="hero-progress-fill" id="heroProgressFill"></span></div>
       </div>
 
 
@@ -23157,7 +23207,7 @@ __UI_SCRIPT__
   var FILTER = 'all';
   var SEARCH = '';
   var DETAIL_IDX = 0;
-  var HERO_TIMER = null;
+  var HERO_TIMER = null;          /* requestAnimationFrame：只有实际播放计时才存在 */
 
   function isVideoUrl(u){ return /\.(mp4|webm|ogv|m4v|mov|m3u8|mpd)(\?.*)?$/i.test(u || ''); }
   /* HLS(.m3u8) / DASH(.mpd) 播放：Chromium 内核的 <video> 不能直接认这两种清单文件，
@@ -24219,15 +24269,36 @@ __UI_SCRIPT__
 
   function renderHero(){
     var n = HERO_ORDER.length;
-    if (!n) return;
+    var orderKey = HERO_ORDER.join('\x1f');
+    var orderChanged = orderKey !== HERO_CLOCK_ORDER;
+    var interrupted = HERO_ANIMATING;
+    /* 授权、语言、游戏目录等刷新可能正好发生在切换中；旧动画必须失效，不能再让旧定时器覆盖新内容。 */
+    if (interrupted) {
+      ++HERO_SLIDE_TK;
+      clearTimeout(HERO_SLIDE_TIMER);
+      HERO_SLIDE_TIMER = 0;
+      HERO_ANIMATING = false;
+      if (!orderChanged && HERO_TARGET >= 0 && HERO_TARGET < n) {
+        HERO_POS = HERO_TARGET;
+      }
+    }
+    HERO_TARGET = -1;
     HERO_PENDING = -1;
-    if (HERO_POS >= n) HERO_POS = 0;
-    HERO_GAME = HERO_ORDER[HERO_POS];
-    heroSetPanel(HERO_PANEL_EL(), HERO_GAME);
-    heroSetPanel(HERO_OTHER_EL(), HERO_GAME);   /* 备用面板先对齐，切换时再换成目标游戏 */
-    heroPlace(HERO_PANEL_EL(), 0);
-    heroPlace(HERO_OTHER_EL(), 0);
+    HERO_PENDING_DIR = 0;
+    if (!n || HERO_POS < 0 || HERO_POS >= n) HERO_POS = 0;
+    HERO_GAME = HERO_ORDER[HERO_POS] || '';
+    var reset = orderChanged || interrupted || HERO_CLOCK_GAME !== HERO_GAME;
+    HERO_CLOCK_ORDER = orderKey;
+    HERO_CLOCK_GAME = HERO_GAME;
+    if (n) {
+      heroSetPanel(HERO_PANEL_EL(), HERO_GAME);
+      heroSetPanel(HERO_OTHER_EL(), HERO_GAME);   /* 备用面板先对齐，切换时再换成目标游戏 */
+      heroPlace(HERO_PANEL_EL(), 0);
+      heroPlace(HERO_OTHER_EL(), 0);
+    }
     heroRenderDots();
+    if (reset) heroClockReset();
+    else heroClockSync();
   }
 
 
@@ -24241,7 +24312,16 @@ __UI_SCRIPT__
   var HERO_SLIDE_TK = 0;
   var HERO_SLIDE_TIMER = 0;
   var HERO_ANIMATING = false;
-  var HERO_PENDING = -1;           /* 动画中收到的切换请求，落位后补做 */
+  var HERO_PENDING = -1;           /* 动画中收到的最后一个目标，落位后补做 */
+  var HERO_PENDING_DIR = 0;
+  var HERO_TARGET = -1;
+  var HERO_INTERVAL_MS = 10000;
+  var HERO_CLOCK_STARTED = false;
+  var HERO_CLOCK_AT = null;        /* 本次继续计时的时间点；null = 暂停 */
+  var HERO_ELAPSED = 0;            /* 已经播放的毫秒数（暂停期间不增长） */
+  var HERO_HOVERED = false;
+  var HERO_CLOCK_ORDER = '';
+  var HERO_CLOCK_GAME = '';
 
   function heroN(){ return HERO_ORDER.length; }
 
@@ -24347,8 +24427,9 @@ __UI_SCRIPT__
       if (!meta) continue;
       var cls = (j === HERO_POS) ? 'hero-dot active' : 'hero-dot';
       /* data-nodrag + stopPropagation：点圆点只切换 banner，不会跳进详情页 */
-      html += '<button class="' + cls + '" data-nodrag'
+      html += '<button type="button" class="' + cls + '" data-nodrag'
             + ' onclick="event.stopPropagation();heroGo(' + j + ')"'
+            + (j === HERO_POS ? ' aria-current="true"' : '')
             + ' title="' + uiEsc(meta.title || HERO_ORDER[j]) + '"></button>';
     }
     nav.innerHTML = html;
@@ -24362,6 +24443,8 @@ __UI_SCRIPT__
     var dots = nav.children;
     for (var k = 0; k < dots.length; k++){
       dots[k].classList.toggle('active', k === HERO_POS);
+      if (k === HERO_POS) dots[k].setAttribute('aria-current', 'true');
+      else dots[k].removeAttribute('aria-current');
     }
   }
 
@@ -24384,19 +24467,26 @@ __UI_SCRIPT__
   /* 切换完成后：把目标内容并回当前面板，两张面板归位 */
   function heroSlideSettle(target, nextIdx){
     var cur = HERO_PANEL_EL(), other = HERO_OTHER_EL();
-    heroSetPanel(cur, HERO_ORDER[target]);
     HERO_PANEL_IDX = nextIdx;
+    /* 进场面板已经显示目标内容，把它置顶，再同步备用面板，避免落位闪烁。 */
+    other.classList.add('on');
+    cur.classList.remove('on');
+    heroSetPanel(cur, HERO_ORDER[target]);
     heroPlace(cur, 0);
     heroPlace(other, 0);
     HERO_ANIMATING = false;
+    HERO_SLIDE_TIMER = 0;
+    HERO_TARGET = -1;
     HERO_POS = target;
     HERO_GAME = HERO_ORDER[target];
+    HERO_CLOCK_GAME = HERO_GAME;
     heroRefreshDots();
-    /* 动画期间被挡下的那次切换（自动轮播/连点）现在补上 */
+    /* 动画期间连续点击时，补做最后一个目标，并保留箭头指定的方向。 */
     if (HERO_PENDING >= 0){
-      var p = HERO_PENDING;
+      var p = HERO_PENDING, dir = HERO_PENDING_DIR;
       HERO_PENDING = -1;
-      heroGo(p);
+      HERO_PENDING_DIR = 0;
+      if (p !== HERO_POS) heroGoDir(p, dir);
     }
   }
 
@@ -24407,6 +24497,14 @@ __UI_SCRIPT__
     var n = heroN();
     if (!n) return;
     var target = ((i % n) + n) % n;
+    /* 自动与手动切换使用同一计时器；就算点击当前圆点也要重置。
+       如果指针仍停在 Banner 上，清零后的进度继续保持冻结，直到移开。 */
+    heroClockReset();
+    if (HERO_ANIMATING){                              /* 正在滑：记住最后一次请求 */
+      HERO_PENDING = target;
+      HERO_PENDING_DIR = dir;
+      return;
+    }
     if (target === HERO_POS) return;
 
     var cur = HERO_PANEL_EL(), other = HERO_OTHER_EL();
@@ -24414,18 +24512,15 @@ __UI_SCRIPT__
       heroSetPanel(cur, HERO_ORDER[target]);
       HERO_POS = target;
       HERO_GAME = HERO_ORDER[target];
+      HERO_CLOCK_GAME = HERO_GAME;
       heroRefreshDots();
-      return;
-    }
-
-    if (HERO_ANIMATING){                              /* 正在滑：记住这次请求，落位后补做 */
-      HERO_PENDING = i;
       return;
     }
 
     var w = cur.offsetWidth || 1;
     var sgn = (dir < 0) ? -1 : 1;
     HERO_ANIMATING = true;
+    HERO_TARGET = target;
 
     /* 新的一块摆到入场位置，再让两块一起平移 */
     heroSetPanel(other, HERO_ORDER[target]);
@@ -24455,17 +24550,18 @@ __UI_SCRIPT__
     var n = heroN();
     if (!n) return;
     var target = ((i % n) + n) % n;
-    if (target === HERO_POS) return;
-    if (HERO_ANIMATING){ HERO_PENDING = i; return; }   /* 别丢掉这一拍 */
-    var nf = (target - HERO_POS + n) % n;             /* 向前几步 */
-    var nb = (HERO_POS - target + n) % n;             /* 向后几步 */
+    var base = HERO_ANIMATING && HERO_TARGET >= 0 ? HERO_TARGET : HERO_POS;
+    var nf = (target - base + n) % n;             /* 向前几步 */
+    var nb = (base - target + n) % n;             /* 向后几步 */
     heroGoDir(target, nf <= nb ? 1 : -1);
   }
 
-
-
-  function heroPrev(ev){ if (ev) ev.stopPropagation(); heroGoDir(HERO_POS - 1, -1); }
-  function heroNext(ev){ if (ev) ev.stopPropagation(); heroGoDir(HERO_POS + 1, 1); }
+  /* 连点箭头时按最近一次请求的目标继续走，而不是反复请求同一页。 */
+  function heroRequestedPos(){
+    return HERO_PENDING >= 0 ? HERO_PENDING : (HERO_TARGET >= 0 ? HERO_TARGET : HERO_POS);
+  }
+  function heroPrev(ev){ if (ev) ev.stopPropagation(); heroGoDir(heroRequestedPos() - 1, -1); }
+  function heroNext(ev){ if (ev) ev.stopPropagation(); heroGoDir(heroRequestedPos() + 1, 1); }
 
   /* 窗口尺寸变化时把两张面板归位（此时没有动画在进行）*/
   window.addEventListener('resize', function(){
@@ -24474,15 +24570,91 @@ __UI_SCRIPT__
     heroPlace(HERO_OTHER_EL(), 0);
   });
 
+  /* 10 秒轮播时钟：进度和自动切换始终取自同一份剩余时间，避免进度条与轮播不同步。
+     暂停时取消 rAF 并保存累计时间；恢复时从原进度继续，不另建 interval，也不补播后台积压的切换。 */
+  function heroClockCanRun(){
+    var page = document.getElementById('storePage'), hero = document.getElementById('hero');
+    var detail = document.getElementById('detail');
+    return HERO_CLOCK_STARTED && heroN() > 1 && !HERO_HOVERED && !document.hidden &&
+      !!page && !page.hidden && !!hero && !hero.hidden &&
+      !(detail && detail.classList.contains('open'));
+  }
+  function heroClockPaint(){
+    var track = document.getElementById('heroProgress'), fill = document.getElementById('heroProgressFill');
+    if (track && track.hidden !== (heroN() < 2)) track.hidden = heroN() < 2;
+    if (fill) fill.style.transform = 'scaleX(' + Math.min(1, Math.max(0, HERO_ELAPSED / HERO_INTERVAL_MS)) + ')';
+  }
+  function heroClockCollect(){
+    if (HERO_CLOCK_AT !== null) {
+      var now = performance.now();
+      HERO_ELAPSED = Math.min(HERO_INTERVAL_MS, HERO_ELAPSED + Math.max(0, now - HERO_CLOCK_AT));
+      HERO_CLOCK_AT = now;
+    }
+  }
+  function heroClockPause(){
+    if (HERO_TIMER !== null) cancelAnimationFrame(HERO_TIMER);
+    HERO_TIMER = null;
+    heroClockCollect();
+    HERO_CLOCK_AT = null;
+    heroClockPaint();
+  }
+  function heroClockSync(){
+    if (!heroClockCanRun()) { heroClockPause(); return; }
+    if (HERO_TIMER !== null) return;
+    if (HERO_CLOCK_AT === null) HERO_CLOCK_AT = performance.now();
+    HERO_TIMER = requestAnimationFrame(heroClockFrame);
+  }
+  function heroClockFrame(){
+    HERO_TIMER = null;
+    if (!heroClockCanRun()) { heroClockPause(); return; }
+    heroClockCollect();
+    heroClockPaint();
+    if (HERO_ELAPSED >= HERO_INTERVAL_MS && !HERO_ANIMATING) {
+      heroGoDir(HERO_POS + 1, 1);      /* heroGoDir 同步重置计时和进度条 */
+    } else {
+      heroClockSync();
+    }
+  }
+  function heroClockReset(){
+    if (HERO_TIMER !== null) cancelAnimationFrame(HERO_TIMER);
+    HERO_TIMER = null;
+    HERO_CLOCK_AT = null;
+    HERO_ELAPSED = 0;
+    heroClockPaint();
+    heroClockSync();
+  }
   function startHeroTimer(){
-    if (HERO_TIMER) clearInterval(HERO_TIMER);
-    HERO_TIMER = setInterval(function(){
-      if (document.getElementById('storePage').hidden) return;
-      if (heroN() < 2) return;
-      /* 页面被切到后台时浏览器不跑 transition，等回来再翻，免得"没动画" */
-      if (document.hidden){ setTimeout(function(){ heroGo(HERO_POS + 1); }, 600); return; }
-      heroGo(HERO_POS + 1);
-    }, 7000);
+    var hero = document.getElementById('hero'), page = document.getElementById('storePage');
+    if (!hero || !page) return;
+    if (!HERO_CLOCK_STARTED) {
+      HERO_CLOCK_STARTED = true;
+      /* 整个 Banner（含圆点和左右箭头）都属于悬停区域。 */
+      HERO_HOVERED = hero.matches(':hover');
+      hero.addEventListener('pointerenter', function(e){
+        if (e.pointerType === 'touch') return;
+        HERO_HOVERED = true;
+        heroClockSync();
+      });
+      hero.addEventListener('pointerleave', function(e){
+        if (e.pointerType === 'touch') return;
+        HERO_HOVERED = false;
+        heroClockSync();
+      });
+      function syncVisibility(){
+        HERO_HOVERED = !document.hidden && !page.hidden && hero.matches(':hover');
+        heroClockSync();
+      }
+      document.addEventListener('visibilitychange', syncVisibility);
+      /* 离开商店或进入详情页时也停止计时，不在不可见的 Banner 上继续切换。 */
+      if (window.MutationObserver) {
+        var observer = new MutationObserver(syncVisibility);
+        observer.observe(page, {attributes:true, attributeFilter:['hidden']});
+        observer.observe(hero, {attributes:true, attributeFilter:['hidden']});
+        var detail = document.getElementById('detail');
+        if (detail) observer.observe(detail, {attributes:true, attributeFilter:['class']});
+      }
+    }
+    heroClockReset();
   }
 
   var LAYOUT = (UI_CFG && UI_CFG.layout === 'list') ? 'list' : 'grid';
