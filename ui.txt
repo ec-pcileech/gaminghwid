@@ -2769,22 +2769,22 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.12', date:'2026-12-19', tag:'latest',
+  { v:'3.2.13', date:'2026-12-19', tag:'latest',
     en:[
-      'Added local helpful/not-helpful review reactions, rating and date sorting with animated transitions.',
-      'Review pagination now appends only new cards, using animated skeletons, without rebuilding existing reviews.',
-      'Added an image and video gallery with previews, keyboard navigation and progressive image display.',
-      'Unified loading placeholders across reviews, game artwork, announcements, inbox and media.',
-      'Added a notification center for session activity, announcements and messages, plus a searchable quick-access panel (Ctrl+Shift+K).',
-      'Navigation layout preferences are available only in Profile.'
+      'Refined review reactions into compact icon-only buttons and restyled the review sort menu to match the active theme.',
+      'Review pagination continues to append only new cards, using animated skeletons without rebuilding existing reviews.',
+      'Reworked the media gallery navigation into a centered, compact icon control group.',
+      'Removed the global notification center and quick-launch panel as requested.',
+      'Returning from a game detail page no longer animates or shifts the store page underneath it.',
+      'Navigation layout preferences remain available only in Profile.'
     ],
     zh:[
-      '玩家评论新增本地有帮助/无帮助标记及日期、评分排序，切换时平滑过渡。',
-      '修复评论增量加载：只在末尾显示新卡片骨架并追加新内容，旧评论保持不动。',
-      '新增游戏图片与视频画廊，支持预览、键盘切换及图片渐进显示。',
-      '统一评论、游戏封面、公告、消息和媒体的加载骨架效果。',
-      '新增全局通知中心，汇总本次会话提醒、公告与消息；新增快捷访问面板（Ctrl+Shift+K）。',
-      '导航布局设置仅保留于个人资料页面。'
+      '评论互动改为紧凑的纯图标按钮，并将评论排序下拉菜单调整为与当前主题一致的样式。',
+      '评论增量加载继续只在末尾追加新卡片骨架，不重建已有评论。',
+      '重新整理游戏媒体画廊的导航按钮，采用居中的紧凑图标控制组。',
+      '按要求移除全局通知中心和快捷启动面板。',
+      '修复从游戏详情页返回时商店页面跟随缓动、缩放的问题。',
+      '导航布局设置仍仅保留于个人资料页面。'
     ]
   },
   { v:'3.2.11', date:'2026-12-18',
@@ -4850,13 +4850,15 @@ function uiOpenSelectPopup(sel){
     document.body.appendChild(pop);
   }
   uiCloseAllPopups();
+  pop.className = sel.id === 'revSort' ? 'ui-pop rev-sort-pop' : 'ui-pop';
   var html = '';
   for (var i = 0; i < sel.options.length; i++) {
     var o = sel.options[i];
     var on = (o.value === sel.value);
+    var label = sel.id === 'revSort' ? (o.getAttribute('data-ui') ? uiT(o.getAttribute('data-ui')) : o.textContent) : uiStyleLabel(o.value);
     html += '<button type="button" class="ui-pop-item' + (on ? ' on' : '') + '" data-value="' + uiEsc(o.value) + '">' +
       '<span class="ui-pop-tick">' + (on ? '\u2713' : '') + '</span>' +
-      '<span>' + uiEsc(uiStyleLabel(o.value)) + '</span></button>';
+      '<span>' + uiEsc(label) + '</span></button>';
   }
   pop.innerHTML = html;
   pop.hidden = false;
@@ -4864,8 +4866,12 @@ function uiOpenSelectPopup(sel){
     var btn = e.target && e.target.closest ? e.target.closest('.ui-pop-item') : null;
     if (!btn) { return; }
     sel.value = btn.getAttribute('data-value');
-    uiStyleLabelRefresh(sel);
     uiCloseAllPopups();
+    if (sel.id === 'revSort') {
+      sel.dispatchEvent(new Event('change', {bubbles:true}));
+      return;
+    }
+    uiStyleLabelRefresh(sel);
     uiOnStylePick(sel.id === 'uiFxPick' ? 'fx' : (sel.id === 'uiDecoPick' ? 'deco' : 'layout'));
   };
   var r = sel.getBoundingClientRect();
@@ -17978,11 +17984,6 @@ body[data-fest="christmas"] .card:hover .card-cta:not(.owned)::before{animation:
   from{opacity:1;transform:none}
   to{opacity:0;transform:translateY(18px) scale(.992)}
 }
-.page.page-back{animation:pageBack .3s cubic-bezier(.32,.72,0,1)}
-@keyframes pageBack{
-  from{opacity:.35;transform:scale(.988)}
-  to{opacity:1;transform:none}
-}
 .detail-top{
   /* 不再是一整条有背景的横条——每个胶囊自己带 blur，这条只负责排布 */
   height:64px;flex-shrink:0;display:flex;align-items:center;gap:14px;
@@ -19209,26 +19210,36 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
  html[data-nav-layout="nav-top"] .sb-item{padding:0 9px}
  .tb-layout-pop{right:10px}
 }
-/* STARLINE 3.2.12: shared loading tokens, media and global utility panels */
+/* STARLINE 3.2.13: shared loading tokens and media gallery */
 :root{--sl-load-base:var(--surface-2);--sl-load-glint:rgba(155,155,175,.18);--sl-load-time:1.45s;--sl-enter:cubic-bezier(.2,.8,.2,1)}
 .sl-skeleton,.sl-img-loading{position:relative;overflow:hidden;background:var(--sl-load-base)}
 .sl-skeleton::after,.sl-img-loading::after,.rev-skeleton::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 25%,var(--sl-load-glint) 49%,transparent 73%);transform:translateX(-120%);animation:slShimmer var(--sl-load-time) ease-in-out infinite}
 @keyframes slShimmer{to{transform:translateX(120%)}}
 .sl-skeleton-row{padding:14px;margin:8px 0;min-height:62px;border:1px solid var(--border);border-radius:var(--radius)}
 .sl-skeleton-row i{display:block;height:11px;width:75%;background:var(--surface-3);border-radius:6px;margin:5px 0 8px}.sl-skeleton-row i+ i{width:52%;height:8px}
-.rev-tools{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:0 0 14px;color:var(--text-2);font-size:12px}
-.rev-sort{background:var(--surface-solid);color:var(--text);border:1px solid var(--border-2);border-radius:10px;padding:8px;font:inherit}
-.rev-local-note{color:var(--text-3);font-size:11px;margin-left:auto}
-.rev-react{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:9px;margin-top:2px}
-.rev-react button{display:flex;align-items:center;gap:5px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:6px 9px;color:var(--text-2);font:inherit;font-size:10.5px;cursor:pointer}
-.rev-react button:hover,.rev-react button.on{color:var(--accent-2);border-color:var(--accent);background:var(--accent-soft)}
-.rev-react svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.rev-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;color:var(--text-2);font-size:12px}
+.rev-tools>label{font-weight:600;color:var(--text-2)}
+.rev-sort-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
+.rev-sort.ui-select{height:38px;min-width:190px;max-width:250px;padding:0 42px 0 14px;border-radius:12px;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);font:600 12px/1.2 var(--font,sans-serif);box-shadow:0 5px 16px rgba(0,0,0,.12);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);transition:background .2s ease,border-color .2s ease,box-shadow .22s ease}
+.rev-sort.ui-select:hover{background:var(--surface-3);border-color:var(--accent)}
+.rev-sort.ui-select:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),0 5px 16px rgba(0,0,0,.12)}
+.rev-sort-wrap .ui-select-chev{width:38px;height:38px;border-radius:0 12px 12px 0}
+.ui-pop.rev-sort-pop{min-width:210px;max-height:280px;padding:6px;border-radius:14px;border:1px solid var(--border-2);background:var(--surface-solid);box-shadow:var(--shadow-3);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);transform-origin:top center}
+.ui-pop.rev-sort-pop .ui-pop-item{padding:10px 36px 10px 12px;border-radius:9px;font:600 12px/1.35 var(--font,sans-serif);color:var(--text-2)}
+.ui-pop.rev-sort-pop .ui-pop-item:hover{background:var(--surface-2);color:var(--text)}
+.ui-pop.rev-sort-pop .ui-pop-item.on,.ui-pop.rev-sort-pop .ui-pop-item.on:hover{background:var(--accent-soft);color:var(--text)}
+.ui-pop.rev-sort-pop .ui-pop-item.on::after{right:13px;border-color:var(--accent)}
+.rev-react{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:9px;margin-top:2px}
+.rev-react button{display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;color:var(--text-2);cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
+.rev-react button:hover{color:var(--accent-2);border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+.rev-react button.on{color:var(--accent-2);border-color:var(--accent);background:var(--accent-soft)}
+.rev-react button:active{transform:scale(.94)}
+.rev-react svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #revList:not(.rev-list-loading) .rev-card:not(.rev-enter):not(.rev-skeleton){animation:none}
 #revList:not(.rev-list-loading) .rev-enter{animation:revCardIn .36s var(--sl-enter) both;animation-delay:calc(var(--rev-i,0)*50ms)}
 #revList .rev-more-skeleton{min-height:170px;animation:revSkeletonIn .35s var(--sl-enter) both;animation-delay:calc(var(--rev-i,0)*45ms)}
 .rev-list{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
 .detail-gallery-btn{margin-top:16px;gap:7px;width:max-content;max-width:100%}.detail-gallery-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}.detail-gallery-btn #slMediaCount{color:var(--text-3)}
-.sl-notify-btn{position:relative}
 .sl-window[hidden],.sl-panel [hidden]{display:none!important}
 .sl-window{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;background:rgba(var(--bg-rgb),.68);backdrop-filter:blur(10px);padding:20px;animation:slModalIn .24s ease both}
 @keyframes slModalIn{from{opacity:0}to{opacity:1}}
@@ -19243,7 +19254,13 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
 .sl-gallery-stage .sl-media-ready{animation:slImgReveal .42s var(--sl-enter) both}
 .sl-gallery-stage:not(.sl-img-loading)::after{display:none}
 .sl-gallery-stage.sl-media-error{font-size:13px;color:var(--text-2);background:var(--surface-2)}
-.sl-gallery-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text-2);font-size:12px}
+.sl-gallery-controls{display:flex;align-items:center;justify-content:center;padding:2px 0;color:var(--text-2);font-size:12px}
+.sl-gallery-nav{display:flex;align-items:center;justify-content:center;gap:10px;padding:5px 7px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.sl-gallery-nav-btn{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-2);cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
+.sl-gallery-nav-btn:hover{background:var(--accent-soft);border-color:var(--border-2);color:var(--text);transform:translateY(-1px)}
+.sl-gallery-nav-btn:active{transform:scale(.94)}
+.sl-gallery-nav-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sl-gallery-counter{min-width:66px;padding:0 8px;text-align:center;color:var(--text);font:600 12px/1.2 var(--font-mono,monospace);font-variant-numeric:tabular-nums}
 .sl-gallery-thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 1px;min-height:74px}
 .sl-gallery-thumbs button{position:relative;width:106px;height:66px;min-width:106px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);overflow:hidden;color:var(--text);cursor:pointer}
 .sl-gallery-thumbs button.on{border:2px solid var(--accent)}.sl-gallery-thumbs img{width:100%;height:100%;object-fit:cover}
@@ -19253,23 +19270,7 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
 @keyframes slImgReveal{from{opacity:0;filter:blur(8px);transform:scale(1.025)}to{opacity:1;filter:blur(0);transform:scale(1)}}
 .card .card-img img.sl-cover-reveal.loaded{animation:slImgReveal .48s var(--sl-enter) backwards}
 .card.is-loading .card-img,.card.is-loading .card-title,.card.is-loading .card-sub,.card.is-loading .card-price,.card.is-loading .card-cta{background-image:linear-gradient(100deg,transparent 25%,var(--sl-load-glint) 50%,transparent 75%),linear-gradient(var(--sl-load-base),var(--sl-load-base));animation-duration:var(--sl-load-time)}
-.sl-tabs{display:flex;gap:6px;flex-wrap:wrap}.sl-tabs button{flex:1 1 auto;padding:8px 10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-2);border-radius:9px;font:inherit;font-size:12px;cursor:pointer}
-.sl-tabs button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
 .sl-scroll{min-height:80px;max-height:48vh;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px}
-.sl-panel footer{display:flex;justify-content:space-between;align-items:center;gap:10px}.sl-panel footer .btn{flex:none}
-.sl-empty{padding:24px 10px;text-align:center;color:var(--text-3);font-size:13px}
-.sl-note-row{padding:13px 12px;border:1px solid var(--border);background:var(--surface);border-radius:12px;display:flex;align-items:flex-start;gap:10px;color:var(--text-2);font-size:13px;overflow-wrap:anywhere}
-.sl-note-dot{width:9px;height:9px;margin-top:5px;flex:none;border-radius:50%;background:var(--accent)}
-.sl-note-dot.ok{background:var(--ok)}.sl-note-dot.err{background:var(--err)}.sl-note-dot.warn{background:var(--warn)}
-.sl-note-row b{display:block;color:var(--text);font-weight:600;margin-bottom:4px}.sl-note-row small{display:block;color:var(--text-3);font-size:11px;margin-top:5px}
-.sl-search{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border-2);background:var(--surface);color:var(--text);font:inherit;outline:none}
-.sl-search:focus{border-color:var(--accent)}
-.sl-quick-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);padding:8px 11px;border-radius:12px;cursor:pointer;color:var(--text);font:inherit}
-.sl-quick-row:hover,.sl-quick-row.on{background:var(--accent-soft);border-color:var(--accent)}
-.sl-quick-thumb{width:52px;height:37px;flex:none;border-radius:7px;overflow:hidden;background:var(--surface-3)}
-.sl-quick-thumb img{width:100%;height:100%;object-fit:cover}.sl-quick-text{min-width:0;flex:1}.sl-quick-text b,.sl-quick-text small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl-quick-text b{font-size:13px}.sl-quick-text small{font-size:11px;color:var(--text-3);margin-top:3px}
-.sl-quick-open{font-size:12px;color:var(--text-3);flex:none}.sl-keyhelp{justify-content:flex-start!important;color:var(--text-3);font-size:10px;flex-wrap:wrap}
-.sl-keyhelp span:nth-child(odd){background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:2px 5px;color:var(--text-2)}
 .grid .card.sl-card-enter{animation:slListEnter .36s var(--sl-enter) backwards;animation-delay:calc(var(--sl-entry,0)*45ms)}
 @keyframes slListEnter{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){.grid .card.sl-card-enter{animation:none!important}}
@@ -19473,8 +19474,6 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
         <button class="tb-btn" onclick="uiOpenSettings()" title="Settings" data-ui-title="settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6 1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0c.2.63.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.72 0-1.31.37-1.51 1z"/></svg>
         </button>
-        <button class="tb-btn" id="slQuickBtn" type="button" onclick="slQuickOpen()" title="Quick access (Ctrl+Shift+K)" data-ui-title="slQuickTitle"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M11 8v6m-3-3h6"/></svg></button>
-        <button class="tb-btn sl-notify-btn" id="slNotifyBtn" type="button" onclick="slNotifyOpen()" title="Notifications" data-ui-title="slNotifyTitle"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20h4"/></svg><span class="tb-badge" id="slNotifyBadge" hidden></span></button>
         <button class="tb-btn tb-inbox" id="tbInbox" onclick="openInbox()" title="Messages" data-ui-title="inboxTitle">
           <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           <span class="tb-badge" id="tbInboxBadge" hidden>0</span>
@@ -19912,14 +19911,16 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
           </div>
           <div class="rev-tools">
             <label for="revSort" data-ui="revSortLabel">Sort reviews</label>
-            <select id="revSort" class="rev-sort" onchange="reviewSortChange(this.value)">
-              <option value="latest" data-ui="revSortLatest">Newest</option>
-              <option value="oldest" data-ui="revSortOldest">Oldest</option>
-              <option value="high" data-ui="revSortHigh">Highest rated</option>
-              <option value="low" data-ui="revSortLow">Lowest rated</option>
-              <option value="helpful" data-ui="revSortHelpful">My helpful marks</option>
-            </select>
-            <span class="rev-local-note" data-ui="revLocalNote">Reactions are saved on this device.</span>
+            <span class="ui-select-wrap rev-sort-wrap">
+              <select id="revSort" class="rev-sort ui-select" onchange="reviewSortChange(this.value)">
+                <option value="latest" data-ui="revSortLatest">Newest</option>
+                <option value="oldest" data-ui="revSortOldest">Oldest</option>
+                <option value="high" data-ui="revSortHigh">Highest rated</option>
+                <option value="low" data-ui="revSortLow">Lowest rated</option>
+                <option value="helpful" data-ui="revSortHelpful">My helpful marks</option>
+              </select>
+              <span class="ui-select-chev" aria-hidden="true"></span>
+            </span>
           </div>
           <div class="rev-list" id="revList" aria-live="polite" aria-busy="false"></div>
           <div class="rev-empty" id="revEmpty" data-ui="reviewEmpty" hidden>No reviews yet — be the first to share your experience!</div>
@@ -23457,35 +23458,24 @@ function AnimatedList(host, options){
 window.AnimatedList = AnimatedList;
 })();
 </script>
-<!-- STARLINE 3.2.12: gallery, notifications and quick access -->
+<!-- STARLINE 3.2.13: media gallery -->
 <div class="sl-window" id="slGalleryModal" hidden role="dialog" aria-modal="true" aria-labelledby="slGalleryHeading">
   <section class="sl-panel sl-gallery-panel">
     <header><div><h3 id="slGalleryHeading" data-ui="slGalleryTitle">Media gallery</h3><p id="slGalleryGame"></p></div><button class="sl-x" type="button" onclick="slGalleryClose()" aria-label="Close">×</button></header>
     <div class="sl-gallery-stage sl-skeleton" id="slGalleryStage"></div>
-    <div class="sl-gallery-controls"><button type="button" class="btn btn-ghost" onclick="slGalleryShow(SL_GALLERY_INDEX-1)" data-ui="prevImage">Previous</button><span id="slGalleryNumber"></span><button class="btn btn-ghost" type="button" onclick="slGalleryShow(SL_GALLERY_INDEX+1)" data-ui="nextImage">Next</button></div>
+    <div class="sl-gallery-controls">
+      <div class="sl-gallery-nav">
+        <button type="button" class="sl-gallery-nav-btn" onclick="slGalleryShow(SL_GALLERY_INDEX-1)" aria-label="Previous image">
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span id="slGalleryNumber" class="sl-gallery-counter"></span>
+        <button type="button" class="sl-gallery-nav-btn" onclick="slGalleryShow(SL_GALLERY_INDEX+1)" aria-label="Next image">
+          <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
     <div class="sl-gallery-thumbs" id="slGalleryThumbs"></div>
   </section>
-</div>
-<div class="sl-window" id="slNotifyModal" hidden role="dialog" aria-modal="true" aria-labelledby="slNotifyHeading">
-  <section class="sl-panel sl-notify-panel">
-    <header><div><h3 id="slNotifyHeading" data-ui="slNotifyTitle">Notifications</h3><p data-ui="slNotifySub">Activity, announcements and messages</p></div><button class="sl-x" type="button" onclick="slClosePanel('slNotifyModal')" aria-label="Close">×</button></header>
-    <div class="sl-tabs" id="slNotifyTabs">
-      <button type="button" data-sl-tab="activity" onclick="slNotifyTab('activity')" data-ui="slActivity">Activity</button>
-      <button type="button" data-sl-tab="ann" onclick="slNotifyTab('ann')" data-ui="annTitle">Announcements</button>
-      <button type="button" data-sl-tab="inbox" onclick="slNotifyTab('inbox')" data-ui="inboxTitle">Messages</button>
-    </div>
-    <div class="sl-scroll" id="slNotifyList" aria-live="polite"></div>
-    <footer><button class="btn btn-ghost" id="slNotifyAction" type="button"></button><button class="btn btn-ghost" id="slClearActivity" type="button" onclick="slNotifyClear()" data-ui="slClear">Clear activity</button></footer>
-  </section>
-</div>
-<div class="sl-window" id="slQuickModal" hidden role="dialog" aria-modal="true" aria-labelledby="slQuickHeading">
- <section class="sl-panel sl-quick-panel">
-  <header><div><h3 id="slQuickHeading" data-ui="slQuickTitle">Quick access</h3><p data-ui="slQuickSub">Find a game and open its detail page.</p></div><button class="sl-x" type="button" onclick="slClosePanel('slQuickModal')" aria-label="Close">×</button></header>
-  <input class="sl-search" id="slQuickSearch" type="search" autocomplete="off" placeholder="Search games..." data-ui-ph="searchGames">
-  <div class="sl-tabs" id="slQuickTabs"><button type="button" data-qtab="all" onclick="slQuickTab('all')" data-ui="fAll">All</button><button type="button" data-qtab="pinned" onclick="slQuickTab('pinned')" data-ui="quickplay">Quickplay</button><button type="button" data-qtab="recent" onclick="slQuickTab('recent')" data-ui="slRecent">Recent</button><button type="button" data-qtab="owned" onclick="slQuickTab('owned')" data-ui="fOwned">Owned</button></div>
-  <div id="slQuickList" class="sl-scroll sl-quick-list"></div>
-  <footer class="sl-keyhelp"><span>↑ ↓</span><span data-ui="slKeyboardNav">Navigate</span><span>Enter</span><span data-ui="slOpenDetail">Open details</span><span>Esc</span><span data-ui="close">Close</span></footer>
- </section>
 </div>
 
 <script>
@@ -24477,7 +24467,6 @@ __UI_SCRIPT__
   };
   function toast(text, type, ms, opts){
     type = TOAST_ICONS[type] ? type : 'info';
-    slNotifyRecord(text,type);
     opts = opts || {};
     var acts = opts.actions || (opts.action ? [opts.action] : []);
     ms = ms || (acts.length ? 6000 : 3200);
@@ -25546,7 +25535,7 @@ __UI_SCRIPT__
     return '<article class="rev-card rev-enter" data-rev-key="'+uiEsc(key)+'" style="--rev-i:'+Math.min(i,5)+'">'+
       '<div class="rev-stars-line">'+stars+'</div><div class="rev-text">“'+uiEsc(r.content||'')+'”</div>'+
       '<div class="rev-author"><div class="rev-avatar" style="background:'+color+'">'+uiEsc(initial)+'</div><div><div class="rev-name">'+uiEsc(name)+'</div><div class="rev-meta">'+uiEsc(r.date||'')+'</div></div></div>'+
-      '<div class="rev-react"><button type="button" data-rev-vote="1" aria-label="'+uiEsc(uiT('revHelpful'))+'" aria-pressed="'+(v===1)+'" class="'+(v===1?'on':'')+'"><svg viewBox="0 0 24 24"><path d="M7 10v10H3V10h4m0 9h12l2-8-1-2h-6V4c0-2-3-2-3 0L7 10"/></svg>'+uiEsc(uiT('revHelpful'))+'</button><button type="button" data-rev-vote="-1" aria-label="'+uiEsc(uiT('revNotHelpful'))+'" aria-pressed="'+(v===-1)+'" class="'+(v===-1?'on':'')+'"><svg viewBox="0 0 24 24"><path d="M7 14V4H3v10h4m0-9h12l2 8-1 2h-6v5c0 2-3 2-3 0l-4-6"/></svg>'+uiEsc(uiT('revNotHelpful'))+'</button></div></article>';
+      '<div class="rev-react"><button type="button" data-rev-vote="1" aria-label="'+uiEsc(uiT('revHelpful'))+'" aria-pressed="'+(v===1)+'" class="'+(v===1?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H3V10h4m0 9h12l2-8-1-2h-6V4c0-2-3-2-3 0L7 10"/></svg></button><button type="button" data-rev-vote="-1" aria-label="'+uiEsc(uiT('revNotHelpful'))+'" aria-pressed="'+(v===-1)+'" class="'+(v===-1?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4H3v10h4m0-9h12l2 8-1 2h-6v5c0 2-3 2-3 0l-4-6"/></svg></button></div></article>';
   }
   function reviewSkeleton(i,more){return '<div class="rev-card rev-skeleton sl-skeleton'+(more?' rev-more-skeleton':'')+'" style="--rev-i:'+Math.min(i,5)+'" aria-hidden="true"><div class="rev-skel-stars"></div><div class="rev-skel-line wide"></div><div class="rev-skel-line"></div><div class="rev-author"><div class="rev-skel-avatar"></div><div class="rev-skel-author"><i></i><i></i></div></div></div>';}
   function reviewMoreState(b){
@@ -27420,8 +27409,6 @@ __UI_SCRIPT__
     document.getElementById('detail').classList.add('open');
     detailAnnReplay();      /* 游戏公告每次打开都重新依次弹入 */
     /* 清掉可能残留的退场动画，避免下一次返回时页面错过这拍 */
-    document.getElementById('storePage').classList.remove('page-back');
-    document.getElementById('profilePage').classList.remove('page-back');
     document.querySelector('.detail-scroll').scrollTop = 0;
   }
 
@@ -27454,18 +27441,11 @@ __UI_SCRIPT__
     dvExitFull();                    /* 全屏里直接返回：先把全屏退掉，别把画面缩在固定层里 */
     var tk = ++DETAIL_TK;
     d.classList.add('closing');
-    /* 下面的页面同时轻轻“落回”原位，返回时才不会显得生硬 */
-    var page = document.getElementById(currentPage() === 'profile' ? 'profilePage' : 'storePage');
-    if (page) {
-      page.classList.remove('page-back');
-      void page.offsetWidth;
-      page.classList.add('page-back');
-    }
+    /* 只让详情层自身退场；底下的商店页面保持原位，不再跟随缩放/缓动。 */
     setTimeout(function(){
       if (tk !== DETAIL_TK) return;
       d.classList.remove('open');
       d.classList.remove('closing');
-      if (page) { page.classList.remove('page-back'); }
       stopDetailVideos();
       if (DETAIL_BG) carStop(DETAIL_BG);
       closeDetailAnnPop();
@@ -29053,7 +29033,6 @@ __UI_SCRIPT__
     if (!b) return;
     if (n > 0) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = false; }
     else { b.hidden = true; }
-    if(typeof slNotifySync==='function')slNotifySync();
   }
   function inboxRender(){
     var list = inboxEl('inboxList'), empty = inboxEl('inboxEmpty');
@@ -29125,14 +29104,14 @@ __UI_SCRIPT__
           });
           ANN_STATE = 'ok';
           annRenderList();
-          annPaintBadge(); slNotifySync();
+          annPaintBadge();
         } else { ANN_STATE = 'err:FORMAT'; annRenderList(); }
       } catch (e) { ANN_STATE = 'err:PARSE'; annRenderList(); }
     }
     else if (msg.indexOf('ANNOUNCEMENTS_ERR:') === 0) {
       annClearWait();
       ANN_STATE = 'err:' + msg.slice(18);
-      annRenderList(); slNotifySync();
+      annRenderList();
     }
     else if (msg.indexOf('INBOX_RAW:') === 0) {
       var d = null;
@@ -29148,7 +29127,6 @@ __UI_SCRIPT__
         if (un > Math.max(INBOX_LAST, 0)) { toast(uiT('inboxNewReply'), 'info', 4500); }
         INBOX_LAST = un; inboxSetBadge(un);
       }
-      slNotifySync();
     }
     else if (msg === 'REQ_OK') {
       setTimeout(function(){ wv('INBOX'); }, 400);     /* 刚提交的请求马上出现在信息里 */
@@ -29177,7 +29155,7 @@ __UI_SCRIPT__
     ANN_STATE = 'wait';
     if (ANN_TIMER) { clearTimeout(ANN_TIMER); }
     ANN_TIMER = setTimeout(function(){
-      if (ANN_STATE === 'wait') { ANN_STATE = 'err:TIMEOUT'; annRenderList(); slNotifySync(); }
+      if (ANN_STATE === 'wait') { ANN_STATE = 'err:TIMEOUT'; annRenderList(); }
     }, 8000);
   }
   function annClearWait(){
@@ -29197,7 +29175,6 @@ __UI_SCRIPT__
     var un  = annUnreadCount();
     if (btn) btn.classList.toggle('bounce', un > 0);
     if (dot) dot.hidden = !(un > 0);
-    if(typeof slNotifySync==='function')slNotifySync();
   }
   /* 公告列表：React Bits <AnimatedList />（上面 #animatedList 脚本是它的原生 JS 移植）
      条目 = { title: 标题, description: 正文, meta: 日期, isNew: 未读 }；弹入动画 'pop'，点击条目展开全文 */
@@ -29381,13 +29358,11 @@ __UI_SCRIPT__
 
   /* Shared UI services. Reuse the existing host bridge and media data, no new service endpoints. */
   uiAddT({
-    revHelpful:['Helpful','有帮助'], revNotHelpful:['Not helpful','无帮助'],revLocalNote:['Reactions are saved on this device.','互动标记仅保存在本机。'],
+    revHelpful:['Helpful','有帮助'], revNotHelpful:['Not helpful','无帮助'],
     revSortLabel:['Sort reviews','评论排序'],revSortLatest:['Newest','最新'],revSortOldest:['Oldest','最早'],revSortHigh:['Highest rated','评分从高到低'],revSortLow:['Lowest rated','评分从低到高'],revSortHelpful:['My helpful marks','我的有帮助标记'],
-    slGalleryTitle:['Media gallery','游戏媒体画廊'],slMediaUnavailable:['Unable to load this media','无法加载此媒体'],slNotifyTitle:['Notifications','通知中心'],slNotifySub:['Activity, announcements and messages','活动提醒、公告与消息'],slActivity:['Activity','活动提醒'],slClear:['Clear activity','清空提醒'],slNoActivity:['No activity in this session','本次会话暂无提醒'],slOpenInbox:['Open messages','打开消息'],slOpenAnnouncements:['Open announcements','打开公告'],slMarkRead:['Mark all as read','全部标为已读'],
-    slQuickTitle:['Quick access (Ctrl+Shift+K)','快捷启动面板（Ctrl+Shift+K）'],slQuickSub:['Find a game and open its detail page.','快速查找游戏并打开详情页。'],slRecent:['Recent','最近浏览'],slKeyboardNav:['Navigate','选择'],slOpenDetail:['Open details','打开详情'],slVideo:['Video','视频']
+    slGalleryTitle:['Media gallery','游戏媒体画廊'],slMediaUnavailable:['Unable to load this media','无法加载此媒体'],slVideo:['Video','视频']
   });
   function slEl(id){return document.getElementById(id);}
-  function slEscape(s){return uiEsc(s);}
   function slSkeletonRows(n){return Array.from({length:n},function(){return '<div class="sl-skeleton sl-skeleton-row" aria-hidden="true"><i></i><i></i></div>';}).join('');}
   /* Reconcile game-list cards by ID and content. Retain their existing DOM,
      image/FX state and focus when only the list filter or order changes. */
@@ -29409,10 +29384,10 @@ __UI_SCRIPT__
   }
   function slClosePanel(id){var el=slEl(id);if(!el||el.hidden)return;el.hidden=true;var b=el._returnFocus;el._returnFocus=null;if(b&&b.isConnected)b.focus();}
   function slOpenPanel(id){
-    var el=slEl(id);if(!el)return;
-    ['slGalleryModal','slQuickModal','slNotifyModal'].forEach(function(other){if(other!==id&&!slEl(other).hidden){if(other==='slGalleryModal')slGalleryClose();else slClosePanel(other);}});
+    var el=slEl(id);if(!el||id!=='slGalleryModal')return;
+    if(!slEl('slGalleryModal').hidden)slGalleryClose(false);
     el._returnFocus=document.activeElement;el.hidden=false;
-    var focus=el.querySelector('input, .sl-x');if(focus)focus.focus();
+    var focus=el.querySelector('.sl-x');if(focus)focus.focus();
   }
   function slAttachImage(box,url){
     if(!url){box.classList.remove('sl-img-loading');return;}
@@ -29481,81 +29456,16 @@ __UI_SCRIPT__
     if(resume!==false&&CURRENT_GAME===SL_GALLERY_GAME&&DETAIL_BG)carStart(DETAIL_BG,CURRENT_GAME,mediaItems(CURRENT_GAME));
   }
 
-  /* Session history only: no new backend and no persistent logging of account messages. */
-  var SL_NOTES=[],SL_NOTE_UNREAD=0,SL_NOTIFY_TAB='activity',SL_QUICK_TAB='all',SL_QUICK_SELECTED=0,SL_QUICK_CODES=[];
-  function slNotifyRecord(text,type){
-    if(!Array.isArray(SL_NOTES))return;
-    var value=String(text==null?'':text).slice(0,600);if(!value)return;
-    var now=Date.now(),first=SL_NOTES[0];if(first&&first.text===value&&first.type===type&&now-first.time<2000)return;
-    SL_NOTES.unshift({text:value,type:type,time:now});SL_NOTES=SL_NOTES.slice(0,80);
-    if(slEl('slNotifyModal').hidden||SL_NOTIFY_TAB!=='activity')SL_NOTE_UNREAD=Math.min(99,SL_NOTE_UNREAD+1);
-    slNotifySync();
-  }
-  function slNotifySync(){
-    var badge=slEl('slNotifyBadge');if(!badge||!Array.isArray(SL_NOTES))return;
-    var n=SL_NOTE_UNREAD+(typeof INBOX_LAST==='number'?Math.max(0,INBOX_LAST):0);
-    try{if(typeof annUnreadCount==='function'&&Array.isArray(ANN_SEEN)&&Array.isArray(ANN_DISMISSED))n+=annUnreadCount();}catch(e){}
-    badge.hidden=!n;badge.textContent=n>99?'99+':String(n);
-    if(!slEl('slNotifyModal').hidden)slNotifyRender();
-  }
-  function slNotifyOpen(){
-    slOpenPanel('slNotifyModal');SL_NOTE_UNREAD=0;slNotifyTab('activity');slNotifySync();
-    wv('INBOX');wv('ANNOUNCEMENTS');
-  }
-  function slNotifyTab(tab){SL_NOTIFY_TAB=tab;if(tab==='activity')SL_NOTE_UNREAD=0;slNotifySync();}
-  function slNotifyClear(){SL_NOTES=[];SL_NOTE_UNREAD=0;slNotifySync();}
-  function slNotifyRender(){
-    var list=slEl('slNotifyList'),action=slEl('slNotifyAction');
-    Array.from(slEl('slNotifyTabs').children).forEach(function(b){b.classList.toggle('on',b.dataset.slTab===SL_NOTIFY_TAB);});
-    slEl('slClearActivity').hidden=SL_NOTIFY_TAB!=='activity';action.hidden=SL_NOTIFY_TAB==='activity';
-    function row(title,body,date,type){return '<div class="sl-note-row"><i class="sl-note-dot '+(/^(ok|err|warn)$/.test(type)?type:'')+'"></i><div>'+ (title?'<b>'+uiEsc(title)+'</b>':'')+uiEsc(body||'')+(date?'<small>'+uiEsc(date)+'</small>':'')+'</div></div>';}
-    function empty(key){return '<div class="sl-empty">'+uiEsc(uiT(key))+'</div>';}
-    if(SL_NOTIFY_TAB==='activity'){
-      list.innerHTML=SL_NOTES.length?SL_NOTES.map(function(r){return row('',r.text,new Date(r.time).toLocaleString(),r.type);}).join(''):empty('slNoActivity');
-    }else if(SL_NOTIFY_TAB==='ann'){
-      action.textContent=uiT('slOpenAnnouncements');action.onclick=function(){slClosePanel('slNotifyModal');openAnn();slNotifySync();};
-      var a=ANNOUNCEMENTS||[];list.innerHTML=a.length?a.map(function(r){return row(r.title,r.text,r.date,'info');}).join(''):ANN_STATE==='wait'?slSkeletonRows(3):empty('annEmpty');
-    }else{
-      action.textContent=uiT('slOpenInbox');action.onclick=function(){slClosePanel('slNotifyModal');openInbox();};
-      list.innerHTML=INBOX===null?slSkeletonRows(3):INBOX.length?INBOX.map(function(r){var replies=r.replies||[],last=replies[replies.length-1];return row(r.game,last?last.body:uiT('inboxWaiting'),last?last.date:r.date,'info');}).join(''):empty('inboxEmpty');
-    }
-  }
-  function slQuickOpen(){slOpenPanel('slQuickModal');SL_QUICK_TAB='all';SL_QUICK_SELECTED=0;slEl('slQuickSearch').value='';slQuickRender();slEl('slQuickSearch').focus();}
-  function slQuickTab(t){SL_QUICK_TAB=t;SL_QUICK_SELECTED=0;slQuickRender();}
-  function slQuickRender(){
-    var q=slEl('slQuickSearch').value.trim().toLowerCase(),ids=ORDER.slice(),recent=[];
-    if(SL_QUICK_TAB==='pinned')ids=QUICK.slice();
-    else if(SL_QUICK_TAB==='owned')ids=ids.filter(hasLic);
-    else if(SL_QUICK_TAB==='recent'){try{recent=JSON.parse(localStorage.getItem('starline.store.recentGames')||'[]');}catch(e){}ids=Array.isArray(recent)?recent:[];}
-    SL_QUICK_CODES=Array.from(new Set(ids)).filter(function(g){var m=GAMES[g];return m&&(!q||String(m.title||g).toLowerCase().includes(q)||String(g).toLowerCase().includes(q)||String(m.dev||'').toLowerCase().includes(q));});
-    SL_QUICK_SELECTED=Math.max(0,Math.min(SL_QUICK_SELECTED,SL_QUICK_CODES.length-1));
-    Array.from(slEl('slQuickTabs').children).forEach(function(b){b.classList.toggle('on',b.dataset.qtab===SL_QUICK_TAB);});
-    var list=slEl('slQuickList');list.replaceChildren();
-    if(!SL_QUICK_CODES.length){list.innerHTML='<div class="sl-empty">'+uiEsc(uiT('noGames'))+'</div>';return;}
-    SL_QUICK_CODES.forEach(function(g,i){
-      var m=GAMES[g],b=document.createElement('button');b.type='button';b.className='sl-quick-row'+(i===SL_QUICK_SELECTED?' on':'');
-      var thumb=document.createElement('span');thumb.className='sl-quick-thumb';b.appendChild(thumb);slAttachImage(thumb,m.img||m.poster||'');
-      var title=document.createElement('span');title.className='sl-quick-text';title.innerHTML='<b>'+uiEsc(m.title||g)+'</b><small>'+uiEsc(hasLic(g)?uiT('fOwned'):gameStatusText(gameStatusKey(m)))+'</small>';b.appendChild(title);
-      var end=document.createElement('span');end.className='sl-quick-open';end.textContent=uiT('slOpenDetail')+' ›';b.appendChild(end);
-      b.onclick=function(){slQuickChoose(i);};list.appendChild(b);
-    });
-  }
-  function slQuickChoose(i){var g=SL_QUICK_CODES[i];if(!g)return;slClosePanel('slQuickModal');openDetail(g);}
-  slEl('slQuickSearch').addEventListener('input',function(){SL_QUICK_SELECTED=0;slQuickRender();});
-  ['slQuickModal','slNotifyModal','slGalleryModal'].forEach(function(id){slEl(id).addEventListener('pointerdown',function(e){if(e.target===this){if(id==='slGalleryModal')slGalleryClose();else slClosePanel(id);}});});
+  /* Only the media gallery remains in this shared panel layer. */
+  slEl('slGalleryModal').addEventListener('pointerdown',function(e){if(e.target===this)slGalleryClose();});
   document.addEventListener('keydown',function(e){
-    if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();if(slEl('slQuickModal').hidden)slQuickOpen();else slClosePanel('slQuickModal');return;}
-    var active=['slGalleryModal','slQuickModal','slNotifyModal'].find(function(id){return !slEl(id).hidden;});if(!active)return;
-    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(active==='slGalleryModal')slGalleryClose();else slClosePanel(active);return;}
-    if(active==='slGalleryModal'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.tagName!=='VIDEO'){e.preventDefault();e.stopImmediatePropagation();slGalleryShow(SL_GALLERY_INDEX+(e.key==='ArrowLeft'?-1:1));}
-    if(active==='slQuickModal'&&(e.key==='ArrowUp'||e.key==='ArrowDown'||(e.key==='Enter'&&e.target===slEl('slQuickSearch')))){
-      e.preventDefault();e.stopImmediatePropagation();
-      if(e.key==='Enter'){slQuickChoose(SL_QUICK_SELECTED);return;}
-      SL_QUICK_SELECTED=Math.max(0,Math.min(SL_QUICK_CODES.length-1,SL_QUICK_SELECTED+(e.key==='ArrowDown'?1:-1)));
-      var rows=slEl('slQuickList').children;Array.from(rows).forEach(function(b,i){b.classList.toggle('on',i===SL_QUICK_SELECTED);});if(rows[SL_QUICK_SELECTED])rows[SL_QUICK_SELECTED].scrollIntoView({block:'nearest'});
+    if(slEl('slGalleryModal').hidden)return;
+    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();slGalleryClose();return;}
+    if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.tagName!=='VIDEO'){
+      e.preventDefault();e.stopImmediatePropagation();slGalleryShow(SL_GALLERY_INDEX+(e.key==='ArrowLeft'?-1:1));return;
     }
     if(e.key==='Tab'){
-      var nodes=Array.from(slEl(active).querySelectorAll('button:not([disabled]),input,select,video[controls]')).filter(function(x){return x.getClientRects().length;});
+      var nodes=Array.from(slEl('slGalleryModal').querySelectorAll('button:not([disabled]),video[controls]')).filter(function(x){return x.getClientRects().length;});
       if(nodes.length){var first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
     }
   },true);
@@ -33180,8 +33090,8 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
     return ar.right>tb.right-pr+0.5||bar.scrollWidth>bar.clientWidth+1;
   }
   function paintDot(){
-    var b=document.getElementById('tbInboxBadge'),d=document.getElementById('tbAnnDot'),n=document.getElementById('slNotifyBadge');
-    more.classList.toggle('has-dot',compact&&((b&&!b.hidden)||(d&&!d.hidden)||(n&&!n.hidden)));
+    var b=document.getElementById('tbInboxBadge'),d=document.getElementById('tbAnnDot');
+    more.classList.toggle('has-dot',compact&&((b&&!b.hidden)||(d&&!d.hidden)));
   }
   function place(){
     var r=more.getBoundingClientRect(),pw=pop.offsetWidth||196,vw=document.documentElement.clientWidth;
@@ -33215,7 +33125,7 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   function schedule(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;fit();});}
   var mo=new MutationObserver(schedule);mo.observe(acts,{childList:true});mo.observe(grid,{childList:true});
   var mo2=new MutationObserver(paintDot);
-  ['tbInboxBadge','tbAnnDot','slNotifyBadge'].forEach(function(id){var n=document.getElementById(id);if(n)mo2.observe(n,{attributes:true,attributeFilter:['hidden']});});
+  ['tbInboxBadge','tbAnnDot'].forEach(function(id){var n=document.getElementById(id);if(n)mo2.observe(n,{attributes:true,attributeFilter:['hidden']});});
   if(window.ResizeObserver){new ResizeObserver(function(){var w=bar.clientWidth;if(w!==lastW){lastW=w;fit();}}).observe(bar);}
   window.addEventListener('resize',schedule);window.addEventListener('load',schedule);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
