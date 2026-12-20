@@ -19274,45 +19274,6 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
 @media(prefers-reduced-motion:reduce){.sl-window,.sl-panel,.sl-skeleton::after,.sl-img-loading::after,.rev-skeleton::after,.rev-enter,.rev-more-skeleton,.sl-media-ready,.sl-img-ready>img,.card .card-img img.sl-cover-reveal.loaded{animation:none!important}.sl-img-ready>img{opacity:1}.rev-skeleton{opacity:1;transform:none}}
 
 
-/* ══ 卡片悬停增强：保持原有 Dither / Halftone / Shape Blur、骨架和 FLIP 动画 ══
-   只叠加廉价的透明度过渡和位移；不按鼠标坐标逐帧读写布局，不给全部卡片常驻 will-change。 */
-#grid .card[data-game]::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;z-index:4;pointer-events:none;
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-2) 58%,transparent),
-             inset 0 1px 0 color-mix(in srgb,var(--accent-3) 65%,transparent);
-  opacity:0;transition:opacity .26s cubic-bezier(.2,.8,.2,1);
-}
-#grid .card[data-game] .card-body{position:relative}
-#grid .card[data-game] .card-body::before{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--accent-soft) 74%,transparent),transparent 75%);
-  transition:opacity .30s cubic-bezier(.2,.8,.2,1);
-}
-#grid .card[data-game] .card-body > *{position:relative}
-#grid .card[data-game]:not(.is-loading) .card-title,
-#grid .card[data-game]:not(.is-loading) .card-sub{
-  transition:translate .32s cubic-bezier(.2,.8,.2,1),color .24s ease;
-}
-#grid .card[data-game]:focus-within::after,
-body:not(.dragging):not(.sdragging) #grid .card[data-game]:not(.is-loading):not(.drag-origin):hover::after{opacity:1}
-body:not(.dragging):not(.sdragging) #grid .card[data-game]:not(.is-loading):not(.drag-origin):hover{
-  border-color:color-mix(in srgb,var(--accent) 54%,var(--border-2));
-  transform:translateY(-5px);
-}
-body:not(.dragging):not(.sdragging) #grid.list .card[data-game]:not(.is-loading):not(.drag-origin):hover{
-  transform:translateY(-2px);
-}
-body:not(.dragging):not(.sdragging) #grid .card[data-game]:not(.is-loading):not(.drag-origin):is(:hover,:focus-within) .card-body::before{opacity:1}
-body:not(.dragging):not(.sdragging) #grid .card[data-game]:not(.is-loading):not(.drag-origin):is(:hover,:focus-within) .card-title{translate:0 -1px}
-body:not(.dragging):not(.sdragging) #grid .card[data-game]:not(.is-loading):not(.drag-origin):is(:hover,:focus-within) .card-sub{color:var(--text-2);translate:0 -1px}
-/* 普通封面更轻柔地放大；交互式特效 Canvas 保持原坐标和原动画，避免光标与特效错位。 */
-body:not(.dragging):not(.sdragging) #grid .card[data-game]:not(.is-loading):not(.drag-origin):hover .card-img:not(.dv-on):not(.fx-on):not(.fx-sb-on) img.loaded{
-  transform:scale(1.11);
-}
-#grid .card[data-game] .card-img:not(.dv-on):not(.fx-on):not(.fx-sb-on) img.loaded{
-  transition:transform .46s cubic-bezier(.2,.8,.2,1);
-}
-body.dragging #grid .card[data-game]::after,body.sdragging #grid .card[data-game]::after{opacity:0}
 /* 搜索栏打开命令面板后，即使焦点在结果条目上也保留高亮。 */
 .topbar-search.sk-open svg{stroke:var(--accent-2)}
 .topbar-search.sk-open input{
