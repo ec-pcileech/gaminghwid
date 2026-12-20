@@ -558,14 +558,16 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 }
 /* 万圣节：紫橙氛围角饰 */
 .hero[data-deco="halloween"]::before,
-.hero[data-deco="pumpkin"]::before{
+.hero[data-deco="pumpkin"]::before,
+#hero[data-fest="halloween"]::before{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='19' text-anchor='middle'%3E%F0%9F%8E%83%3C/text%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='19' text-anchor='middle'%3E%F0%9F%91%BB%3C/text%3E%3C/svg%3E"),radial-gradient(360px 220px at 0% 0%,rgba(168,85,247,.40),transparent 62%),radial-gradient(340px 220px at 100% 0%,rgba(249,115,22,.34),transparent 62%);
   background-repeat:no-repeat;background-position:14px 12px,calc(100% - 14px) 12px,0 0,100% 0;
   background-size:44px 44px,44px 44px,auto,auto;
 }
 /* 圣诞节：松枝内描边 + 雪花 */
 .hero[data-deco="christmas"]::before,
-.hero[data-deco="snow"]::before{
+.hero[data-deco="snow"]::before,
+#hero[data-fest="christmas"]::before{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='18' text-anchor='middle'%3E%E2%9D%84%3C/text%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='18' text-anchor='middle'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='18' text-anchor='middle'%3E%E2%9D%84%3C/text%3E%3C/svg%3E"),radial-gradient(300px 160px at 0% 0%,rgba(74,222,128,.30),transparent 60%),radial-gradient(300px 160px at 100% 0%,rgba(225,29,72,.30),transparent 60%),radial-gradient(220px 130px at 50% 0%,rgba(255,255,255,.16),transparent 70%);
   background-repeat:no-repeat;background-position:18px 14px,50% 10px,calc(100% - 18px) 14px,0 0,100% 0,0 0;
   background-size:36px 36px,36px 36px,36px 36px,auto,auto,auto;
@@ -612,7 +614,31 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
   background-repeat:no-repeat;background-position:calc(100% - 16px) 12px,16px 12px,100% 0,0 100%;
   background-size:44px 44px,40px 40px,auto,auto;
 }
-/* ═══ 节日活动：促销条 / Renew 提示 / 主题锁定 ═══════════════════ */
+/* 节日专用 Banner：仅在 #hero 内局部覆盖强调色、光晕和边框；
+   不覆盖全局 token、侧栏、背景特效、卡片或按钮。 */
+#hero[data-fest="halloween"]{
+  --accent:#c75a11;--accent-2:#f97316;--accent-3:#c084fc;--accent-soft:rgba(249,115,22,.18);--accent-glow:rgba(249,115,22,.36);
+  --overlay:rgba(16,8,30,.88);--festival-edge:rgba(251,146,60,.52);
+}
+#hero[data-fest="christmas"]{
+  --accent:#bc2343;--accent-2:#e11d48;--accent-3:#f5cf82;--accent-soft:rgba(225,29,72,.18);--accent-glow:rgba(225,29,72,.32);
+  --overlay:rgba(5,34,23,.9);--festival-edge:rgba(253,230,138,.65);
+}
+#hero[data-fest]::before{
+  display:block;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px var(--festival-edge),inset 0 0 28px var(--accent-glow);
+}
+#hero[data-fest="halloween"] .hero-overlay{
+  background:linear-gradient(to top,rgba(14,7,22,.94),transparent 68%),
+    linear-gradient(to right,rgba(28,12,44,.91),transparent 57%),
+    radial-gradient(ellipse at 95% 8%,rgba(249,115,22,.27),transparent 56%);
+}
+#hero[data-fest="christmas"] .hero-overlay{
+  background:linear-gradient(to top,rgba(5,30,20,.93),transparent 68%),
+    linear-gradient(to right,rgba(7,43,29,.9),transparent 58%),
+    radial-gradient(ellipse at 95% 8%,rgba(190,24,52,.29),transparent 56%);
+}
+/* ═══ 节日活动：促销条 / Renew 提示 ═══════════════════ */
 .fest-strip{display:flex;align-items:center;gap:12px;margin:14px 0 6px;padding:11px 16px;
   border-radius:var(--radius-lg,18px);border:1px solid var(--accent-soft);
   background:linear-gradient(100deg,var(--accent-soft),transparent 72%),var(--surface);
@@ -629,9 +655,6 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .renew-fest b{font-weight:800}
 .renew-fest .fest-ico{font-size:18px}
 .renew-fest span.sub{color:var(--ui-text-dim)}
-.ui-fest-note{margin:0 0 12px;padding:10px 14px;border-radius:var(--ui-radius);font-size:12.5px;font-weight:600;
-  color:var(--ui-text);background:var(--ui-accent-soft);border:1px solid var(--ui-border-strong)}
-.ui-fest-locked{opacity:.42;pointer-events:none;filter:saturate(.6);user-select:none}
 /* 节日时 banner 不裁剪角饰的柔光 */
 .hero[data-deco]{isolation:isolate}
 .ui-row-label{font-size:12.5px}
@@ -2716,16 +2739,16 @@ var UI_PRESETS = {
     { id:'d-amber',   name:'Amber',    bg:'#0a0a0c', surface:'#131316', surface2:'#1a1a1f', surface3:'#222228', surface4:'#2b2b32', border:'#26262d', borderStrong:'#383842', text:'#f4f4f5', textDim:'#b6b6be', textMute:'#73737d', accent:'#f59e0b', accentHi:'#fbbf24', violet:'#fcd34d' },
     { id:'d-midnight',name:'Midnight', bg:'#111827', surface:'#1b2334', surface2:'#222c40', surface3:'#2b3750', surface4:'#35425e', border:'#2c3852', borderStrong:'#3d4c6b', text:'#eef2f9', textDim:'#b2c0d6', textMute:'#7d8ca5', accent:'#3b82f6', accentHi:'#60a5fa', violet:'#93c5fd' },
     /* ── 节日 / 品牌主题（深色底）── */
-    { id:'d-halloween', name:'Halloween', bg:'#0d0714', surface:'#1a0f24', surface2:'#241333', surface3:'#311a44', surface4:'#3f2358', border:'#3a2150', borderStrong:'#553072', text:'#f6eefc', textDim:'#c3a9d8', textMute:'#8d6ea8', accent:'#f97316', accentHi:'#fb923c', violet:'#a855f7' },
-    { id:'d-christmas', name:'Christmas', bg:'#07120e', surface:'#0f1f19', surface2:'#152a22', surface3:'#1c382d', surface4:'#254739', border:'#1d3a2f', borderStrong:'#2e5a48', text:'#eefaf3', textDim:'#a8cabb', textMute:'#6f9484', accent:'#e11d48', accentHi:'#f43f5e', violet:'#4ade80' },
+    { id:'d-halloween', name:'Halloween',     bg:'#0a0a0c', surface:'#131316', surface2:'#1a1a1f', surface3:'#222228', surface4:'#2b2b32', border:'#26262d', borderStrong:'#383842', text:'#f4f4f5', textDim:'#b6b6be', textMute:'#73737d', accent:'#3b82f6', accentHi:'#60a5fa', violet:'#93c5fd' },
+    { id:'d-christmas', name:'Christmas',     bg:'#0a0a0c', surface:'#131316', surface2:'#1a1a1f', surface3:'#222228', surface4:'#2b2b32', border:'#26262d', borderStrong:'#383842', text:'#f4f4f5', textDim:'#b6b6be', textMute:'#73737d', accent:'#3b82f6', accentHi:'#60a5fa', violet:'#93c5fd' },
     { id:'d-nvidia',    name:'NVIDIA App', bg:'#0b0b0b', surface:'#151515', surface2:'#1c1c1c', surface3:'#242424', surface4:'#2d2d2d', border:'#2a2a2a', borderStrong:'#3d3d3d', text:'#f2f2f2', textDim:'#a8a8a8', textMute:'#6e6e6e', accent:'#76b900', accentHi:'#8fd400', violet:'#c8f000' }
   ]
 };
 /* 每个预设的风格字段（fx/deco/layout）；未列出的即普通主题 */
 var UI_THEME_STYLE = {
-  /* 节日/季节主题：沿用默认侧栏，只做配色 + 特效 + 装饰 + banner 角饰 */
-  'd-halloween':{ fx:'aurora', deco:'pumpkin', layout:'sidebar' },
-  'd-christmas':{ fx:'snow',   deco:'snow',    layout:'sidebar' },
+  /* 节日预设：普通深色底 + 局部 Banner 装饰，不开全局特效。季节主题仍保持原样。 */
+  'd-halloween':{ fx:'none', deco:'none', layout:'sidebar' },
+  'd-christmas':{ fx:'none', deco:'none', layout:'sidebar' },
   'l-spring':   { fx:'petal',  deco:'petal',   layout:'sidebar' },
   'l-summer':   { fx:'rays',   deco:'sun',     layout:'sidebar' },
   'l-autumn':   { fx:'leaves', deco:'autumn',  layout:'sidebar' },
@@ -2773,7 +2796,8 @@ var UI_CHANGELOG = [
     en:[
       'Refined review reactions into compact icon-only buttons and restyled the review sort menu to match the active theme.',
       'Review pagination continues to append only new cards, using animated skeletons without rebuilding existing reviews.',
-      'Reworked the media gallery navigation into a centered, compact icon control group.',
+      'Moved the game detail Media gallery entry into the action row and added actual video-frame thumbnails. The gallery navigation stays unchanged.',
+      'Halloween and Christmas event styling now affects only the store Banner; existing themes and game card layouts are retained.',
       'Removed the global notification center and quick-launch panel as requested.',
       'Returning from a game detail page no longer animates or shifts the store page underneath it.',
       'Navigation layout preferences remain available only in Profile.'
@@ -2781,7 +2805,8 @@ var UI_CHANGELOG = [
     zh:[
       '评论互动改为紧凑的纯图标按钮，并将评论排序下拉菜单调整为与当前主题一致的样式。',
       '评论增量加载继续只在末尾追加新卡片骨架，不重建已有评论。',
-      '重新整理游戏媒体画廊的导航按钮，采用居中的紧凑图标控制组。',
+      '将游戏详情页的游戏媒体画廊入口移入操作按钮行，并为视频增加画面缩略图，弹窗导航保持不变。',
+      '万圣节及圣诞节活动样式仅作用于商店 Banner，保留用户主题及游戏卡片原有布局。',
       '按要求移除全局通知中心和快捷启动面板。',
       '修复从游戏详情页返回时商店页面跟随缓动、缩放的问题。',
       '导航布局设置仍仅保留于个人资料页面。'
@@ -4287,8 +4312,7 @@ function uiPaintPrices(){
 /* ═══════════════════════════════════════════════════════════════════
    节日活动（万圣节 / 圣诞节）
    · 每年自动生效：节日前 7 天 00:00 → 节日当天 23:59（用户本机日期）
-   · 生效期间：强制使用节日主题（用户不能改），不会写入宿主的 UI_THEME，
-     所以活动结束后自动回到用户自己选的主题
+   · 生效期间：仅装饰商店 Banner，不覆盖或锁定用户主题；活动结束后自动移除节日装饰
    · 生效期间：只有 15D / 30D / 90D / LIFETIME 套餐显示 25% 折扣（7D 不参与）
    · 与 games.txt 的 discount 不叠加，取两者中较大的一个
    · 宿主可选传入 UI_CFG.serverNow（毫秒时间戳）代替本机时钟
@@ -4327,8 +4351,8 @@ function uiPromoPrice(amount, plan){
   var off = uiPromoOff(plan);
   return off ? Math.round(amount * (100 - off)) / 100 : amount;
 }
-/* 实际显示的主题：节日期间 = 节日主题，否则 = 用户主题 */
-function uiEffectiveTheme(){ var f = uiFestival(); return f ? f.theme : uiState.theme; }
+/* 节日装饰独立于实际用户主题。 */
+function uiEffectiveTheme(){ return uiState.theme; }
 function uiFestivalEndText(f){
   var d = new Date(uiNowMs()), end = new Date(d.getFullYear(), f.to[0] - 1, f.to[1]);
   try { return end.toLocaleDateString(UI_LOCALES[uiState.lang] || 'en-US', { month:'short', day:'numeric' }); }
@@ -4339,15 +4363,9 @@ uiAddT({
   festChristmas: ["Christmas Sale","圣诞特惠","Рождественская распродажа","Weihnachtsaktion","クリスマスセール","Oferta de Navidad","Yılbaşı İndirimi","Promoção de Natal"],
   festStripSub:  ["{off}% off 15 / 30 / 90-day and Lifetime plans","15 / 30 / 90 天与永久套餐 {off}% 折扣","Скидка {off}% на тарифы 15 / 30 / 90 дней и «Навсегда»","{off}% Rabatt auf 15-, 30-, 90-Tage- und Lifetime-Tarife","15 / 30 / 90日プランとライフタイムが{off}%オフ","{off}% de descuento en planes de 15 / 30 / 90 días y de por vida","15 / 30 / 90 günlük ve Ömür boyu planlarda %{off} indirim","{off}% de desconto nos planos de 15 / 30 / 90 dias e vitalício"],
   festNote7:     ["7-day plan not included","7 天套餐不参与","Тариф на 7 дней не участвует","7-Tage-Tarif nicht enthalten","7日プランは対象外","El plan de 7 días no está incluido","7 günlük plan hariç","Plano de 7 dias não incluído"],
-  festEnds:      ["Ends {date}","{date} 结束","До {date}","Endet am {date}","{date}まで","Termina el {date}","Bitiş: {date}","Termina em {date}"],
-  festLocked:    ["A festival theme is active and can't be changed until the event ends ({date}). Your own theme comes back afterwards.","节日主题进行中，活动结束（{date}）前无法更改主题，结束后自动恢复你的主题。","Включена праздничная тема: менять тему нельзя до конца акции ({date}). Затем вернётся ваша тема.","Das Festtags-Design ist aktiv und bis zum Ende der Aktion ({date}) nicht änderbar. Danach kehrt dein eigenes Design zurück.","イベント用テーマが適用中のため、終了（{date}）までテーマは変更できません。終了後は元のテーマに戻ります。","El tema festivo está activo y no se puede cambiar hasta que termine la promoción ({date}). Después volverá tu tema.","Bayram teması etkin; kampanya bitene kadar ({date}) tema değiştirilemez. Sonrasında kendi temanız geri gelir.","O tema festivo está ativo e não pode ser alterado até o fim da promoção ({date}). Depois, seu tema volta."]
+  festEnds:      ["Ends {date}","{date} 结束","До {date}","Endet am {date}","{date}まで","Termina el {date}","Bitiş: {date}","Termina em {date}"]
 });
-function uiFestivalBlocked(){
-  var f = uiFestival();
-  if (!f) { return; }
-  try { if (typeof toast === 'function') { toast(uiT('festLocked').replace('{date}', uiFestivalEndText(f)), 'info', 3800); } } catch (e) {}
-}
-/* 顶部促销条 / Renew 页提示 / 设置页提示文字（随语言刷新） */
+/* 顶部促销条 / Renew 页提示（随语言刷新） */
 function uiFestivalPaintTexts(){
   var f = uiFestival();
   var strip = document.getElementById('festStrip'), rn = document.getElementById('renewFest');
@@ -4369,30 +4387,24 @@ function uiFestivalPaintTexts(){
         '<span class="sub">' + uiEsc(sub) + ' \u00B7 ' + uiEsc(n7) + '</span></div>';
     } else { rn.innerHTML = ''; }
   }
-  var note = document.getElementById('uiFestNote');
-  if (note) { note.hidden = !f; if (f) { note.textContent = f.icon + ' ' + uiT('festLocked').replace('{date}', uiFestivalEndText(f)); } }
 }
-/* 设置页：节日期间把「外观 / 自定义主题 / 已保存主题」整体置灰锁定，并在最上面放一条说明 */
-function uiFestivalPaintLock(){
-  var fx = uiFestival(), on = !!fx, first = null;
-  document.body.classList.toggle('ui-fest-on', on);
-  if (fx) { document.body.setAttribute('data-fest', fx.id); } else { document.body.removeAttribute('data-fest'); }
-  ['uiThemeSeg', 'uiPresetRow', 'uiThemeList'].forEach(function(id){
-    var n = document.getElementById(id), c = n && n.closest ? n.closest('.ui-card') : null;
-    if (c) { c.classList.toggle('ui-fest-locked', on); if (!first) { first = c; } }
-  });
-  var note = document.getElementById('uiFestNote');
-  if (!note && first && first.parentNode) {
-    note = document.createElement('div'); note.id = 'uiFestNote'; note.className = 'ui-fest-note'; note.hidden = true;
-    first.parentNode.insertBefore(note, first);
-  }
-  uiFestivalPaintTexts();
+/* 活动优先于手动选中的节日预设；普通主题的 Banner 角饰在活动结束后自动恢复。 */
+function uiFestivalPaintBanner(spec){
+  var hero = document.getElementById('hero');
+  if (!hero) return;
+  var f = uiFestival(), id = f ? f.id : '';
+  if (!id && spec && spec.preset === 'd-halloween') id = 'halloween';
+  if (!id && spec && spec.preset === 'd-christmas') id = 'christmas';
+  if (id) hero.setAttribute('data-fest', id);
+  else hero.removeAttribute('data-fest');
 }
-/* 跨过活动边界（例如 10/31 → 11/1 零点）时自动切换主题和价格，不需要重启 */
+/* 跨过活动边界时自动刷新 Banner 和价格，无需重启，也不切换用户主题。 */
 function uiFestivalTick(){
   var f = uiFestival(), key = f ? f.id : '';
   if (key === uiFestKey) { return; }
-  uiApplyTheme(uiState.theme, false);     /* 里面会更新 uiFestKey / 主题 / 锁定 / 文字 */
+  uiFestKey = key;
+  uiFestivalPaintBanner(uiActiveSpec(uiState.theme));
+  uiFestivalPaintTexts();
   uiPaintPrices();
   try { if (typeof uiRenewPaintPrices === 'function') { uiRenewPaintPrices(); } } catch (e) {}
   try { if (typeof renderHero === 'function') { renderHero(); } } catch (e) {}
@@ -4567,6 +4579,7 @@ function uiApplyDynamic(spec){
   /* banner 角饰跟着装饰类型走（万圣节/圣诞/四季）*/
   var hero = document.getElementById('hero');
   if (hero) { hero.setAttribute('data-deco', spec.deco || 'none'); }
+  uiFestivalPaintBanner(spec);
   /* Topography 的颜色 = 菜单强调色（--accent）；LightRays / Ferrofluid 颜色固定，只跟随深浅主题（lightMode）*/
   try { if (typeof TopoBg !== 'undefined' && TopoBg) { TopoBg.refresh(); } } catch (e) {}
   try { if (typeof RaysBg !== 'undefined' && RaysBg) { RaysBg.refresh(); } } catch (e) {}
@@ -4636,11 +4649,9 @@ function uiThemeReveal(paint){
 }
 function uiApplyTheme(theme, persist){
   var fest = uiFestival();
-  /* 节日期间：用户 / 插件手动换主题一律拒绝（persist !== false 才是手动操作） */
-  if (fest && persist !== false) { uiFestivalBlocked(); return; }
-  uiState.theme = theme;                 /* 永远是用户自己选的主题，节日结束后用它恢复 */
+  uiState.theme = theme;                 /* 始终保留并应用用户选择 */
   uiFestKey = fest ? fest.id : '';
-  var shown = fest ? fest.theme : theme; /* 实际渲染的主题 */
+  var shown = theme;
   var spec = uiActiveSpec(shown);
   /* 只有主题真的变了才播放动画；首次加载和重复应用同一主题都不播 */
   var animKey = shown + '|' + spec.base;
@@ -4658,15 +4669,15 @@ function uiApplyTheme(theme, persist){
     uiPaintThemeSeg();
     uiRenderPresets();      /* 让预设卡片的高亮跟着当前主题走 */
     uiRenderThemeGrid();
-    uiFestivalPaintLock();
+    uiFestivalPaintTexts();
   }
   if (animate) { uiThemeReveal(paint); } else { paint(); }
   if (persist !== false) { uiSend('UI_THEME:' + theme); }
 }
 /* 编辑器实时预览（换色、换特效都立刻可见）*/
 function uiPreviewTheme(){
-  if (uiFestival()) { return; }
   var spec = {
+    preset: uiState.editorPreset,
     base: uiState.editorBase, colors: uiState.editorColors,
     fx: uiState.editorFx, deco: uiState.editorDeco, layout: uiState.editorLayout
   };
@@ -4684,7 +4695,7 @@ function uiPaintThemeSeg(){
     btn.classList.toggle('active', btn.getAttribute('data-theme-value') === active);
   }
 }
-function uiSetTheme(name){ if (uiFestival()) { uiFestivalBlocked(); return; } uiSyncEditorBase(name); uiApplyTheme(name); }
+function uiSetTheme(name){ uiSyncEditorBase(name); uiApplyTheme(name); }
 /* 把编辑器状态对齐到某个主题（预设或已保存）*/
 /* 把编辑器状态对齐到某个主题。name 可能是：
    'light' / 'dark' / 'system' / 'preset:<id>' / '<已保存主题名>' / 裸预设 id */
@@ -4731,7 +4742,6 @@ function uiSyncEditorBase(name){
 }
 /* 点击预设：直接应用（不再需要再点 Apply）*/
 function uiPickPreset(id){
-  if (uiFestival()) { uiFestivalBlocked(); return; }
   var def = uiPresetDef(id);
   uiState.editorPreset = id;
   uiState.editorBase = def.base;
@@ -17800,156 +17810,7 @@ body.dragging .qp-drop-hint{display:block}
 }
 .card-cta svg{width:12px;height:12px;fill:none;stroke:currentColor;
   stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-/* ═══ 节日卡片：整体换形态（不是加装饰）══════════════════════════════
-   body[data-fest] 由 uiFestivalPaintLock 设置。
-   万圣节 = 墓碑拱门 + 滴落史莱姆 + 棺材按钮；圣诞 = 红格纹礼品卡 + 相框 + 金蝴蝶结 + 价签
-   结构性规则只作用于卡片网格（.grid:not(.list)），列表模式只换配色。 */
-@keyframes festFlash{0%,84%,100%{filter:saturate(.85) contrast(1.08) brightness(1)}
-  86%{filter:saturate(.85) contrast(1.08) brightness(1.75)}88%{filter:saturate(.85) contrast(1.08) brightness(.9)}
-  90%{filter:saturate(.85) contrast(1.08) brightness(1.9)}93%{filter:saturate(.85) contrast(1.08) brightness(1)}}
-@keyframes festBat{0%{transform:translateX(-10px)}100%{transform:translateX(10px)}}
-@keyframes festWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.15)}75%{transform:rotate(14deg) scale(1.15)}}
-@keyframes festSnow{to{background-position:0 240px,11px 210px}}
-@keyframes festBow{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg) scale(1.06)}}
-
-/* ───────────── 万圣节：墓碑 ───────────── */
-body[data-fest="halloween"] .card{
-  background:radial-gradient(90% 55% at 50% 100%,rgba(249,115,22,.20),transparent 70%),#140a20;
-  border:2px solid #f97316;
-  box-shadow:0 0 0 3px rgba(124,58,237,.38),0 12px 30px rgba(0,0,0,.6),inset 0 0 40px rgba(249,115,22,.10);
-  backdrop-filter:none;-webkit-backdrop-filter:none;
-}
-body[data-fest="halloween"] .card:hover{
-  border-color:#fdba74;transform:translateY(-6px);
-  box-shadow:0 0 0 3px rgba(168,85,247,.6),0 18px 40px rgba(249,115,22,.34),inset 0 0 50px rgba(249,115,22,.16);
-}
-body[data-fest="halloween"] .grid:not(.list) .card{
-  border-radius:50% 50% 20px 20px / 66px 66px 20px 20px;      /* 墓碑拱顶 */
-}
-body[data-fest="halloween"] .grid:not(.list) .card-badges{top:48px;left:18px}
-body[data-fest="halloween"] .grid:not(.list) .card-wish{top:48px;right:18px}
-body[data-fest="halloween"] .card-sublen{bottom:30px;z-index:5}
-body[data-fest="halloween"] .card-img img{filter:saturate(.85) contrast(1.08)}
-body[data-fest="halloween"] .card:hover .card-img img.loaded{animation:festFlash 3.6s linear infinite}
-body[data-fest="halloween"] .card-img::before{        /* 紫色夜光滤镜（替换原来的加载闪光） */
-  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;animation:none;
-  background:linear-gradient(180deg,rgba(76,29,149,.52),rgba(249,115,22,.16) 72%,rgba(20,10,32,0));
-}
-body[data-fest="halloween"] .card-img::after{
-  background:linear-gradient(to top,rgba(20,10,32,.9) 0%,transparent 55%);
-}
-body[data-fest="halloween"] .grid:not(.list) .card::before{    /* 蝙蝠 */
-  content:'';position:absolute;top:16px;left:0;right:0;height:56px;z-index:4;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 56' fill='%23080410'%3E%3Cg transform='translate(34 22) scale(1.5)'%3E%3Cpath d='M0 6Q4 0 8 5Q10 3 12 5Q14 3 16 5Q20 0 24 6Q20 5 18 8Q16 6 14 9L12 12L10 9Q8 6 6 8Q4 5 0 6Z'/%3E%3C/g%3E%3Cg transform='translate(150 8) scale(1.1)'%3E%3Cpath d='M0 6Q4 0 8 5Q10 3 12 5Q14 3 16 5Q20 0 24 6Q20 5 18 8Q16 6 14 9L12 12L10 9Q8 6 6 8Q4 5 0 6Z'/%3E%3C/g%3E%3Cg transform='translate(112 34) scale(.8)'%3E%3Cpath d='M0 6Q4 0 8 5Q10 3 12 5Q14 3 16 5Q20 0 24 6Q20 5 18 8Q16 6 14 9L12 12L10 9Q8 6 6 8Q4 5 0 6Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat 50% 0/200px 56px;
-  animation:festBat 4.5s ease-in-out infinite alternate;
-}
-body[data-fest="halloween"] .grid:not(.list) .card::after{display:none}
-body[data-fest="halloween"] .grid:not(.list) .card-body{position:relative;padding:34px 20px 20px;text-align:center}
-body[data-fest="halloween"] .grid:not(.list) .card-body::before{   /* 滴落的史莱姆 */
-  content:'';position:absolute;left:0;right:0;top:-14px;height:42px;z-index:3;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'%3E%3Cpath d='M0 0H80V14Q75 14 73 21Q72 33 66 33Q60 33 60 22Q59 15 52 15Q45 15 44 20Q43 26 38 26Q33 26 33 19Q32 14 26 14Q19 14 18 22Q17 35 11 35Q5 35 5 22Q4 14 0 14Z' fill='%2384cc16'/%3E%3Cpath d='M0 0H80V6H0Z' fill='%23bef264'/%3E%3C/svg%3E") repeat-x top left/80px 42px;
-  filter:drop-shadow(0 0 7px rgba(132,204,22,.6));
-}
-body[data-fest="halloween"] .card-title{
-  font-family:'Palatino Linotype','Book Antiqua',Georgia,serif;font-size:17px;letter-spacing:.8px;
-  color:#ffedd5;text-shadow:0 0 14px rgba(249,115,22,.6);
-}
-body[data-fest="halloween"] .card-sub{color:#c4a3e8;justify-content:center}
-body[data-fest="halloween"] .card-sub .dot{background:#f97316}
-body[data-fest="halloween"] .grid:not(.list) .card-foot{flex-direction:column;gap:12px}
-body[data-fest="halloween"] .card-price{align-items:center}
-body[data-fest="halloween"] .card-price .new:not(.free):not([style]){
-  font-family:'Palatino Linotype',Georgia,serif;font-size:21px;
-  background:linear-gradient(180deg,#fde047,#f97316);-webkit-background-clip:text;background-clip:text;
-  filter:drop-shadow(0 0 8px rgba(249,115,22,.55));
-}
-body[data-fest="halloween"] .card-price .disc{background:linear-gradient(135deg,#a3e635,#65a30d);color:#14210a}
-body[data-fest="halloween"] .card-price .old{color:#8b6aa8}
-body[data-fest="halloween"] .card-badge:not(.owned){background:rgba(20,10,32,.86);border-color:#f97316;color:#fdba74}
-body[data-fest="halloween"] .card-cta:not(.owned){                 /* 棺材形按钮 */
-  height:38px;padding:0 26px;border-radius:0;color:#fff;font-weight:800;letter-spacing:.5px;
-  clip-path:polygon(14% 0,86% 0,100% 30%,86% 100%,14% 100%,0 30%);
-  background:linear-gradient(135deg,#f97316,#7c3aed);box-shadow:none;
-}
-body[data-fest="halloween"] .card-cta:not(.owned) svg{display:none}
-body[data-fest="halloween"] .card-cta:not(.owned)::before{content:'\1F383';display:inline-block;font-size:14px;line-height:1}
-body[data-fest="halloween"] .card:hover .card-cta:not(.owned)::before{animation:festWiggle .7s ease-in-out infinite}
-
-/* ───────────── 圣诞节：红格纹礼品卡 ───────────── */
-body[data-fest="christmas"] .card{
-  border:3px solid #fff1d6;border-radius:22px;
-  background:
-    repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 3px,transparent 3px 22px),
-    repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 3px,transparent 3px 22px),
-    repeating-linear-gradient(0deg,rgba(0,0,0,.30) 0 11px,transparent 11px 22px),
-    repeating-linear-gradient(90deg,rgba(0,0,0,.30) 0 11px,transparent 11px 22px),#b91c1c;   /* 水牛格纹 */
-  box-shadow:0 0 0 2px #7f1d1d,0 12px 28px rgba(0,0,0,.5);
-  backdrop-filter:none;-webkit-backdrop-filter:none;
-}
-body[data-fest="christmas"] .card:hover{
-  transform:translateY(-5px) rotate(.5deg);border-color:#fff;
-  box-shadow:0 0 0 2px #14532d,0 16px 36px rgba(185,28,28,.5),0 0 26px rgba(22,163,74,.35);
-}
-body[data-fest="christmas"] .grid:not(.list) .card{padding:16px 12px 0}
-body[data-fest="christmas"] .grid:not(.list) .card-img{          /* 相框：奶白内框 + 松绿外环 */
-  border-radius:14px;border:3px solid #fff7e6;
-  box-shadow:0 0 0 3px #14532d,0 8px 16px rgba(0,0,0,.45);
-}
-body[data-fest="christmas"] .card-img img{filter:saturate(1.06) contrast(1.04)}
-body[data-fest="christmas"] .card-img::before{      /* 悬停时飘雪（替换原来的加载闪光） */
-  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;animation:none;
-  background:radial-gradient(circle,#fff 1.4px,transparent 2px) 0 0/24px 24px,radial-gradient(circle,#fff 1px,transparent 1.7px) 11px 11px/32px 32px;
-}
-body[data-fest="christmas"] .card:hover .card-img::before{opacity:.75;animation:festSnow 7s linear infinite}
-body[data-fest="christmas"] .card-img::after{background:linear-gradient(to top,rgba(5,46,22,.6),transparent 55%)}
-body[data-fest="christmas"] .card-sublen{bottom:12px;z-index:5}
-body[data-fest="christmas"] .grid:not(.list) .card::before{       /* 卡片顶部积雪 */
-  content:'';position:absolute;top:-1px;left:0;right:0;height:26px;z-index:4;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 26'%3E%3Cpath d='M0 0H60V10Q57 10 55 15Q53 21 49 21Q45 21 44 14Q43 9 38 10Q33 11 32 16Q31 24 26 24Q21 24 21 15Q20 9 15 10Q10 11 9 16Q8 20 5 20Q2 20 1 13L0 10Z' fill='white'/%3E%3C/svg%3E") repeat-x top left/60px 26px;
-  filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));
-}
-body[data-fest="christmas"] .grid:not(.list) .card::after{        /* 针脚虚线 */
-  content:'';position:absolute;inset:6px;z-index:2;pointer-events:none;border-radius:16px;
-  border:1.5px dashed rgba(255,255,255,.42);
-}
-body[data-fest="christmas"] .grid:not(.list) .card-body{position:relative;padding:30px 8px 18px;text-align:center}
-body[data-fest="christmas"] .grid:not(.list) .card-body::before{  /* 金色蝴蝶结，系在相框下沿 */
-  content:'';position:absolute;top:-24px;left:50%;width:58px;height:42px;margin-left:-29px;z-index:5;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'%3E%3Cpath d='M25 24L15 38L24 34L28 27Z' fill='%23d97706'/%3E%3Cpath d='M31 24L41 38L32 34L28 27Z' fill='%23d97706'/%3E%3Cpath d='M28 20C20 3 3 1 3 12C3 23 20 22 28 20Z' fill='%23fbbf24'/%3E%3Cpath d='M28 20C36 3 53 1 53 12C53 23 36 22 28 20Z' fill='%23fbbf24'/%3E%3Cpath d='M9 8Q15 5 22 11M47 8Q41 5 34 11' stroke='%23fef3c7' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3Crect x='24' y='15' width='8' height='10' rx='3' fill='%23f59e0b'/%3E%3C/svg%3E") no-repeat center/contain;
-  filter:drop-shadow(0 3px 3px rgba(0,0,0,.4));transform-origin:50% 60%;
-}
-body[data-fest="christmas"] .card:hover .card-body::before{animation:festBow 1.1s ease-in-out infinite}
-body[data-fest="christmas"] .card-title{
-  font-family:'Palatino Linotype','Book Antiqua',Georgia,serif;font-size:17px;letter-spacing:.5px;
-  color:#fff7e6;text-shadow:0 2px 0 rgba(0,0,0,.4);
-}
-body[data-fest="christmas"] .card-sub{color:rgba(255,228,230,.82);justify-content:center}
-body[data-fest="christmas"] .card-sub .dot{background:#fde68a}
-body[data-fest="christmas"] .grid:not(.list) .card-foot{flex-wrap:wrap;justify-content:center;gap:12px}
-body[data-fest="christmas"] .card-price{                     /* 礼物价签 */
-  align-items:center;gap:7px;padding:6px 14px 6px 24px;transform:rotate(-2.5deg);
-  background:radial-gradient(circle at 12px 50%,#9f1239 0 3px,transparent 3.5px),#fff1d6;
-  clip-path:polygon(11px 0,100% 0,100% 100%,11px 100%,0 50%);
-}
-body[data-fest="christmas"] .card-price .new:not(.free):not([style]){
-  background:none;-webkit-text-fill-color:#9f1239;color:#9f1239;font-weight:900;
-}
-body[data-fest="christmas"] .card-price .old{color:#a8727b}
-body[data-fest="christmas"] .card-price .disc{background:#15803d;color:#fff}
-body[data-fest="christmas"] .card-badge:not(.owned){background:rgba(127,16,40,.9);border-color:#fff1d6;color:#fff1d6}
-body[data-fest="christmas"] .card-cta:not(.owned){                 /* 针脚绿按钮，带立体按压感 */
-  height:36px;padding:0 20px;background:#15803d;color:#fff;font-weight:800;
-  outline:2px dashed rgba(255,255,255,.75);outline-offset:-4px;
-  box-shadow:0 4px 0 #0b3d1e,0 9px 14px rgba(0,0,0,.4);
-}
-body[data-fest="christmas"] .card:hover .card-cta:not(.owned){transform:translateY(2px);box-shadow:0 2px 0 #0b3d1e,0 6px 10px rgba(0,0,0,.4)}
-body[data-fest="christmas"] .card-cta:not(.owned) svg{display:none}
-body[data-fest="christmas"] .card-cta:not(.owned)::before{content:'\1F381';display:inline-block;font-size:14px;line-height:1}
-body[data-fest="christmas"] .card:hover .card-cta:not(.owned)::before{animation:festWiggle .7s ease-in-out infinite}
-@media not all and (prefers-reduced-motion: reduce){
-  body[data-fest] .card,body[data-fest] .card *,body[data-fest] .card::before,body[data-fest] .card-body::before,
-  body[data-fest] .card-img::before,body[data-fest] .card-cta::before{animation:none!important}
-}
+/* 节日视觉仅由 #hero[data-fest] 渲染，游戏卡片使用普通样式。 */
 .empty{
   grid-column:1/-1;
   padding:60px 20px;text-align:center;
@@ -19239,7 +19100,12 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
 #revList:not(.rev-list-loading) .rev-enter{animation:revCardIn .36s var(--sl-enter) both;animation-delay:calc(var(--rev-i,0)*50ms)}
 #revList .rev-more-skeleton{min-height:170px;animation:revSkeletonIn .35s var(--sl-enter) both;animation-delay:calc(var(--rev-i,0)*45ms)}
 .rev-list{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
-.detail-gallery-btn{margin-top:16px;gap:7px;width:max-content;max-width:100%}.detail-gallery-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}.detail-gallery-btn #slMediaCount{color:var(--text-3)}
+.detail-actions .detail-gallery-btn{height:44px;margin:0;padding:0 13px 0 16px;gap:8px;max-width:100%;min-width:0;flex:0 1 auto;border-radius:var(--radius-full)}
+.detail-gallery-btn[hidden]{display:none!important}
+.detail-gallery-btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.detail-gallery-btn .detail-gallery-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.detail-gallery-btn #slMediaCount{min-width:22px;height:22px;padding:0 6px;display:grid;place-items:center;flex:none;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:600 11px/1 var(--font-mono,monospace)}
+.detail-gallery-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sl-window[hidden],.sl-panel [hidden]{display:none!important}
 .sl-window{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;background:rgba(var(--bg-rgb),.68);backdrop-filter:blur(10px);padding:20px;animation:slModalIn .24s ease both}
 @keyframes slModalIn{from{opacity:0}to{opacity:1}}
@@ -19265,7 +19131,12 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
 .sl-gallery-thumbs button{position:relative;width:106px;height:66px;min-width:106px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);overflow:hidden;color:var(--text);cursor:pointer}
 .sl-gallery-thumbs button.on{border:2px solid var(--accent)}.sl-gallery-thumbs img{width:100%;height:100%;object-fit:cover}
 .sl-gallery-thumbs button .sl-thumb-index{position:absolute;bottom:3px;right:5px;background:rgba(0,0,0,.62);color:#fff;border-radius:5px;font-size:10px;padding:3px}
-.sl-gallery-thumbs button.sl-video-thumb{display:grid;place-items:center;font-size:23px}
+.sl-gallery-thumbs button.sl-video-thumb{display:grid;place-items:center;padding:0;background:linear-gradient(135deg,var(--surface-3),var(--surface-2))}
+.sl-gallery-thumbs .sl-video-thumb canvas,.sl-gallery-thumbs .sl-video-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sl-gallery-thumbs .sl-thumb-play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.65);color:#fff;pointer-events:none}
+.sl-thumb-play svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.sl-gallery-thumbs .sl-video-thumb .sl-thumb-index{z-index:2}
+.sl-gallery-thumbs .sl-video-thumb.sl-img-loading::after{z-index:1}
 .sl-img-loading>img{opacity:0}.sl-img-ready>img{animation:slImgReveal .42s var(--sl-enter) both}
 @keyframes slImgReveal{from{opacity:0;filter:blur(8px);transform:scale(1.025)}to{opacity:1;filter:blur(0);transform:scale(1)}}
 .card .card-img img.sl-cover-reveal.loaded{animation:slImgReveal .48s var(--sl-enter) backwards}
@@ -19892,8 +19763,9 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
         <div class="detail-head">
           <div class="detail-hero-title" id="detailTitle">-</div>
           <p class="detail-desc" id="detailDesc" hidden></p>
-          <div class="detail-actions" id="detailHeroBtns"></div>
-          <button type="button" class="btn btn-ghost detail-gallery-btn" id="detailGalleryBtn" onclick="slGalleryOpen()" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span data-ui="slGalleryTitle">Media gallery</span><span id="slMediaCount"></span></button>
+          <div class="detail-actions" id="detailHeroBtns">
+            <button type="button" class="btn btn-secondary detail-gallery-btn" id="detailGalleryBtn" onclick="slGalleryOpen()" aria-haspopup="dialog" aria-controls="slGalleryModal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span class="detail-gallery-label" data-ui="slGalleryTitle">Media gallery</span><span id="slMediaCount"></span></button>
+          </div>
         </div>
 
         <!-- 隐藏字段，仅供 updateSubDisplay() 内部读写；可暂停订阅的「方案 · 到期」说明现在不单独展示 -->
@@ -26755,7 +26627,14 @@ __UI_SCRIPT__
                 + '</button></div>';
     }
 
+    var galleryBtn = document.getElementById('detailGalleryBtn');
+    var galleryFocused = galleryBtn && document.activeElement === galleryBtn;
     box.innerHTML = mainBtn + aboutBtn + wishBtn + pauseBtn + methodRow;
+    // 按钮在刷新授权/语言/状态时保留同一个 DOM，放在 About 之后。
+    if (galleryBtn) {
+      box.insertBefore(galleryBtn, box.querySelector('#detailWish'));
+      if (galleryFocused && !galleryBtn.hidden) galleryBtn.focus({preventScroll:true});
+    }
     initInjectMethod();        /* 每次重建这个区域都要重新接一遍点击事件 */
   }
 
@@ -29398,6 +29277,72 @@ __UI_SCRIPT__
     img.onerror=function(){finish(false);};img.src=url;if(img.complete){finish(!!img.naturalWidth);}
   }
   var SL_GALLERY_ITEMS=[],SL_GALLERY_INDEX=0,SL_GALLERY_TOKEN=0,SL_GALLERY_GAME='',SL_GALLERY_STREAM=null,SL_GALLERY_TIMEOUT=0;
+  // 缩略图只解码视频的一帧，不播放声音；最多同时加载两个视频。
+  // canvas 不导出像素，跨域原生视频也能直接显示已解码画面。
+  var SL_THUMB_QUEUE=[],SL_THUMB_ACTIVE=new Set(),SL_THUMB_EPOCH=0;
+  function slGalleryThumbsCancel(){
+    ++SL_THUMB_EPOCH;SL_THUMB_QUEUE=[];
+    SL_THUMB_ACTIVE.forEach(function(cancel){cancel();});SL_THUMB_ACTIVE.clear();
+    slEl('slGalleryThumbs').replaceChildren();
+  }
+  function slGalleryThumbsPump(){
+    while(SL_THUMB_QUEUE.length && SL_THUMB_ACTIVE.size<2){
+      slGalleryVideoFrame(SL_THUMB_QUEUE.shift(),SL_THUMB_EPOCH);
+    }
+  }
+  function slGalleryVideoFrame(job,epoch){
+    var b=job.button,url=job.url,v=document.createElement('video'),player=null,kind=streamKind(url);
+    var ended=false,timer=0,seeking=false;
+    v.muted=true;v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;
+    function cleanup(){
+      clearTimeout(timer);v.onloadeddata=v.onseeked=v.onerror=null;
+      if(player){try{if(player.destroy)player.destroy();else if(player.reset)player.reset();}catch(e){}player=null;}
+      try{v.pause();v.removeAttribute('src');v.load();}catch(e){}
+      SL_THUMB_ACTIVE.delete(cancel);
+    }
+    function cancel(){if(ended)return;ended=true;cleanup();}
+    function finish(canvas){
+      if(ended)return;ended=true;cleanup();
+      if(epoch!==SL_THUMB_EPOCH||!b.isConnected)return;
+      b.classList.remove('sl-img-loading');
+      if(canvas){b.prepend(canvas);}
+      else{
+        // 无法解码的流/视频格式：回退游戏封面，仍标明为视频。
+        var game=GAMES[SL_GALLERY_GAME]||{},fallback=game.poster||game.img;
+        if(fallback&&!isVideoUrl(fallback))slAttachImage(b,fallback);
+      }
+      slGalleryThumbsPump();
+    }
+    function draw(){
+      if(ended||v.readyState<2||!v.videoWidth||!v.videoHeight)return;
+      // 适度避开视频开头的黑屏；不支持 seek 的流直接使用首个可用帧。
+      if(!seeking && Number.isFinite(v.duration)&&v.duration>1.2&&v.currentTime<.3){
+        seeking=true;
+        try{v.currentTime=Math.min(.8,v.duration/3);if(v.seeking)return;}catch(e){}
+      }
+      if(v.seeking)return;
+      try{
+        var c=document.createElement('canvas'),scale=Math.min(1,320/Math.max(v.videoWidth,v.videoHeight));
+        c.width=Math.max(1,Math.round(v.videoWidth*scale));c.height=Math.max(1,Math.round(v.videoHeight*scale));
+        c.getContext('2d').drawImage(v,0,0,c.width,c.height);finish(c);
+      }catch(e){finish(null);}
+    }
+    SL_THUMB_ACTIVE.add(cancel);timer=setTimeout(function(){finish(null);},15000);
+    v.onloadeddata=draw;v.onseeked=draw;v.onerror=function(){finish(null);};
+    if(kind==='hls'&&!v.canPlayType('application/vnd.apple.mpegurl')){
+      loadHlsJs().then(function(H){
+        if(ended||epoch!==SL_THUMB_EPOCH)return;
+        if(!H||!H.isSupported()){finish(null);return;}
+        player=new H({maxBufferLength:4,maxMaxBufferLength:8,capLevelToPlayerSize:true});player.on(H.Events.ERROR,function(_,d){if(d&&d.fatal)finish(null);});player.loadSource(url);player.attachMedia(v);
+      }).catch(function(){finish(null);});
+    }else if(kind==='dash'){
+      loadDashJs().then(function(D){
+        if(ended||epoch!==SL_THUMB_EPOCH)return;
+        if(!D){finish(null);return;}player=D.MediaPlayer().create();player.initialize(v,url,false);
+        if(player.on && D.MediaPlayer.events)player.on(D.MediaPlayer.events.ERROR,function(){finish(null);});
+      }).catch(function(){finish(null);});
+    }else v.src=url;
+  }
   function slGalleryPrepare(g){
     if(!slEl('slGalleryModal').hidden)slGalleryClose(false);
     var items=mediaItems(g).filter(function(x){return typeof x==='string'&&x.trim();});
@@ -29415,12 +29360,17 @@ __UI_SCRIPT__
     if(!CURRENT_GAME)return;slGalleryPrepare(CURRENT_GAME);if(!SL_GALLERY_ITEMS.length)return;
     if(DETAIL_BG)carStop(DETAIL_BG);
     slEl('slGalleryGame').textContent=(GAMES[CURRENT_GAME]||{}).title||CURRENT_GAME;
-    var thumbs=slEl('slGalleryThumbs');thumbs.replaceChildren();
+    slGalleryThumbsCancel();var thumbs=slEl('slGalleryThumbs');
     SL_GALLERY_ITEMS.forEach(function(url,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',uiT(isVideoUrl(url)?'slVideo':'nextImage')+' '+(i+1));
-      if(isVideoUrl(url)){b.classList.add('sl-video-thumb');b.textContent='▶';}else{slAttachImage(b,url);}
+      if(isVideoUrl(url)){
+        b.classList.add('sl-video-thumb','sl-img-loading');
+        var play=document.createElement('span');play.className='sl-thumb-play';play.setAttribute('aria-hidden','true');
+        play.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>';b.appendChild(play);
+        SL_THUMB_QUEUE.push({button:b,url:url});
+      }else{slAttachImage(b,url);}
       var n=document.createElement('span');n.className='sl-thumb-index';n.textContent=i+1;b.appendChild(n);b.onclick=function(){slGalleryShow(i);};thumbs.appendChild(b);
     });
-    slOpenPanel('slGalleryModal');slGalleryShow(0);
+    slOpenPanel('slGalleryModal');slGalleryShow(0);slGalleryThumbsPump();
   }
   function slGalleryShow(i){
     if(!SL_GALLERY_ITEMS.length||slEl('slGalleryModal').hidden)return;
@@ -29452,7 +29402,7 @@ __UI_SCRIPT__
   }
   function slGalleryClose(resume){
     var m=slEl('slGalleryModal');if(!m||m.hidden)return;
-    slGalleryCleanup();slClosePanel('slGalleryModal');
+    slGalleryCleanup();slGalleryThumbsCancel();slClosePanel('slGalleryModal');
     if(resume!==false&&CURRENT_GAME===SL_GALLERY_GAME&&DETAIL_BG)carStart(DETAIL_BG,CURRENT_GAME,mediaItems(CURRENT_GAME));
   }
 
@@ -30899,7 +30849,7 @@ __UI_SCRIPT__
       getAppInfo:function(){return {name:'STARLINE',apiVersion:'2.5.0',pluginId:rec.id,pluginName:rec.name,pluginVersion:rec.version||'1.0.0',language:api.getLanguage(),theme:api.getTheme()};},
       getHostInfo:function(){return {platform:/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'mobile':'desktop',isMobile:/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),safeArea:{top:0,right:0,bottom:0,left:0},dpr:window.devicePixelRatio||1,hostVersion:window.STARLINE_HOST_VERSION||'unknown',apiVersion:'2.5.0',features:{pluginsFolder:HOST_MODE,uiApi:true,studio:!!window.SLStudio,request:typeof window.starlineHostRequest==='function',asyncDialogs:true,pluginCommands:typeof window.starlineRegisterCommand==='function',safeArea:false}};},
       getTheme:function(){return document.documentElement.getAttribute('data-theme')||'system';},
-      setTheme:function(theme){requirePermission('theme');if(typeof uiFestival==='function'&&uiFestival())return false;var v=String(theme||'');if(!/^(light|dark|system)$/.test(v))return false;if(typeof window.uiApplyTheme==='function')window.uiApplyTheme(v,true);else document.documentElement.setAttribute('data-theme',v==='system'?'dark':v);window.dispatchEvent(new CustomEvent('starline:themechange',{detail:{theme:v,pluginId:rec.id}}));return true;},
+      setTheme:function(theme){requirePermission('theme');var v=String(theme||'');if(!/^(light|dark|system)$/.test(v))return false;if(typeof window.uiApplyTheme==='function')window.uiApplyTheme(v,true);else document.documentElement.setAttribute('data-theme',v==='system'?'dark':v);window.dispatchEvent(new CustomEvent('starline:themechange',{detail:{theme:v,pluginId:rec.id}}));return true;},
       getThemeTokens:function(){var s=getComputedStyle(document.documentElement);var tokens={bg:s.getPropertyValue('--surface').trim()||'#111',fg:s.getPropertyValue('--text').trim()||'#fff',border:s.getPropertyValue('--border-2').trim()||'#333',primary:s.getPropertyValue('--primary').trim()||'#6d8cff',radius:s.getPropertyValue('--radius').trim()||'12px',fontFamily:s.getPropertyValue('--font').trim()||'sans-serif'};Object.keys(tokens).forEach(function(k){document.documentElement.style.setProperty('--starline-'+k.replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();}),tokens[k]);});return tokens;},
       getLanguage:function(){return document.documentElement.getAttribute('lang')||'en';},
       setLanguage:function(code){requirePermission('language');code=String(code||'');if(typeof window.uiSetLang==='function'){window.uiSetLang(code,true);return true;}if(typeof window.setLang==='function'){window.setLang(code);if(typeof window.uiSend==='function')window.uiSend('UI_LANG:'+code);return true;}return false;},
@@ -31082,7 +31032,6 @@ __UI_SCRIPT__
         getThemeColorKeys:function(){try{var p=uiPresetList('dark')[0],k=[];for(var x in p){if(x!=='id'&&x!=='name')k.push(x);}return k;}catch(e){return [];}},
         applyTheme:function(spec){
           need('appearance');spec=spec||{};
-          if(typeof uiFestival==='function'&&uiFestival())return null;   /* 节日期间主题被强制锁定 */
           if(typeof uiNormalizeCustom!=='function'||typeof uiSpecTokens!=='function'||typeof uiThemeRule!=='function'||typeof uiThemeNode!=='function')throw err('Unsupported','Theme engine is not available in this UI build');
           var base=spec.base==='light'?'light':'dark',list=uiPresetList(base);
           var norm=uiNormalizeCustom({name:'plugin:'+rec.id,base:base,preset:list[0].id,colors:spec.colors||null,
