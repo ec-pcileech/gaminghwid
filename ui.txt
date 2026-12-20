@@ -1,5 +1,5 @@
 #STARLINE-UI 1
-#VERSION 2026-12-19
+#VERSION 2026-12-20
 #===THEME_CSS
 
 :root{
@@ -26421,8 +26421,35 @@ __UI_SCRIPT__
       })(cards[i]);
     }
   }
+  /* ── 渐进渲染（商店游戏很多时不卡）──────────────────────────────────────
+     过滤 / 搜索 / 排序仍然在全部游戏上做，但 DOM 里一次只放 GRID_SHOW 张卡片（先 60 张）；
+     往下滚，快到最后几张时再追加 GRID_PAGE 张。筛选条件一变就回到第一页。
+     观察的是倒数第 12 张卡片本身（不额外往 grid 里塞哨兵元素，不影响列表模式的 flex 布局和 slGridReconcile）。 */
+  var GRID_PAGE = 60, GRID_SHOW = 60, GRID_SIG = '', GRID_IO = null;
+  function gridMoreSync(grid, hasMore){
+    if (GRID_IO) { try { GRID_IO.disconnect(); } catch (e) {} GRID_IO = null; }
+    if (!hasMore || !grid) return;
+    var cards = grid.querySelectorAll('.card[data-game]');
+    if (!cards.length) return;
+    if (!('IntersectionObserver' in window)) { GRID_SHOW = 1e9; renderGrid(); return; }   /* 老内核没有 IO：退回一次性全画 */
+    var mark = cards[Math.max(0, cards.length - 12)];
+    GRID_IO = new IntersectionObserver(function(es){
+      for (var i = 0; i < es.length; i++) {
+        if (es[i].isIntersecting) {
+          try { GRID_IO.disconnect(); } catch (e) {}
+          GRID_IO = null;
+          GRID_SHOW += GRID_PAGE;
+          renderGrid();
+          return;
+        }
+      }
+    }, { rootMargin: '600px 0px' });
+    GRID_IO.observe(mark);
+  }
+
   function renderGrid(){
     storeLayoutMotionCancel();
+    if (GRID_IO) { try { GRID_IO.disconnect(); } catch (e) {} GRID_IO = null; }
     if (GRID_DEFER) { clearTimeout(GRID_DEFER); GRID_DEFER = 0; }   /* 已经在渲染了：取消还没执行的延迟渲染 */
     var grid = document.getElementById('grid');
     grid.className = 'grid' + (LAYOUT === 'list' ? ' list' : '');
@@ -26477,6 +26504,12 @@ __UI_SCRIPT__
       return;
     }
 
+
+    /* 渐进渲染：条件变了回第一页；只把前 GRID_SHOW 张交给下面去拼 HTML */
+    var gsig = [FILTER, GENRE, SEARCH, STORE_SORT].join('|');
+    if (gsig !== GRID_SIG) { GRID_SIG = gsig; GRID_SHOW = GRID_PAGE; }
+    var gridHasMore = list.length > GRID_SHOW;
+    if (gridHasMore) list = list.slice(0, GRID_SHOW);
 
     var html = '';
     list.forEach(function(g){
@@ -26569,6 +26602,7 @@ __UI_SCRIPT__
     try { if (window.CardFx) window.CardFx.sync(grid); else if (window.DitherVeilCards) window.DitherVeilCards.sync(grid); } catch (e) {}
     /* 列表专用的常驻详情区与布局同步；保留仍在列表中的最后悬停游戏。 */
     storeSyncGridPane(grid);
+    gridMoreSync(grid, gridHasMore);
   }
 
 
@@ -26803,7 +26837,7 @@ __UI_SCRIPT__
     }
     if (!picker) return;
     if (!QUICK_PICKER_OPEN) { picker.hidden = true; picker.innerHTML = ''; return; }
-    var avail = ORDER.filter(function(g){ return QUICK.indexOf(g) < 0; });
+    var avail = ORDER.filter(function(g){ return QUICK.indexOf(g) < 0; }).slice(0, 150);   /* 游戏上千时选择器不一次画全 */
     var ph = '<div class="qp-head">' + uiEsc(uiT('quickPick')) + '</div>';
     if (!avail.length) ph += '<div class="qp-empty">' + uiEsc(uiT('quickAllAdded')) + '</div>';
     avail.forEach(function(g){
