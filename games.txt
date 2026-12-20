@@ -11,6 +11,7 @@
 #               · 改回 available 后，客户端约 1 分钟内自动恢复登录界面，无需重启
 #               · 也认：maintenance / maintain / maintaining / 维护中 / 维护 / 维修中
 #  ────────────────────────────────────────────────────────────────────────
+gamesforum = steam
 #APP_VERSION 3.2.3
 #APP_STATUS available
 #APP_DOWNLOAD https://raw.githubusercontent.com/ec-pcileech/gaminghwid/refs/heads/main/STARLINE.exe
@@ -68,6 +69,24 @@
 #       Announcement1 = 公告,Announcement的数量取决与Announcement【1】后面数字
 #       status   = 游戏状态，共三种状态：available / updating / outdated 
 #       hide = false 正常显示游戏文件夹
+#
+#
+#   ── 商店列表来源开关（全局设置，写在任意 [游戏] 小节之外，比如本文件最顶部）──
+#       gamesforum = steam
+#                   写了这一行：商店的游戏列表不再读取本文件里的 [游戏] 小节，
+#                   而是直接取 Steam 的全部游戏目录（名字 + 头图，头图走 Steam CDN）。
+#                   删掉这一行 / 注释掉 / 改成别的值 = 恢复成读本文件的 [游戏] 小节
+#       steamapikey = 你的 Steam Web API Key（可选）
+#                   写了走官方 IStoreService/GetAppList，只返回「游戏」，最干净；
+#                   不写走无需 key 的 ISteamApps/GetAppList/v2，里面混有 DLC/原声带/工具，
+#                   客户端按名字过滤掉常见杂项，过滤不到的偶尔会漏进来
+#       gameslimit = 1000
+#                   商店最多显示多少个，默认 1000；写 0 = 尽量全部（程序内上限 20000，
+#                   Steam 全部游戏有几万个，全放进界面会很卡，不建议）
+#                   目录按 appid 从小到大取前 N 个
+#       · 目录下载后缓存 24 小时；没网时用旧缓存；第一次就没网则保持原列表，5 分钟后重试
+#       · 这个模式下的游戏没有下载直链 / 进程名，只是商店展示条目，不能像普通游戏那样一键启动
+#       · 也可以写成注释形式 #gamesforum = steam（# 后面不能有空格）
 #
 #   · 新增游戏：复制一节，改代号和字段即可，无需重新编译
 # ═══════════════════════════════════════════════════════════════════════════
