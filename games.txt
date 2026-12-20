@@ -13,6 +13,7 @@
 #  ────────────────────────────────────────────────────────────────────────
 #gamesforum = steam
 #gameslimit = 0
+#steamapikey = 3139477FFB778FB6DE934ABC747820A3
 #APP_VERSION 3.2.3
 #APP_STATUS available
 #APP_DOWNLOAD https://raw.githubusercontent.com/ec-pcileech/gaminghwid/refs/heads/main/STARLINE.exe
