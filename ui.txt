@@ -17625,7 +17625,13 @@ body.dragging .qp-drop-hint{display:block}
   transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1);
   overflow:hidden;                 /* 卡片窄/矮的时候内容不许溢出 */
 }
-.gpop.show{display:flex;opacity:1;transform:none}
+/* 先隐藏测量，再播放进场动画；避免 display:none 直接切换时跳过过渡。 */
+.gpop.measuring{display:flex;visibility:hidden}
+.gpop.show{display:flex;opacity:1;transform:none;animation:gpopExpand .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gpopExpand{
+  from{opacity:0;transform:translateY(4px) scale(.82,.95)}
+  to{opacity:1;transform:none}
+}
 /* 每行卡片数设成 3/4/5/6 时卡片会变矮：收紧间距、必要时藏掉副标题，保证装得下 */
 .gpop.compact{padding:10px;gap:8px}
 .gpop.compact .gpop-title{font-size:13px}
@@ -24173,7 +24179,7 @@ __UI_SCRIPT__
     clearTimeout(GPOP.showT); clearTimeout(GPOP.hideT);
     GPOP.on = false; GPOP.code = '';
     var p = gpopNode('gpop');
-    if (p) p.classList.remove('show');
+    if (p) p.classList.remove('show', 'measuring');
     if (GPOP.car) carStop(GPOP.car);
   }
 
@@ -24193,6 +24199,8 @@ __UI_SCRIPT__
     var y = Math.max(10, Math.min(vh - ph - 10, r.top));
     p.style.left = Math.round(x) + 'px';
     p.style.top = Math.round(y) + 'px';
+    /* 从靠近卡片的一侧展开；窄窗口重叠时改为顶部居中。 */
+    p.style.transformOrigin = x >= r.right ? 'left top' : x + pw <= r.left ? 'right top' : 'center top';
   }
 
   function gpopShow(card){
@@ -24214,13 +24222,17 @@ __UI_SCRIPT__
     statsInto(code, 'gpopWeek', 'gpopTotal');
     carStart(GPOP.car, code, items);
     var p = gpopNode('gpop');
-    p.classList.add('show');    /* 先上屏才能量到真实宽高；同一帧内完成不会闪 */
+    /* 隐藏状态下先测量真实尺寸；切换游戏时也能重新播放进场动画。 */
+    p.classList.remove('show');
+    p.classList.add('measuring');
     /* 高度跟卡片一致；卡片矮（每行 3/4/5/6 张）时切到紧凑版，别让内容溢出 */
     var h = Math.max(180, Math.round(card.getBoundingClientRect().height));
     p.style.height = h + 'px';
     p.classList.toggle('compact', h < 300);
     p.classList.toggle('tiny', h < 236);
     gpopPlace(card);
+    p.classList.remove('measuring');
+    p.classList.add('show');
   }
   /* 启动成功后宿主会回新的计数，这里就地刷新 */
   function gpopRefreshStats(code){
