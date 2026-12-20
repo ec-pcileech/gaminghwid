@@ -24171,12 +24171,13 @@ __UI_SCRIPT__
   }
 
   /* ── 网格模式：悬停卡片浮出的预览 ─────────────────────────────────────── */
-  var GPOP = { code:'', showT:0, hideT:0, on:false, car:null };
+  var GPOP = { code:'', showT:0, hideT:0, on:false, car:null, animToken:0 };
 
   function gpopNode(id){ return document.getElementById(id); }
 
   function gpopHide(){
     clearTimeout(GPOP.showT); clearTimeout(GPOP.hideT);
+    GPOP.animToken++; /* 取消尚未执行的进场帧，避免鼠标移开后浮层又突然出现 */
     GPOP.on = false; GPOP.code = '';
     var p = gpopNode('gpop');
     if (p) p.classList.remove('show', 'measuring');
@@ -24222,7 +24223,12 @@ __UI_SCRIPT__
     statsInto(code, 'gpopWeek', 'gpopTotal');
     carStart(GPOP.car, code, items);
     var p = gpopNode('gpop');
-    /* 隐藏状态下先测量真实尺寸；切换游戏时也能重新播放进场动画。 */
+    /*
+       先以不可见但可布局的状态测量浮层，再强制浏览器提交这一帧布局，
+       下一帧才切换到 show。原先在同一帧内连续切换 measuring/show，
+       浏览器会合并样式更新，导致动画被跳过、详情像一帧瞬间出现。
+    */
+    var token = ++GPOP.animToken;
     p.classList.remove('show');
     p.classList.add('measuring');
     /* 高度跟卡片一致；卡片矮（每行 3/4/5/6 张）时切到紧凑版，别让内容溢出 */
@@ -24231,8 +24237,13 @@ __UI_SCRIPT__
     p.classList.toggle('compact', h < 300);
     p.classList.toggle('tiny', h < 236);
     gpopPlace(card);
-    p.classList.remove('measuring');
-    p.classList.add('show');
+    /* 强制建立起始帧：display:flex + visibility:hidden + 初始 transform/opacity */
+    void p.offsetWidth;
+    requestAnimationFrame(function(){
+      if (token !== GPOP.animToken || !GPOP.on || GPOP.code !== code) return;
+      p.classList.remove('measuring');
+      p.classList.add('show');
+    });
   }
   /* 启动成功后宿主会回新的计数，这里就地刷新 */
   function gpopRefreshStats(code){
