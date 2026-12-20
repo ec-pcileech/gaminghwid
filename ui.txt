@@ -556,21 +556,86 @@ html[data-layout="rail-r"] #uiThemeList,html[data-layout="rail-r"] #uiPresetRow{
 .hero::before{
   content:'';position:absolute;inset:0;z-index:2;pointer-events:none;display:var(--hero-deco);
 }
-/* 万圣节：紫橙氛围角饰 */
-.hero[data-deco="halloween"]::before,
-.hero[data-deco="pumpkin"]::before,
+/* 节日 Banner 光晕：与下面的真实几何装饰层配合，不使用表情字符。 */
+.hero:not([data-fest])[data-deco="halloween"]::before,
+.hero:not([data-fest])[data-deco="pumpkin"]::before,
 #hero[data-fest="halloween"]::before{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='19' text-anchor='middle'%3E%F0%9F%8E%83%3C/text%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='19' text-anchor='middle'%3E%F0%9F%91%BB%3C/text%3E%3C/svg%3E"),radial-gradient(360px 220px at 0% 0%,rgba(168,85,247,.40),transparent 62%),radial-gradient(340px 220px at 100% 0%,rgba(249,115,22,.34),transparent 62%);
-  background-repeat:no-repeat;background-position:14px 12px,calc(100% - 14px) 12px,0 0,100% 0;
-  background-size:44px 44px,44px 44px,auto,auto;
+  display:block;
+  background:radial-gradient(340px 220px at 0% 0%,rgba(126,34,206,.32),transparent 68%),
+    radial-gradient(320px 200px at 100% 0%,rgba(249,115,22,.22),transparent 70%);
 }
-/* 圣诞节：松枝内描边 + 雪花 */
-.hero[data-deco="christmas"]::before,
-.hero[data-deco="snow"]::before,
+.hero:not([data-fest])[data-deco="christmas"]::before,
+.hero:not([data-fest])[data-deco="snow"]::before,
 #hero[data-fest="christmas"]::before{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='18' text-anchor='middle'%3E%E2%9D%84%3C/text%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='18' text-anchor='middle'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='19' font-size='18' text-anchor='middle'%3E%E2%9D%84%3C/text%3E%3C/svg%3E"),radial-gradient(300px 160px at 0% 0%,rgba(74,222,128,.30),transparent 60%),radial-gradient(300px 160px at 100% 0%,rgba(225,29,72,.30),transparent 60%),radial-gradient(220px 130px at 50% 0%,rgba(255,255,255,.16),transparent 70%);
-  background-repeat:no-repeat;background-position:18px 14px,50% 10px,calc(100% - 18px) 14px,0 0,100% 0,0 0;
-  background-size:36px 36px,36px 36px,36px 36px,auto,auto,auto;
+  display:block;
+  background:radial-gradient(320px 180px at 0% 0%,rgba(74,222,128,.23),transparent 66%),
+    radial-gradient(320px 180px at 100% 0%,rgba(225,29,72,.22),transparent 66%),
+    linear-gradient(180deg,rgba(189,224,243,.20),transparent 22%);
+}
+/* 装饰层固定于 Banner 本身而非轮播图，不拦截任何鼠标或触摸事件。 */
+.hero-holiday-art,.hero-holiday-art *{position:absolute;pointer-events:none;user-select:none}
+.hero-holiday-art{display:none;inset:0;z-index:2;overflow:hidden;border-radius:inherit}
+.hero-holiday-art .hero-fest-snow,.hero-holiday-art .hero-fest-halloween{display:none;inset:0}
+#hero[data-fest] .hero-holiday-art,
+.hero:not([data-fest]):is([data-deco="christmas"],[data-deco="snow"],[data-deco="halloween"],[data-deco="pumpkin"]) .hero-holiday-art{display:block}
+/* 圣诞：连续的立体积雪覆盖顶部；错位的椭圆叠合形成自然垂落的雪缘。 */
+#hero[data-fest="christmas"] .hero-fest-snow,
+.hero:not([data-fest]):is([data-deco="christmas"],[data-deco="snow"]) .hero-fest-snow{display:block}
+.hero-snow-cap{
+  left:0;right:0;top:0;height:39px;
+  filter:drop-shadow(0 4px 3px rgba(7,32,49,.24));
+}
+.hero-snow-cap::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,#fff 0%,#f9fdff 30%,#e9f5fb 58%,#c9e1ef 95%);
+  --snow-silhouette:
+    linear-gradient(#000 0 0) 0 0 / 100% 13px no-repeat,
+    radial-gradient(ellipse 45px 20px at 45px 0,#000 97%,transparent 100%) 0 10px / 88px 25px repeat-x,
+    radial-gradient(ellipse 67px 33px at 67px 0,#000 97%,transparent 100%) 24px 0 / 132px 36px repeat-x,
+    radial-gradient(ellipse 38px 24px at 38px 0,#000 97%,transparent 100%) -15px 6px / 75px 28px repeat-x;
+  -webkit-mask:var(--snow-silhouette);mask:var(--snow-silhouette);
+}
+.hero-snow-dust{
+  left:0;right:0;top:28px;height:90px;opacity:.65;
+  background-image:radial-gradient(circle at 11px 12px,rgba(255,255,255,.95) 0 1.4px,transparent 2.2px),
+    radial-gradient(circle at 31px 29px,rgba(222,242,255,.9) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 64px 19px,rgba(255,255,255,.72) 0 1.8px,transparent 2.5px);
+  background-size:91px 53px,71px 47px,143px 73px;
+  -webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);
+}
+/* 万圣：用渐变绘制角落蛛网、月面和剪影，替代 emoji。 */
+#hero[data-fest="halloween"] .hero-fest-halloween,
+.hero:not([data-fest]):is([data-deco="halloween"],[data-deco="pumpkin"]) .hero-fest-halloween{display:block}
+.hero-fest-web{
+  top:0;left:0;width:clamp(84px,13vw,152px);aspect-ratio:1;
+  background:repeating-radial-gradient(circle at 0 0,transparent 0 15px,rgba(218,190,255,.54) 15.5px 16.5px,transparent 17px 19px),
+    repeating-conic-gradient(from 0deg at 0 0,rgba(233,213,255,.58) 0deg .8deg,transparent 1.1deg 22.5deg);
+  -webkit-mask-image:radial-gradient(circle at 0 0,#000 0 62%,transparent 95%);
+  mask-image:radial-gradient(circle at 0 0,#000 0 62%,transparent 95%);
+  opacity:.78;
+}
+.hero-fest-web.right{left:auto;right:0;transform:scaleX(-1);width:clamp(65px,9vw,108px);opacity:.54}
+.hero-fest-moon{
+  right:clamp(32px,5vw,64px);top:18px;width:clamp(42px,6.7vw,76px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 29% 30%,rgba(150,65,18,.19) 0 12%,transparent 13%),
+    radial-gradient(circle at 68% 67%,rgba(143,61,23,.18) 0 16%,transparent 17%),
+    radial-gradient(circle at 47% 73%,rgba(145,61,23,.12) 0 6%,transparent 7%),
+    radial-gradient(circle at 35% 28%,#ffe6a9 2%,#ffc16c 52%,#ec8b35 94%);
+  box-shadow:0 0 0 1px rgba(255,207,130,.3),0 0 28px rgba(249,115,22,.38),inset -4px -3px 9px rgba(162,62,13,.22);
+}
+.hero-fest-bat{
+  width:clamp(34px,6vw,68px);height:clamp(16px,3.1vw,33px);
+  background:linear-gradient(180deg,#3d254a,#120c21);
+  clip-path:polygon(0 24%,12% 5%,29% 24%,39% 38%,43% 13%,50% 27%,57% 13%,61% 38%,71% 24%,88% 5%,100% 24%,96% 66%,83% 53%,73% 65%,62% 58%,50% 94%,38% 58%,27% 65%,17% 53%,4% 66%);
+  right:clamp(48px,7vw,91px);top:34px;transform:rotate(-12deg);
+}
+.hero-fest-bat.small{
+  right:clamp(100px,14vw,158px);top:18px;width:clamp(24px,3.8vw,44px);height:clamp(12px,2vw,23px);
+  opacity:.9;transform:rotate(13deg);
+}
+.hero-fest-bat.left{
+  right:auto;left:clamp(74px,13vw,146px);top:63px;width:clamp(26px,4vw,46px);height:clamp(13px,2vw,23px);
+  opacity:.78;transform:rotate(-18deg);
 }
 /* 春季：樱花瓣 */
 .hero[data-deco="spring"]::before{
@@ -2796,8 +2861,8 @@ var UI_CHANGELOG = [
     en:[
       'Refined review reactions into compact icon-only buttons and restyled the review sort menu to match the active theme.',
       'Review pagination continues to append only new cards, using animated skeletons without rebuilding existing reviews.',
-      'Moved the game detail Media gallery entry into the action row and added actual video-frame thumbnails. The gallery navigation stays unchanged.',
-      'Halloween and Christmas event styling now affects only the store Banner; existing themes and game card layouts are retained.',
+      'Moved the game detail Media gallery entry into the action row, added video-frame thumbnails and enabled horizontal mouse-drag scrolling without accidental selection.',
+      'Halloween and Christmas event styling affects only the store Banner, with CSS spiderwebs, a moon and bat silhouettes for Halloween, and a sculpted snow cap for Christmas. No emoji decorations are used in these banners.',
       'Removed the global notification center and quick-launch panel as requested.',
       'Returning from a game detail page no longer animates or shifts the store page underneath it.',
       'Navigation layout preferences remain available only in Profile.'
@@ -2805,8 +2870,8 @@ var UI_CHANGELOG = [
     zh:[
       '评论互动改为紧凑的纯图标按钮，并将评论排序下拉菜单调整为与当前主题一致的样式。',
       '评论增量加载继续只在末尾追加新卡片骨架，不重建已有评论。',
-      '将游戏详情页的游戏媒体画廊入口移入操作按钮行，并为视频增加画面缩略图，弹窗导航保持不变。',
-      '万圣节及圣诞节活动样式仅作用于商店 Banner，保留用户主题及游戏卡片原有布局。',
+      '将游戏详情页的游戏媒体画廊入口移入操作按钮行，为视频增加画面缩略图，并支持鼠标按住拖动缩略图栏，拖动时不会误选媒体。',
+      '万圣节及圣诞节活动样式仅作用于商店 Banner：万圣节采用蛛网、月亮与蝙蝠剪影，圣诞节采用顶部立体覆雪，节日横幅不再使用表情字符作为装饰。',
       '按要求移除全局通知中心和快捷启动面板。',
       '修复从游戏详情页返回时商店页面跟随缓动、缩放的问题。',
       '导航布局设置仍仅保留于个人资料页面。'
@@ -19127,7 +19192,10 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
 .sl-gallery-nav-btn:active{transform:scale(.94)}
 .sl-gallery-nav-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sl-gallery-counter{min-width:66px;padding:0 8px;text-align:center;color:var(--text);font:600 12px/1.2 var(--font-mono,monospace);font-variant-numeric:tabular-nums}
-.sl-gallery-thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 1px;min-height:74px}
+.sl-gallery-thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 1px;min-height:74px;overscroll-behavior-x:contain;scroll-behavior:auto;user-select:none;-webkit-user-select:none}
+.sl-gallery-thumbs.sl-thumbs-overflow,.sl-gallery-thumbs.sl-thumbs-overflow button{cursor:grab}
+.sl-gallery-thumbs.sl-thumbs-dragging,.sl-gallery-thumbs.sl-thumbs-dragging *{cursor:grabbing!important;user-select:none}
+.sl-gallery-thumbs img,.sl-gallery-thumbs canvas{-webkit-user-drag:none;user-select:none}
 .sl-gallery-thumbs button{position:relative;width:106px;height:66px;min-width:106px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);overflow:hidden;color:var(--text);cursor:pointer}
 .sl-gallery-thumbs button.on{border:2px solid var(--accent)}.sl-gallery-thumbs img{width:100%;height:100%;object-fit:cover}
 .sl-gallery-thumbs button .sl-thumb-index{position:absolute;bottom:3px;right:5px;background:rgba(0,0,0,.62);color:#fff;border-radius:5px;font-size:10px;padding:3px}
@@ -19370,6 +19438,14 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
         <div class="hero-carousel" id="heroCarousel">
           <div class="hero-panel" id="heroPanelA" data-hero-h="A"></div>
           <div class="hero-panel" id="heroPanelB" data-hero-h="B"></div>
+        </div>
+        <div class="hero-holiday-art" aria-hidden="true">
+          <div class="hero-fest-snow"><span class="hero-snow-dust"></span><span class="hero-snow-cap"></span></div>
+          <div class="hero-fest-halloween">
+            <span class="hero-fest-web"></span><span class="hero-fest-web right"></span>
+            <span class="hero-fest-moon"></span><span class="hero-fest-bat"></span>
+            <span class="hero-fest-bat small"></span><span class="hero-fest-bat left"></span>
+          </div>
         </div>
         <button class="hero-ctrl prev" data-nodrag onclick="heroPrev(event)" title="Previous game" data-ui-title="prevGame">
           <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
@@ -29276,6 +29352,73 @@ __UI_SCRIPT__
     img.onload=function(){if(img.decode)img.decode().catch(function(){}).then(function(){finish(true);});else finish(true);};
     img.onerror=function(){finish(false);};img.src=url;if(img.complete){finish(!!img.naturalWidth);}
   }
+  // 鼠标左键拖动横向缩略图栏；只有超过水平阈值才进入拖动，
+  // 轻点依然触发原按钮，拖动松手不会选中图片/视频。触摸维持原生滚动。
+  var SL_THUMB_DRAG=null,SL_THUMB_BLOCK_CLICK=false;
+  function slGalleryThumbsUpdateOverflow(){
+    var rail=slEl('slGalleryThumbs');
+    rail.classList.toggle('sl-thumbs-overflow',rail.clientWidth>0&&rail.scrollWidth-rail.clientWidth>1);
+  }
+  function slGalleryThumbDragStop(blockClick){
+    var drag=SL_THUMB_DRAG;SL_THUMB_DRAG=null;
+    if(!drag)return;
+    if(blockClick&&drag.moved)SL_THUMB_BLOCK_CLICK=true;
+    var rail=drag.rail;
+    rail.classList.remove('sl-thumbs-dragging');
+    try{if(rail.hasPointerCapture(drag.id))rail.releasePointerCapture(drag.id);}catch(e){}
+  }
+  function slGalleryThumbDragReset(){
+    slGalleryThumbDragStop(false);SL_THUMB_BLOCK_CLICK=false;
+    var rail=slEl('slGalleryThumbs');rail.scrollLeft=0;
+    rail.classList.remove('sl-thumbs-overflow','sl-thumbs-dragging');
+  }
+  function slGalleryBindThumbDrag(){
+    var rail=slEl('slGalleryThumbs');
+    rail.addEventListener('pointerdown',function(e){
+      if(SL_THUMB_DRAG)return;
+      SL_THUMB_BLOCK_CLICK=false;
+      if(e.pointerType!=='mouse'||e.button!==0||e.isPrimary===false)return;
+      if(rail.scrollWidth-rail.clientWidth<=1)return;
+      // 不抢占原生横向滚动条的拖动。
+      var bounds=rail.getBoundingClientRect();
+      if(e.clientY>=bounds.top+rail.clientTop+rail.clientHeight)return;
+      SL_THUMB_DRAG={rail:rail,id:e.pointerId,x:e.clientX,start:rail.scrollLeft,moved:false};
+    });
+    window.addEventListener('pointermove',function(e){
+      var drag=SL_THUMB_DRAG;
+      if(!drag||e.pointerId!==drag.id)return;
+      if(!(e.buttons&1)){slGalleryThumbDragStop(true);return;}
+      var dx=e.clientX-drag.x;
+      if(!drag.moved){
+        if(Math.abs(dx)<6)return;
+        drag.moved=true;
+        rail.classList.add('sl-thumbs-dragging');
+        // 阈值后再捕获：普通点击保留 button 的焦点及 click。
+        try{rail.setPointerCapture(e.pointerId);}catch(err){}
+      }
+      if(e.cancelable)e.preventDefault();
+      rail.scrollLeft=drag.start-dx;
+    },{capture:true,passive:false});
+    window.addEventListener('pointerup',function(e){
+      if(SL_THUMB_DRAG&&e.pointerId===SL_THUMB_DRAG.id)slGalleryThumbDragStop(true);
+    },true);
+    window.addEventListener('pointercancel',function(e){
+      if(SL_THUMB_DRAG&&e.pointerId===SL_THUMB_DRAG.id)slGalleryThumbDragStop(true);
+    },true);
+    rail.addEventListener('lostpointercapture',function(e){
+      if(SL_THUMB_DRAG&&e.pointerId===SL_THUMB_DRAG.id)slGalleryThumbDragStop(true);
+    });
+    window.addEventListener('blur',function(){slGalleryThumbDragStop(true);});
+    rail.addEventListener('dragstart',function(e){e.preventDefault();});
+    rail.addEventListener('click',function(e){
+      if(!SL_THUMB_BLOCK_CLICK||e.detail===0)return;
+      SL_THUMB_BLOCK_CLICK=false;e.preventDefault();e.stopImmediatePropagation();
+    },true);
+    if(typeof ResizeObserver!=='undefined'){
+      var watcher=new ResizeObserver(slGalleryThumbsUpdateOverflow);watcher.observe(rail);
+    }
+    window.addEventListener('resize',slGalleryThumbsUpdateOverflow);
+  }
   var SL_GALLERY_ITEMS=[],SL_GALLERY_INDEX=0,SL_GALLERY_TOKEN=0,SL_GALLERY_GAME='',SL_GALLERY_STREAM=null,SL_GALLERY_TIMEOUT=0;
   // 缩略图只解码视频的一帧，不播放声音；最多同时加载两个视频。
   // canvas 不导出像素，跨域原生视频也能直接显示已解码画面。
@@ -29283,7 +29426,7 @@ __UI_SCRIPT__
   function slGalleryThumbsCancel(){
     ++SL_THUMB_EPOCH;SL_THUMB_QUEUE=[];
     SL_THUMB_ACTIVE.forEach(function(cancel){cancel();});SL_THUMB_ACTIVE.clear();
-    slEl('slGalleryThumbs').replaceChildren();
+    slGalleryThumbDragReset();slEl('slGalleryThumbs').replaceChildren();
   }
   function slGalleryThumbsPump(){
     while(SL_THUMB_QUEUE.length && SL_THUMB_ACTIVE.size<2){
@@ -29370,7 +29513,7 @@ __UI_SCRIPT__
       }else{slAttachImage(b,url);}
       var n=document.createElement('span');n.className='sl-thumb-index';n.textContent=i+1;b.appendChild(n);b.onclick=function(){slGalleryShow(i);};thumbs.appendChild(b);
     });
-    slOpenPanel('slGalleryModal');slGalleryShow(0);slGalleryThumbsPump();
+    slOpenPanel('slGalleryModal');slGalleryThumbsUpdateOverflow();slGalleryShow(0);slGalleryThumbsPump();
   }
   function slGalleryShow(i){
     if(!SL_GALLERY_ITEMS.length||slEl('slGalleryModal').hidden)return;
@@ -29407,6 +29550,7 @@ __UI_SCRIPT__
   }
 
   /* Only the media gallery remains in this shared panel layer. */
+  slGalleryBindThumbDrag();
   slEl('slGalleryModal').addEventListener('pointerdown',function(e){if(e.target===this)slGalleryClose();});
   document.addEventListener('keydown',function(e){
     if(slEl('slGalleryModal').hidden)return;
