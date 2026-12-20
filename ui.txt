@@ -26447,6 +26447,68 @@ __UI_SCRIPT__
     GRID_IO.observe(mark);
   }
 
+  /* ── Steam 目录模式：按需向宿主要单个游戏的详情（开发商 / 发行商 / 类型 / 简介 / 图片视频）──
+     点开详情页的游戏立刻要；当前渲染出来的卡片隔 250ms 合并上报一次，宿主空闲时慢慢补 */
+  var STEAM_WANT_T = 0, STEAM_GEN_T = 0;
+  function steamDetailAsk(g){
+    var m = GAMES[g];
+    if (!m || m.sdone || String(g).indexOf('STEAM_') !== 0) return;
+    wv('STEAM_DETAIL:' + g);
+  }
+  function steamWantVisible(codes){
+    clearTimeout(STEAM_WANT_T);
+    var want = [];
+    for (var i = 0; i < codes.length && want.length < 60; i++) {
+      var g = codes[i], m = GAMES[g];
+      if (m && !m.sdone && String(g).indexOf('STEAM_') === 0) want.push(g);
+    }
+    if (!want.length) return;
+    STEAM_WANT_T = setTimeout(function(){ wv('STEAM_WANT:' + want.join(',')); }, 250);
+  }
+  /* 卡片副标题（开发商 · 类型）单独补一下，不重建卡片 */
+  function patchCardSub(code){
+    var meta = GAMES[code];
+    if (!meta) return;
+    var cards = document.querySelectorAll('#grid .card');
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].getAttribute('data-game') !== code) continue;
+      var sub = cards[i].querySelector('.card-sub');
+      if (sub) sub.innerHTML = uiEsc(meta.dev || '') + '<span class="dot"></span>' + uiEsc(tagT((meta.gen || [])[0] || ''));
+    }
+  }
+  function applySteamOne(json){
+    var map = null;
+    try { map = JSON.parse(json); } catch (e) { return; }
+    if (!map || typeof map !== 'object') return;
+    Object.keys(map).forEach(function(k){
+      var cur = GAMES[k], nw = map[k];
+      if (!cur || !nw) return;
+      ['title','short','dev','pub','rel','desc','img','covers','gen','feat','sdone'].forEach(function(f){
+        if (nw[f] !== undefined) cur[f] = nw[f];
+      });
+      var lst = (cur.covers || []).slice(); lst.push(cur.img);
+      cur.poster = lst.filter(function(u){ return u && !isVideoUrl(u); })[0] || cur.img;
+      if (!cur.gen) cur.gen = [];
+      if (!cur.feat) cur.feat = [];
+      if (!cur.pub) cur.pub = cur.dev || '';
+      patchCardMedia(k);
+      patchCardSub(k);
+      if (CURRENT_GAME === k) {
+        refreshDetailFromGames(k);
+        var dd = document.getElementById('dDev'); if (dd) dd.textContent = cur.dev || '';
+        var dp = document.getElementById('dPub'); if (dp) dp.textContent = cur.pub || '';
+        renderDetailTexts(k);
+      }
+      if (HERO_GAME === k && typeof renderHero === 'function') renderHero();
+      if (typeof PANE !== 'undefined' && PANE.code === k && typeof paneShow === 'function') paneShow(k);
+    });
+    /* 类型筛选的候选项跟着新抓到的类型更新（合并刷新，别每抓一个就重画一次） */
+    clearTimeout(STEAM_GEN_T);
+    STEAM_GEN_T = setTimeout(function(){
+      try { renderGenreBtn(); renderGenrePop(); } catch (e) {}
+    }, 1500);
+  }
+
   function renderGrid(){
     storeLayoutMotionCancel();
     if (GRID_IO) { try { GRID_IO.disconnect(); } catch (e) {} GRID_IO = null; }
@@ -26603,6 +26665,7 @@ __UI_SCRIPT__
     /* 列表专用的常驻详情区与布局同步；保留仍在列表中的最后悬停游戏。 */
     storeSyncGridPane(grid);
     gridMoreSync(grid, gridHasMore);
+    steamWantVisible(list);      /* Steam 目录模式：给当前渲染出来的卡片补详情 */
   }
 
 
@@ -27566,6 +27629,7 @@ __UI_SCRIPT__
     CURRENT_GAME = g;
     var meta = GAMES[g];
     if (!meta) return;
+    steamDetailAsk(g);      /* Steam 目录模式：点开就立刻去抓这个游戏的详情 */
 
     /* 背景：games.txt 的 cover1/2/…轮播（图片 5 秒一张，视频播完自动切下一张） */
     if (!DETAIL_BG) DETAIL_BG = carMake('detailBgShot', 'detailBgVideo', null, 5000);
@@ -29005,6 +29069,9 @@ __UI_SCRIPT__
       var sJson = (snl >= 0) ? sBody.slice(0, snl) : sBody;
       var sOrder = (snl >= 0) ? sBody.slice(snl + 1) : '';
       if (typeof applyGamesUpdateSteam === 'function') applyGamesUpdateSteam(sJson, sOrder, STEAM_LAST_CODE);
+    }
+    else if (msg.indexOf('STEAMONE:') === 0) {
+      applySteamOne(msg.slice(9));
     }
     else if (msg.indexOf('STEAM_LOADING:') === 0) {
       STEAM_LAST_CODE = msg.slice(14);
