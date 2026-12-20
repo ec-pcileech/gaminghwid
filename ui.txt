@@ -2857,38 +2857,6 @@ var UI_LAYOUT_KEY = { 'rail-l':'layoutRailL', 'rail-r':'layoutRailR',
 
 
 var UI_CHANGELOG = [
-  { v:'3.2.13', date:'2026-12-19', tag:'latest',
-    en:[
-      'Refined review reactions into compact icon-only buttons and restyled the review sort menu to match the active theme.',
-      'Review pagination continues to append only new cards, using animated skeletons without rebuilding existing reviews.',
-      'Moved the game detail Media gallery entry into the action row, added video-frame thumbnails and enabled horizontal mouse-drag scrolling without accidental selection.',
-      'Halloween and Christmas event styling affects only the store Banner, with CSS spiderwebs, a moon and bat silhouettes for Halloween, and a sculpted snow cap for Christmas. No emoji decorations are used in these banners.',
-      'Removed the global notification center and quick-launch panel as requested.',
-      'Returning from a game detail page no longer animates or shifts the store page underneath it.',
-      'Navigation layout preferences remain available only in Profile.'
-    ],
-    zh:[
-      '评论互动改为紧凑的纯图标按钮，并将评论排序下拉菜单调整为与当前主题一致的样式。',
-      '评论增量加载继续只在末尾追加新卡片骨架，不重建已有评论。',
-      '将游戏详情页的游戏媒体画廊入口移入操作按钮行，为视频增加画面缩略图，并支持鼠标按住拖动缩略图栏，拖动时不会误选媒体。',
-      '万圣节及圣诞节活动样式仅作用于商店 Banner：万圣节采用蛛网、月亮与蝙蝠剪影，圣诞节采用顶部立体覆雪，节日横幅不再使用表情字符作为装饰。',
-      '按要求移除全局通知中心和快捷启动面板。',
-      '修复从游戏详情页返回时商店页面跟随缓动、缩放的问题。',
-      '导航布局设置仍仅保留于个人资料页面。'
-    ]
-  },
-  { v:'3.2.11', date:'2026-12-18',
-    en:[
-      'Added a selectable horizontal top-navigation layout alongside the existing left and right sidebar layouts.',
-      'The top-navigation layout has explicit Icons only and Icons + text modes; it cannot be resized by dragging.',
-      'Layout and navigation display mode are saved across restarts.'
-    ],
-    zh:[
-      '新增上下布局（顶部横向导航），并保留原有左侧栏和右侧栏布局。',
-      '上下布局提供「仅图标」和「图标 + 文本」两种固定显示模式，不支持通过拖动调整宽度或切换显示模式。',
-      '布局及导航显示模式设置会自动保存，重启后继续生效。'
-    ]
-  },
   { v:'3.2.10', date:'2026-12-18',
     en:[
       'The featured game banner now advances every 10 seconds with a progress bar.',
@@ -4227,6 +4195,23 @@ uiAddT({
   ccToastOn:  ["Close prompt turned on","已开启关闭提示","Подтверждение закрытия включено","Hinweis beim Schließen aktiviert","終了時の確認をオンにしました","Aviso al cerrar activado","Kapatma uyarısı açıldı","Aviso ao fechar ativado"],
   ccToastOff: ["Close prompt turned off","已关闭关闭提示","Подтверждение закрытия выключено","Hinweis beim Schließen deaktiviert","終了時の確認をオフにしました","Aviso al cerrar desactivado","Kapatma uyarısı kapatıldı","Aviso ao fechar desativado"]
 });
+/* 媒体画廊与玩家评论（全部 8 种内置语言） */
+uiAddT({
+    revHelpful:['Helpful','有帮助','Полезно','Hilfreich','参考になった','Útil','Faydalı','Útil'],
+    revNotHelpful:['Not helpful','无帮助','Не полезно','Nicht hilfreich','参考にならなかった','No útil','Faydalı değil','Não útil'],
+    revSortLabel:['Sort reviews','评论排序','Сортировка отзывов','Rezensionen sortieren','レビューの並べ替え','Ordenar reseñas','Yorumları sırala','Ordenar avaliações'],
+    revSortLatest:['Newest','最新','Сначала новые','Neueste zuerst','新しい順','Más recientes','En yeni','Mais recentes'],
+    revSortOldest:['Oldest','最早','Сначала старые','Älteste zuerst','古い順','Más antiguas','En eski','Mais antigas'],
+    revSortHigh:['Highest rated','评分从高到低','По убыванию оценки','Höchste Bewertung','評価が高い順','Mejor valoradas','En yüksek puan','Maiores notas'],
+    revSortLow:['Lowest rated','评分从低到高','По возрастанию оценки','Niedrigste Bewertung','評価が低い順','Peor valoradas','En düşük puan','Menores notas'],
+    revSortHelpful:['My helpful marks','我的有帮助标记','Мои отметки «Полезно»','Meine Hilfreich-Markierungen','参考になったとマークしたレビュー','Mis marcas de utilidad','Faydalı işaretlediklerim','Minhas marcações de utilidade'],
+    slGalleryTitle:['Media gallery','游戏媒体画廊','Медиагалерея','Mediengalerie','メディアギャラリー','Galería multimedia','Medya galerisi','Galeria de mídia'],
+    slMediaUnavailable:['Unable to load this media','无法加载此媒体','Не удалось загрузить медиафайл','Medium konnte nicht geladen werden','メディアを読み込めませんでした','No se pudo cargar este contenido multimedia','Medya yüklenemedi','Não foi possível carregar esta mídia'],
+    slVideo:['Video','视频','Видео','Video','動画','Vídeo','Video','Vídeo'],
+    slImage:['Image','图片','Изображение','Bild','画像','Imagen','Görsel','Imagem'],
+    slPrevMedia:['Previous media','上一个媒体','Предыдущий медиафайл','Vorheriges Medium','前のメディア','Multimedia anterior','Önceki medya','Mídia anterior'],
+    slNextMedia:['Next media','下一个媒体','Следующий медиафайл','Nächstes Medium','次のメディア','Siguiente contenido multimedia','Sonraki medya','Próxima mídia']
+  });
 /* 游戏公告块的标题（games.txt 的 Announcement1/2/…） */
 uiAddT({
   announcement: ["Announcement","公告","Объявление","Ankündigung","お知らせ","Anuncio","Duyuru","Aviso"]
@@ -4930,10 +4915,11 @@ function uiOpenSelectPopup(sel){
   for (var i = 0; i < sel.options.length; i++) {
     var o = sel.options[i];
     var on = (o.value === sel.value);
-    var label = sel.id === 'revSort' ? (o.getAttribute('data-ui') ? uiT(o.getAttribute('data-ui')) : o.textContent) : uiStyleLabel(o.value);
+    var labelKey = sel.id === 'revSort' ? o.getAttribute('data-ui') : '';
+    var label = sel.id === 'revSort' ? (labelKey ? uiT(labelKey) : o.textContent) : uiStyleLabel(o.value);
     html += '<button type="button" class="ui-pop-item' + (on ? ' on' : '') + '" data-value="' + uiEsc(o.value) + '">' +
       '<span class="ui-pop-tick">' + (on ? '\u2713' : '') + '</span>' +
-      '<span>' + uiEsc(label) + '</span></button>';
+      '<span' + (labelKey ? ' data-ui="' + uiEsc(labelKey) + '"' : '') + '>' + uiEsc(label) + '</span></button>';
   }
   pop.innerHTML = html;
   pop.hidden = false;
@@ -6086,6 +6072,13 @@ function uiRenderI18n(){
     var tkey = titles[j].getAttribute('data-ui-title');
     if (tkey) { titles[j].setAttribute('title', uiT(tkey)); }
   }
+  var ariaNodes = document.querySelectorAll('[data-ui-aria]');
+  for (var j2 = 0; j2 < ariaNodes.length; j2++) {
+    var an = ariaNodes[j2], akey = an.getAttribute('data-ui-aria'), suffix = an.getAttribute('data-ui-aria-suffix');
+    if (akey) { an.setAttribute('aria-label', uiT(akey) + (suffix ? ' ' + suffix : '')); }
+  }
+  var galleryError = document.getElementById('slGalleryStage');
+  if (galleryError && galleryError.classList.contains('sl-media-error')) galleryError.textContent = uiT('slMediaUnavailable');
   var holders = document.querySelectorAll('[data-ui-ph]');
   for (var k = 0; k < holders.length; k++) {
     var pkey = holders[k].getAttribute('data-ui-ph');
@@ -17272,7 +17265,8 @@ body.dragging .qp-drop-hint{display:block}
   background:linear-gradient(135deg,var(--accent),var(--accent-2));
   color:#fff;box-shadow:0 4px 14px var(--accent-glow);
 }
-/* 商店内的卡片 / 列表即时切换 */
+/* 商店内的卡片 / 列表联动过渡（按钮滑块和游戏项共用时长与弹性曲线）。 */
+:root{--store-view-motion-duration:460ms;--store-view-motion-ease:cubic-bezier(.34,1.32,.5,1)}
 .sec-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .store-view-switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);flex:none}
 .store-view-btn{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid transparent;border-radius:var(--radius-full);background:transparent;color:var(--text-3);cursor:pointer;transition:background var(--tr),color var(--tr),border-color var(--tr),box-shadow var(--tr),transform var(--tr)}
@@ -17294,6 +17288,9 @@ body.dragging .qp-drop-hint{display:block}
 .store-view-switch .sl-seg-thumb{box-shadow:0 3px 10px var(--accent-glow)}
 .sl-seg-thumb.ready{opacity:1;
   transition:transform .46s cubic-bezier(.34,1.32,.5,1),width .46s cubic-bezier(.34,1.32,.5,1),height .3s ease,opacity .2s ease}
+.store-view-switch .sl-seg-thumb.ready{
+  transition:transform var(--store-view-motion-duration) var(--store-view-motion-ease),width var(--store-view-motion-duration) var(--store-view-motion-ease),height .3s ease,opacity .2s ease;
+}
 .sl-seg.thumb-on>button.active,.sl-seg.thumb-on>button.active:hover{background:transparent;box-shadow:none;border-color:transparent;transform:none}
 @media(max-width:760px){.sec-tools{width:100%;justify-content:flex-start}.store-view-switch{order:0}.genre-wrap{order:1}.sec-filter{order:2;max-width:100%;overflow-x:auto}.sec-filter button{padding:6px 10px;white-space:nowrap}}
 /* ── 类型筛选：单图标圆形按钮；弹出菜单带指向按钮的箭头 ── */
@@ -19840,7 +19837,7 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
           <div class="detail-hero-title" id="detailTitle">-</div>
           <p class="detail-desc" id="detailDesc" hidden></p>
           <div class="detail-actions" id="detailHeroBtns">
-            <button type="button" class="btn btn-secondary detail-gallery-btn" id="detailGalleryBtn" onclick="slGalleryOpen()" aria-haspopup="dialog" aria-controls="slGalleryModal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span class="detail-gallery-label" data-ui="slGalleryTitle">Media gallery</span><span id="slMediaCount"></span></button>
+            <button type="button" class="btn btn-secondary detail-gallery-btn" id="detailGalleryBtn" onclick="slGalleryOpen()" data-ui-title="slGalleryTitle" aria-haspopup="dialog" aria-controls="slGalleryModal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span class="detail-gallery-label" data-ui="slGalleryTitle">Media gallery</span><span id="slMediaCount"></span></button>
           </div>
         </div>
 
@@ -23409,15 +23406,15 @@ window.AnimatedList = AnimatedList;
 <!-- STARLINE 3.2.13: media gallery -->
 <div class="sl-window" id="slGalleryModal" hidden role="dialog" aria-modal="true" aria-labelledby="slGalleryHeading">
   <section class="sl-panel sl-gallery-panel">
-    <header><div><h3 id="slGalleryHeading" data-ui="slGalleryTitle">Media gallery</h3><p id="slGalleryGame"></p></div><button class="sl-x" type="button" onclick="slGalleryClose()" aria-label="Close">×</button></header>
+    <header><div><h3 id="slGalleryHeading" data-ui="slGalleryTitle">Media gallery</h3><p id="slGalleryGame"></p></div><button class="sl-x" type="button" onclick="slGalleryClose()" data-ui-title="close" data-ui-aria="close" aria-label="Close">×</button></header>
     <div class="sl-gallery-stage sl-skeleton" id="slGalleryStage"></div>
     <div class="sl-gallery-controls">
       <div class="sl-gallery-nav">
-        <button type="button" class="sl-gallery-nav-btn" onclick="slGalleryShow(SL_GALLERY_INDEX-1)" aria-label="Previous image">
+        <button type="button" class="sl-gallery-nav-btn" onclick="slGalleryShow(SL_GALLERY_INDEX-1)" data-ui-title="slPrevMedia" data-ui-aria="slPrevMedia" aria-label="Previous media">
           <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
         </button>
         <span id="slGalleryNumber" class="sl-gallery-counter"></span>
-        <button type="button" class="sl-gallery-nav-btn" onclick="slGalleryShow(SL_GALLERY_INDEX+1)" aria-label="Next image">
+        <button type="button" class="sl-gallery-nav-btn" onclick="slGalleryShow(SL_GALLERY_INDEX+1)" data-ui-title="slNextMedia" data-ui-aria="slNextMedia" aria-label="Next media">
           <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
@@ -25098,6 +25095,7 @@ __UI_SCRIPT__
       nodes.set(c.getAttribute('data-game'), c);
       before.set(c, c.getBoundingClientRect());
     });
+    storeLayoutMotionCancel();
     cards.forEach(function(c){
       var a = STORE_SORT_ANIMS.get(c);
       if (a) { a.cancel(); STORE_SORT_ANIMS.delete(c); }
@@ -25170,11 +25168,8 @@ __UI_SCRIPT__
   })();
 
 
-  /* 工具栏（全部 / 已拥有 / 未拥有 / 收藏、卡片 / 列表）的点击：先让高亮滑块滑起来，再做 renderGrid。
-     renderGrid 会同步重建整个网格（innerHTML）并让 CardFx 建画布 / 传纹理，要占住主线程一阵子；
-     如果和滑块动画同时开始，滑块的 width 过渡（主线程动画）就会「卡一下，然后一阵就过去」。
-     延迟 GRID_DEFER_MS：此时滑块已经基本到位（弹性曲线大约走到 35% 就到达目标），只剩回弹的尾巴；
-     连点几个时只渲染最后一次；别处直接调 renderGrid（含 setFilter / setLayout 不带 smooth）会取消还没执行的延迟渲染。 */
+  /* 筛选工具栏原有延迟渲染仍保持不变。
+     卡片 / 列表切换单独走 setLayout 的同步 FLIP 过渡，不使用 GRID_DEFER。 */
   var GRID_DEFER = 0;
   var GRID_DEFER_MS = 180;
   function deferGridRender(){
@@ -25353,13 +25348,134 @@ __UI_SCRIPT__
     uiStoreSegLayout(document.getElementById('storeViewSwitch'));   /* 高亮滑块滑到新的选中项 */
     renderColsOpts();
   }
+  /* 卡片 / 列表 FLIP：先记录实际视觉位置，再瞬时建立目标布局，最后把
+     同一批 DOM 的位置和尺寸一起过渡到目标。连续切换从当前画面继续，
+     封面、Canvas、加载状态和点击事件均保留。 */
+  var STORE_LAYOUT_ANIMS=new Map();
+  var STORE_LAYOUT_PARTS=['.card-img','.card-title','.card-sub','.card-price','.card-cta'];
+  function storeLayoutMotionCancel(){
+    if(!STORE_LAYOUT_ANIMS)return;
+    STORE_LAYOUT_ANIMS.forEach(function(anim){try{anim.cancel();}catch(e){}});
+    STORE_LAYOUT_ANIMS.clear();
+  }
+  function storeLayoutRect(el){
+    if(!el||!el.getClientRects().length)return null;
+    var r=el.getBoundingClientRect();
+    if(r.width<1||r.height<1)return null;
+    return {left:r.left,top:r.top,width:r.width,height:r.height,right:r.right,bottom:r.bottom};
+  }
+  function storeLayoutNear(r,viewport){
+    return r&&r.bottom>=viewport.top-160&&r.top<=viewport.bottom+160&&r.right>=viewport.left-80&&r.left<=viewport.right+80;
+  }
+  function storeLayoutTiming(){
+    var css=getComputedStyle(document.getElementById('storeViewSwitch')||document.documentElement);
+    var raw=css.getPropertyValue('--store-view-motion-duration').trim();
+    var duration=parseFloat(raw)*(raw.endsWith('ms')?1:1000);
+    return {duration:Number.isFinite(duration)&&duration>0?duration:460,
+      easing:css.getPropertyValue('--store-view-motion-ease').trim()||'cubic-bezier(.34,1.32,.5,1)',
+      fill:'backwards'};
+  }
+  function storeLayoutCapture(grid){
+    var page=document.getElementById('storePage'),viewport=storeLayoutRect(page);
+    if(!grid||!viewport||page.hidden||!grid.getClientRects().length)return null;
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+    var before=new Map();
+    Array.from(grid.querySelectorAll('.card[data-game]')).forEach(function(card){
+      var r=storeLayoutRect(card);if(!r)return;
+      var parts=new Map();
+      if(storeLayoutNear(r,viewport))STORE_LAYOUT_PARTS.forEach(function(selector){
+        var part=card.querySelector(selector),rect=storeLayoutRect(part);
+        if(rect)parts.set(selector,rect);
+      });
+      before.set(card.getAttribute('data-game'),{rect:r,parts:parts});
+    });
+    return {cards:before,viewport:viewport,pane:storeLayoutRect(document.getElementById('gamePane'))};
+  }
+  function storeLayoutMotion(el,frames,timing){
+    if(!el||!el.animate)return;
+    try{
+      var anim=el.animate(frames,timing);
+      STORE_LAYOUT_ANIMS.set(el,anim);
+      function remove(){if(STORE_LAYOUT_ANIMS.get(el)===anim)STORE_LAYOUT_ANIMS.delete(el);}
+      anim.onfinish=remove;anim.oncancel=remove;
+    }catch(e){}
+  }
+  /* 子元素的反向变换：封面按旧/新实际矩形插值；文字和价格保持字形尺寸，
+     避免卡片由竖排变横排时被外层非等比缩放拉长。 */
+  function storeLayoutPartFrames(a,b,oldPart,newPart,resize){
+    var frames=[],sx=a.width/b.width,sy=a.height/b.height;
+    for(var i=0;i<=8;i++){
+      var t=i/8,rx=sx+(1-sx)*t,ry=sy+(1-sy)*t;
+      var px=(oldPart.left+(newPart.left-oldPart.left)*t-(a.left+(b.left-a.left)*t))/rx-(newPart.left-b.left);
+      var py=(oldPart.top+(newPart.top-oldPart.top)*t-(a.top+(b.top-a.top)*t))/ry-(newPart.top-b.top);
+      var w=resize?(oldPart.width+(newPart.width-oldPart.width)*t)/newPart.width:1;
+      var h=resize?(oldPart.height+(newPart.height-oldPart.height)*t)/newPart.height:1;
+      frames.push({offset:t,transformOrigin:'0px 0px',translate:px+'px '+py+'px',scale:(w/rx)+' '+(h/ry)});
+    }
+    return frames;
+  }
+  function storeLayoutAnimate(grid,old){
+    if(!grid||!old)return;
+    var viewport=storeLayoutRect(document.getElementById('storePage'))||old.viewport;
+    var changes=[];
+    // 先完成所有几何读取，再启动动画，避免前一张动画影响后一张的测量。
+    Array.from(grid.querySelectorAll('.card[data-game]')).forEach(function(card){
+      var previous=old.cards.get(card.getAttribute('data-game')),b=storeLayoutRect(card);
+      if(!previous||!b||(!storeLayoutNear(previous.rect,old.viewport)&&!storeLayoutNear(b,viewport)))return;
+      var a=previous.rect,dx=a.left-b.left,dy=a.top-b.top,sx=a.width/b.width,sy=a.height/b.height;
+      if(Math.abs(dx)<.5&&Math.abs(dy)<.5&&Math.abs(sx-1)<.005&&Math.abs(sy-1)<.005)return;
+      var parts=[];
+      previous.parts.forEach(function(r,selector){
+        var el=card.querySelector(selector),nr=storeLayoutRect(el);
+        if(nr)parts.push({el:el,frames:storeLayoutPartFrames(a,b,r,nr,selector==='.card-img')});
+      });
+      changes.push({el:card,parts:parts,frames:[
+        {transformOrigin:'0px 0px',translate:dx+'px '+dy+'px',scale:sx+' '+sy},
+        {transformOrigin:'0px 0px',translate:'0px 0px',scale:'1 1'}
+      ]});
+    });
+    var timing=storeLayoutTiming();
+    changes.forEach(function(change){
+      storeLayoutMotion(change.el,change.frames,timing);
+      change.parts.forEach(function(part){storeLayoutMotion(part.el,part.frames,timing);});
+    });
+    var pane=document.getElementById('gamePane');
+    if(!old.pane&&pane&&!pane.hidden&&storeLayoutNear(storeLayoutRect(pane),viewport)){
+      storeLayoutMotion(pane,[{opacity:0,translate:'22px 0px'},{opacity:1,translate:'0px 0px'}],timing);
+    }
+  }
+  function storeSyncGridPane(grid){
+    var wrap=document.getElementById('gridWrap');
+    if(wrap)wrap.classList.toggle('as-list',LAYOUT==='list');
+    if(LAYOUT==='list'){
+      var still=PANE.code&&grid.querySelector('.card[data-game="'+PANE.code+'"]');
+      paneShow(still?PANE.code:gridFirstCode());
+    }else paneHide();
+    if(typeof gpopHide==='function')gpopHide();
+  }
   function setLayout(mode, smooth){
-    mode = (mode === 'list') ? 'list' : 'grid';
-    if (mode === LAYOUT) { renderLayoutOpts(); return; }
-    LAYOUT = mode;
-    wv('UI_LAYOUT:' + LAYOUT);
+    mode=(mode==='list')?'list':'grid';
+    if(mode===LAYOUT){renderLayoutOpts();return;}
+    var grid=document.getElementById('grid'),old=storeLayoutCapture(grid);
+    storeLayoutMotionCancel();
+    if(grid)Array.from(grid.querySelectorAll('.card[data-game]')).forEach(function(card){
+      var anim=STORE_SORT_ANIMS.get(card);if(anim){anim.cancel();STORE_SORT_ANIMS.delete(card);}
+    });
+    LAYOUT=mode;
+    wv('UI_LAYOUT:'+LAYOUT);
+    if(!grid||GRID_DEFER){
+      // 筛选正等待渲染时，应用最新筛选一次，避免旧列表残留。
+      renderGrid();
+    }else{
+      // 只是改变展现形式，不重建卡片、封面或特效 Canvas。
+      grid.classList.remove('relayout');
+      grid.classList.toggle('list',LAYOUT==='list');
+      applyGridCols();
+      storeSyncGridPane(grid);
+    }
+    // 同一帧启动按钮滑块与游戏项动画，两者读取同一组时长、缓动值。
     renderLayoutOpts();
-    if (smooth) deferGridRender(); else renderGrid();
+    storeLayoutAnimate(grid,old);
   }
 
 
@@ -25483,7 +25599,7 @@ __UI_SCRIPT__
     return '<article class="rev-card rev-enter" data-rev-key="'+uiEsc(key)+'" style="--rev-i:'+Math.min(i,5)+'">'+
       '<div class="rev-stars-line">'+stars+'</div><div class="rev-text">“'+uiEsc(r.content||'')+'”</div>'+
       '<div class="rev-author"><div class="rev-avatar" style="background:'+color+'">'+uiEsc(initial)+'</div><div><div class="rev-name">'+uiEsc(name)+'</div><div class="rev-meta">'+uiEsc(r.date||'')+'</div></div></div>'+
-      '<div class="rev-react"><button type="button" data-rev-vote="1" aria-label="'+uiEsc(uiT('revHelpful'))+'" aria-pressed="'+(v===1)+'" class="'+(v===1?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H3V10h4m0 9h12l2-8-1-2h-6V4c0-2-3-2-3 0L7 10"/></svg></button><button type="button" data-rev-vote="-1" aria-label="'+uiEsc(uiT('revNotHelpful'))+'" aria-pressed="'+(v===-1)+'" class="'+(v===-1?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4H3v10h4m0-9h12l2 8-1 2h-6v5c0 2-3 2-3 0l-4-6"/></svg></button></div></article>';
+      '<div class="rev-react"><button type="button" data-rev-vote="1" data-ui-aria="revHelpful" aria-label="'+uiEsc(uiT('revHelpful'))+'" aria-pressed="'+(v===1)+'" class="'+(v===1?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H3V10h4m0 9h12l2-8-1-2h-6V4c0-2-3-2-3 0L7 10"/></svg></button><button type="button" data-rev-vote="-1" data-ui-aria="revNotHelpful" aria-label="'+uiEsc(uiT('revNotHelpful'))+'" aria-pressed="'+(v===-1)+'" class="'+(v===-1?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4H3v10h4m0-9h12l2 8-1 2h-6v5c0 2-3 2-3 0l-4-6"/></svg></button></div></article>';
   }
   function reviewSkeleton(i,more){return '<div class="rev-card rev-skeleton sl-skeleton'+(more?' rev-more-skeleton':'')+'" style="--rev-i:'+Math.min(i,5)+'" aria-hidden="true"><div class="rev-skel-stars"></div><div class="rev-skel-line wide"></div><div class="rev-skel-line"></div><div class="rev-author"><div class="rev-skel-avatar"></div><div class="rev-skel-author"><i></i><i></i></div></div></div>';}
   function reviewMoreState(b){
@@ -26206,6 +26322,7 @@ __UI_SCRIPT__
     }
   }
   function renderGrid(){
+    storeLayoutMotionCancel();
     if (GRID_DEFER) { clearTimeout(GRID_DEFER); GRID_DEFER = 0; }   /* 已经在渲染了：取消还没执行的延迟渲染 */
     var grid = document.getElementById('grid');
     grid.className = 'grid' + (LAYOUT === 'list' ? ' list' : '');
@@ -26256,7 +26373,7 @@ __UI_SCRIPT__
         + reqBtn
         + '</div>';
       try { if (window.CardFx) window.CardFx.sync(grid); else if (window.DitherVeilCards) window.DitherVeilCards.sync(grid); } catch (e) {}
-      paneHide();
+      storeSyncGridPane(grid);
       return;
     }
 
@@ -26350,17 +26467,8 @@ __UI_SCRIPT__
     cardLoadGuard(grid);       /* 缓存里已经有的封面立刻显示；加载失败 / 迟迟不回应的也不会一直停在骨架上 */
     /* 未订阅的卡片（data-dv）挂上 Dither Veil 特效；失败/不支持 WebGL2 时静默跳过 */
     try { if (window.CardFx) window.CardFx.sync(grid); else if (window.DitherVeilCards) window.DitherVeilCards.sync(grid); } catch (e) {}
-    /* 列表模式：左边列表 + 右边常驻详情块
-       还没悬停过 → 显示列表第一个；已经悬停过 → 保持最后一次那款（还在列表里的话） */
-    var wrap = document.getElementById('gridWrap');
-    if (wrap) wrap.classList.toggle('as-list', LAYOUT === 'list');
-    if (LAYOUT === 'list') {
-      var still = PANE.code && grid.querySelector('.card[data-game="' + PANE.code + '"]');
-      paneShow(still ? PANE.code : gridFirstCode());
-    } else {
-      paneHide();
-    }
-    if (typeof gpopHide === 'function' && GPOP.on) gpopHide();   /* 重排后位置就变了 */
+    /* 列表专用的常驻详情区与布局同步；保留仍在列表中的最后悬停游戏。 */
+    storeSyncGridPane(grid);
   }
 
 
@@ -29312,11 +29420,7 @@ __UI_SCRIPT__
   });
 
   /* Shared UI services. Reuse the existing host bridge and media data, no new service endpoints. */
-  uiAddT({
-    revHelpful:['Helpful','有帮助'], revNotHelpful:['Not helpful','无帮助'],
-    revSortLabel:['Sort reviews','评论排序'],revSortLatest:['Newest','最新'],revSortOldest:['Oldest','最早'],revSortHigh:['Highest rated','评分从高到低'],revSortLow:['Lowest rated','评分从低到高'],revSortHelpful:['My helpful marks','我的有帮助标记'],
-    slGalleryTitle:['Media gallery','游戏媒体画廊'],slMediaUnavailable:['Unable to load this media','无法加载此媒体'],slVideo:['Video','视频']
-  });
+
   function slEl(id){return document.getElementById(id);}
   function slSkeletonRows(n){return Array.from({length:n},function(){return '<div class="sl-skeleton sl-skeleton-row" aria-hidden="true"><i></i><i></i></div>';}).join('');}
   /* Reconcile game-list cards by ID and content. Retain their existing DOM,
@@ -29504,7 +29608,7 @@ __UI_SCRIPT__
     if(DETAIL_BG)carStop(DETAIL_BG);
     slEl('slGalleryGame').textContent=(GAMES[CURRENT_GAME]||{}).title||CURRENT_GAME;
     slGalleryThumbsCancel();var thumbs=slEl('slGalleryThumbs');
-    SL_GALLERY_ITEMS.forEach(function(url,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',uiT(isVideoUrl(url)?'slVideo':'nextImage')+' '+(i+1));
+    SL_GALLERY_ITEMS.forEach(function(url,i){var b=document.createElement('button'),labelKey=isVideoUrl(url)?'slVideo':'slImage';b.type='button';b.setAttribute('data-ui-aria',labelKey);b.setAttribute('data-ui-aria-suffix',String(i+1));b.setAttribute('aria-label',uiT(labelKey)+' '+(i+1));
       if(isVideoUrl(url)){
         b.classList.add('sl-video-thumb','sl-img-loading');
         var play=document.createElement('span');play.className='sl-thumb-play';play.setAttribute('aria-hidden','true');
