@@ -1,5 +1,5 @@
 #STARLINE-UI 1
-#VERSION 2026-12-20
+#VERSION 2026-12-21
 #===THEME_CSS
 
 :root{
@@ -1679,6 +1679,79 @@ button.detail-pill{transition:background .2s ease, border-color .2s ease}
 button.sl-row{transition:background .2s ease, color .2s ease}
 html[data-reduce-motion="1"] *,html[data-reduce-motion="1"] *::before,html[data-reduce-motion="1"] *::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important}
 
+/* ═══ Store Card Style 1.14.0（插件默认设置原样内置）：封面卡片 + 列表行，网格 / 列表两种布局 ═══
+   卡片 / 封面上的常驻 will-change 已去掉（上百张卡片 = 上百个常驻合成层）；外观与插件完全一致 */
+.gcx-hide{display:none !important}
+.grid .card .card-body .card-status.gcx-status-in-body{position:static !important;order:-1;align-self:flex-start;margin:0 0 1px;padding:2px 0;border-radius:0;background:transparent !important;border:0;color:#fff;font-size:9.5px;font-weight:600;letter-spacing:.02em;line-height:1.4;box-shadow:none;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.grid .card .card-status.gcx-status-in-body.gcx-status-available::before,.grid .card .card-status.gcx-status-in-body.gcx-status-available .dot,.grid .card .card-status.gcx-status-in-body.gcx-status-available .card-status-dot{background:#8ce99a !important;box-shadow:0 0 6px rgba(140,233,154,.55)}
+.grid .card .card-status.gcx-status-in-body.gcx-status-updating::before,.grid .card .card-status.gcx-status-in-body.gcx-status-updating .dot,.grid .card .card-status.gcx-status-in-body.gcx-status-updating .card-status-dot{background:#8cd3ff !important;box-shadow:0 0 6px rgba(140,211,255,.55)}
+.grid .card .card-status.gcx-status-in-body.gcx-status-outdated::before,.grid .card .card-status.gcx-status-in-body.gcx-status-outdated .dot,.grid .card .card-status.gcx-status-in-body.gcx-status-outdated .card-status-dot{background:#f5d76e !important;box-shadow:0 0 6px rgba(245,215,110,.55)}
+:root{--gcx-r:16px;--gcx-disc:#34e0a1;--gcx-disc-ink:#04261a;--gcx-win:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5.6 10.4 4.6V11H3zM11.4 4.5 21 3.1V11H11.4zM3 12.2h7.4v6.4L3 17.6zM11.4 12.2H21v8.7l-9.6-1.3z'/%3E%3C/svg%3E")}
+.grid:not(.list):not(.cols-n){grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.grid:not(.list){gap:18px}
+.grid:not(.list) .card{aspect-ratio:3 / 4;border:0;border-radius:var(--gcx-r);background:#101015;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 10px 26px rgba(0,0,0,.30);isolation:isolate;transition:transform .32s cubic-bezier(.2,.75,.25,1),box-shadow .32s ease,border-color .32s ease,background-color .32s ease !important}
+.grid:not(.list) .card:hover{transform:translateY(-5px) scale(1.015);border-color:transparent;box-shadow:0 20px 44px rgba(0,0,0,.46)}
+.grid:not(.list) .card .card-img{position:absolute;inset:0;aspect-ratio:auto;border-radius:inherit;overflow:hidden;transition:inset .42s cubic-bezier(.22,.75,.2,1),width .42s ease,height .42s ease,border-radius .3s ease !important}
+.grid:not(.list) .card .card-img img{object-position:50% 22%;width:100%;height:100%;object-fit:cover;transition:transform .55s cubic-bezier(.22,.75,.25,1),width .45s ease,height .45s ease,opacity .45s ease !important}
+.grid:not(.list) .card:hover .card-img img.loaded{transform:scale(1.06)}
+.grid:not(.list) .card .card-img::after{background:linear-gradient(to top,rgba(9,9,13,.97) 0%,rgba(9,9,13,.88) 17%,rgba(9,9,13,.4) 33%,transparent 52%)}
+.grid:not(.list) .card .card-body{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:15px 14px 13px;display:flex;flex-direction:column;gap:7px}
+.grid:not(.list) .card .card-body::before{content:"";position:absolute;z-index:-1;inset:-34px 0 0 0;pointer-events:none;backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);-webkit-mask-image:linear-gradient(to top,#000 58%,transparent);mask-image:linear-gradient(to top,#000 58%,transparent)}
+.grid:not(.list) .card .card-title{margin:0;font-size:13px;font-weight:600;letter-spacing:0;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.grid:not(.list) .card .card-desc, .grid:not(.list) .card .card-details, .grid:not(.list) .card .card-tags, .grid:not(.list) .card .card-meta{max-height:0;opacity:0;transform:translateY(6px);overflow:hidden;margin-top:0 !important;transition:max-height .35s cubic-bezier(.2,.75,.25,1),opacity .3s ease,transform .35s cubic-bezier(.2,.75,.25,1),margin .35s ease !important;pointer-events:none}
+.grid:not(.list) .card:hover .card-desc, .grid:not(.list) .card:hover .card-details, .grid:not(.list) .card:hover .card-tags, .grid:not(.list) .card:hover .card-meta{max-height:200px;opacity:1;transform:translateY(0);margin-top:4px !important;pointer-events:auto}
+.grid:not(.list) .card .card-sub{max-height:0;opacity:0;transform:translateY(6px);overflow:hidden;margin-top:0 !important;transition:max-height .35s cubic-bezier(.2,.75,.25,1),opacity .3s ease,transform .35s cubic-bezier(.2,.75,.25,1),margin .35s ease !important;pointer-events:none}
+.grid:not(.list) .card:hover .card-sub{max-height:200px;opacity:1;transform:translateY(0);margin-top:4px !important;pointer-events:auto}
+.grid:not(.list) .card .card-foot{gap:8px}
+.grid:not(.list) .card .card-price{align-items:center;gap:8px}
+.grid:not(.list) .card .card-price .disc{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:800;background:var(--gcx-disc);color:var(--gcx-disc-ink)}
+.grid:not(.list) .card .card-price .old{display:none}
+.grid:not(.list) .card .card-price .new{background:none !important;-webkit-text-fill-color:#fff;color:#fff;font-family:var(--font);font-size:13px;font-weight:700}
+.grid:not(.list) .card .card-price .new.free,.grid:not(.list) .card .card-price .new[style]{-webkit-text-fill-color:var(--gcx-disc);color:var(--gcx-disc)}
+.grid:not(.list) .card .card-cta,.grid:not(.list) .card .card-cta.owned,.grid:not(.list) .card:hover .card-cta{flex:none;width:16px;height:16px;min-width:0;padding:0;border-radius:0;transform:none;box-shadow:none;background:rgba(255,255,255,.72);-webkit-mask:var(--gcx-win) center/contain no-repeat;mask:var(--gcx-win) center/contain no-repeat}
+.grid:not(.list) .card .card-cta>*{display:none}
+.grid:not(.list) .card .card-badges{top:10px;left:10px;gap:4px}
+.grid:not(.list) .card .card-badge{padding:3px 8px;font-size:9.5px;background:rgba(10,10,14,.55)}
+.grid:not(.list) .card .card-badge.owned{background:rgba(16,185,129,.85)}
+.grid:not(.list) .card .card-sublen{top:10px;right:10px;bottom:auto;left:auto;display:flex;align-items:center;height:32px;padding:0 9px;border-radius:16px;box-sizing:border-box;overflow:hidden;white-space:nowrap;line-height:1;cursor:pointer;z-index:10;background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.1);max-width:32px;transition:max-width .35s cubic-bezier(.25,.1,.25,1),padding .35s ease,background-color .25s ease,box-shadow .25s ease !important}
+.grid:not(.list) .card .card-sublen:hover{max-width:200px;padding:0 10px;background:rgba(10,10,14,.85);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.grid:not(.list) .card .card-sublen svg,.grid:not(.list) .card .card-sublen .icon,.grid:not(.list) .card .card-sublen .card-sublen-icon{flex:none;width:14px !important;height:14px !important;min-width:14px;min-height:14px;margin:0;display:block}
+.grid:not(.list) .card .card-sublen .text,.grid:not(.list) .card .card-sublen > span:not(.icon):not(svg){opacity:0;max-width:0;overflow:hidden;margin-left:0;display:inline-block;vertical-align:middle;transition:opacity .25s ease,max-width .35s cubic-bezier(.25,.1,.25,1),margin-left .35s ease !important}
+.grid:not(.list) .card .card-sublen:hover .text,.grid:not(.list) .card .card-sublen:hover > span:not(.icon):not(svg){opacity:1;max-width:150px;margin-left:6px}
+.grid:not(.list) .card .card-wish{top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;z-index:10;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.75,.25,1),background-color .25s ease,top .3s ease !important}
+.grid:not(.list) .card:has(.card-sublen) .card-wish, .grid:not(.list) .card:has([class*="sublen"]) .card-wish, .grid:not(.list) .card:has([class*="countdown"]) .card-wish { top:50px !important; }
+.grid:not(.list) .card .card-wish svg{width:14px !important;height:14px !important;min-width:14px;min-height:14px;display:block}
+.grid:not(.list) .card .card-wish{opacity:0;transform:scale(.88)}
+.grid:not(.list) .card:hover .card-wish,.grid:not(.list) .card .card-wish.active{opacity:1;transform:none}
+.grid.list{gap:8px}
+.grid.list .card{position:relative;overflow:hidden;min-height:78px;padding:12px 16px;border-radius:calc(var(--gcx-r) - 2px);background:var(--surface);border:1px solid var(--border);box-shadow:none;transition:transform .28s cubic-bezier(.2,.75,.25,1),border-color .28s ease,box-shadow .28s ease !important}
+.grid.list .card:hover{transform:translateX(3px);border-color:var(--border-2);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.grid.list .card .card-img{position:absolute;inset:0;flex:none;width:auto;min-width:0;aspect-ratio:auto;border-radius:inherit;overflow:hidden;transition:none !important}
+.grid.list .card .card-img img{object-position:50% 22%;width:100%;height:100%;object-fit:cover;filter:blur(1px) saturate(1.05);transform:scale(1.025);transition:none !important;will-change:auto}
+.grid.list .card .card-img::after{background:linear-gradient(to right,rgba(9,9,13,.35) 0%,rgba(9,9,13,.20) 55%,rgba(9,9,13,.10) 100%)}
+.grid.list .card .card-badges{display:none}
+.grid.list .card .card-body{position:relative;z-index:2;padding:2px 0}
+.grid.list .card .card-title{font-size:14.5px;font-weight:650;color:#fff !important;text-shadow:0 2px 8px rgba(0,0,0,.85)}
+.grid.list .card .card-sub{font-size:12px;color:rgba(255,255,255,.85) !important;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.grid.list .card .card-price{align-items:center;gap:8px}
+.grid.list .card .card-price .disc{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:800;background:var(--gcx-disc);color:var(--gcx-disc-ink)}
+.grid.list .card .card-price .new{background:none !important;-webkit-text-fill-color:#fff !important;color:#fff !important;font-family:var(--font);font-size:14px;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.grid.list .card .card-price .new.free,.grid.list .card .card-price .new[style]{-webkit-text-fill-color:var(--gcx-disc) !important;color:var(--gcx-disc) !important}
+.grid.list .card .card-foot .card-sublen{position:static;max-width:none;width:auto;height:auto;border-radius:6px;flex:none;order:0;margin:0;padding:4px 10px;gap:5px;white-space:nowrap;font-size:11px;color:rgba(255,255,255,.86) !important;background:rgba(255,255,255,.14) !important;border:1px solid rgba(255,255,255,.22) !important;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background-color .3s ease,color .3s ease,border-color .3s ease,opacity .3s ease,transform .3s cubic-bezier(.2,.75,.25,1) !important}
+.grid.list .card .card-wish{top:6px;right:6px;width:22px;height:22px;opacity:0;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.75,.25,1) !important}
+.grid.list .card:hover .card-wish,.grid.list .card .card-wish.active{opacity:1}
+.grid.list .card .card-cta,.grid.list .card .card-cta.owned,.grid.list .card:hover .card-cta{flex:none;width:16px;height:16px;min-width:0;padding:0;border-radius:0;transform:none;box-shadow:none;background:rgba(255,255,255,.8);-webkit-mask:var(--gcx-win) center/contain no-repeat;mask:var(--gcx-win) center/contain no-repeat}
+.grid.list .card .card-cta>*{display:none}
+@keyframes gcxStripeFlow{from{transform:translate3d(0,0,0)}to{transform:translate3d(19.799px,-19.799px,0)}}
+.grid.list .card.gcx-card-outdated::before,.grid.list .card.gcx-card-updating::before{content:"";position:absolute;inset:-40px;z-index:1;pointer-events:none;background-repeat:no-repeat !important;background-size:auto !important}
+.grid.list .card.gcx-card-outdated::before,.grid.list .card.gcx-card-updating::before{animation:gcxStripeFlow 1.4s linear infinite !important;will-change:transform}
+.grid.list .card.gcx-card-updating::before{background-image:repeating-linear-gradient(45deg,rgba(100,180,255,.18) 0px,rgba(100,180,255,.18) 14px,transparent 14px,transparent 28px) !important}
+.grid.list .card.gcx-card-outdated::before{background-image:repeating-linear-gradient(45deg,rgba(255,60,60,.18) 0px,rgba(255,60,60,.18) 14px,transparent 14px,transparent 28px) !important}
+.grid.list .card.gcx-card-outdated{cursor:not-allowed !important;box-shadow:0 0 0 1px rgba(255,60,60,.4) !important}
+.grid.list .card.gcx-card-outdated:hover{transform:none !important;border-color:var(--border) !important;box-shadow:0 0 0 1px rgba(255,60,60,.4) !important}
+@media (prefers-reduced-motion:reduce){.grid .card,.grid .card .card-img,.grid .card .card-img img,.grid .card .card-wish,.grid .card .card-sublen,.grid .card .card-desc,.grid .card .card-details{transition:none !important}}
+@keyframes gcxPopupIn { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.gcx-popup-anim { animation: gcxPopupIn 0.35s cubic-bezier(0.2, 0.75, 0.25, 1) both !important; }
 #===MARKUP
 
 <div class="ui-view" id="uiSettingsView">
@@ -23613,9 +23686,9 @@ __UI_SCRIPT__
     HERO_POS = 0;
     HERO_GAME = HERO_ORDER[0] || '';
     /* 用户自己拖出来的顺序保留，新游戏排到后面 */
-    var keep = [];
-    GRID_ORDER.forEach(function(g){ if (GAMES[g] && keep.indexOf(g) < 0) keep.push(g); });
-    ORDER.forEach(function(g){ if (keep.indexOf(g) < 0) keep.push(g); });
+    var keep = [], keepSeen = Object.create(null);
+    GRID_ORDER.forEach(function(g){ if (GAMES[g] && !keepSeen[g]) { keepSeen[g] = 1; keep.push(g); } });
+    ORDER.forEach(function(g){ if (!keepSeen[g]) { keepSeen[g] = 1; keep.push(g); } });
     GRID_ORDER = keep;
 
     if (typeof gpopHide === 'function') gpopHide();
@@ -23900,9 +23973,9 @@ __UI_SCRIPT__
       var picked = ORDER.filter(function(g){ return !!(GAMES[g] && GAMES[g].featured); });
       return picked.length ? picked : ORDER.slice();
     })();
-    var keep = [];
-    GRID_ORDER.forEach(function(g){ if (GAMES[g] && keep.indexOf(g) < 0) keep.push(g); });
-    ORDER.forEach(function(g){ if (keep.indexOf(g) < 0) keep.push(g); });
+    var keep = [], keepSeen = Object.create(null);
+    GRID_ORDER.forEach(function(g){ if (GAMES[g] && !keepSeen[g]) { keepSeen[g] = 1; keep.push(g); } });
+    ORDER.forEach(function(g){ if (!keepSeen[g]) { keepSeen[g] = 1; keep.push(g); } });
     GRID_ORDER = keep;
 
     patchCardMedia(code);
@@ -25063,16 +25136,16 @@ __UI_SCRIPT__
 
 
   var GRID_ORDER = (function(){
-    var out = [];
+    var out = [], seenO = Object.create(null);
     try {
       if (UI_CFG && Array.isArray(UI_CFG.gridOrder)) {
-        UI_CFG.gridOrder.forEach(function(g){ if (GAMES[g] && out.indexOf(g) < 0) out.push(g); });
+        UI_CFG.gridOrder.forEach(function(g){ if (GAMES[g] && !seenO[g]) { seenO[g] = 1; out.push(g); } });
       }
     } catch (e) {}
-    ORDER.forEach(function(g){ if (out.indexOf(g) < 0) out.push(g); });
+    ORDER.forEach(function(g){ if (!seenO[g]) { seenO[g] = 1; out.push(g); } });
     return out;
   })();
-  function saveGridOrder(){ wv('UI_GORDER:' + GRID_ORDER.join(',')); }
+  function saveGridOrder(){ wv('UI_GORDER:' + GRID_ORDER.slice(0, 1000).join(',')); }   /* 目录模式有上万个游戏：只存前 1000 个的手动顺序 */
 
   /* 商店的排序偏好独立于续费页；两种显示布局共享同一个选择。
      default 保留已有收藏优先 + 自定义顺序；其它模式只改变显示顺序，不改写 GRID_ORDER。 */
@@ -26449,6 +26522,391 @@ __UI_SCRIPT__
 
   /* ── Steam 目录模式：按需向宿主要单个游戏的详情（开发商 / 发行商 / 类型 / 简介 / 图片视频）──
      点开详情页的游戏立刻要；当前渲染出来的卡片隔 250ms 合并上报一次，宿主空闲时慢慢补 */
+  (function(){
+  /* ═══ Store Card Style（来自插件 1.14.0，默认设置内置）的卡片行为 ═══
+     · 状态角标移进信息区并着色、隐藏 NEW / OWNED 角标、列表模式把剩余时间角标移进价格行
+     · 过时（outdated）的列表行不能点进详情；节日主题（data-fest）不套在卡片上；悬停详情弹窗入场动画
+     · 插件原本靠 MutationObserver 延迟 50ms 才处理，卡片会先以「未处理」的样子闪一帧；
+       这里 renderGrid 之后立即同步处理一次（GCX.process），观察器只做兜底 */
+  var festObserver = null;
+  function neutraliseFest(on) {
+    var body = document.body;
+    if (!body) return;
+    if (festObserver) { festObserver.disconnect(); festObserver = null; }
+    if (on) {
+      var park = function () {
+        var f = body.getAttribute('data-fest');
+        if (f) { body.setAttribute('data-gcx-fest', f); body.removeAttribute('data-fest'); }
+      };
+      park();
+      if (window.MutationObserver) {
+        festObserver = new MutationObserver(park);
+        festObserver.observe(body, { attributes: true, attributeFilter: ['data-fest'] });
+      }
+    } else {
+      restoreFest();
+    }
+  }
+  function restoreFest() {
+    var body = document.body;
+    if (!body) return;
+    var f = body.getAttribute('data-gcx-fest');
+    body.removeAttribute('data-gcx-fest');
+    if (f && !body.getAttribute('data-fest')) body.setAttribute('data-fest', f);
+  }
+
+  /* Move the remaining-time chip into the foot in list mode */
+  var gridEl = null, gridObserver = null, gridClassObserver = null, moveSublen = false;
+
+  function placeSublen() {
+    if (!gridEl) return;
+    var toFoot = moveSublen && gridEl.classList.contains('list');
+    Array.prototype.forEach.call(gridEl.querySelectorAll('.card'), function (card) {
+      var chip = card.querySelector('.card-sublen');
+      if (!chip) return;
+      if (toFoot) {
+        var foot = card.querySelector('.card-foot');
+        if (!foot || chip.parentNode === foot) return;
+        chip.setAttribute('data-gcx-moved', '1');
+        foot.insertBefore(chip, foot.querySelector('.card-cta'));
+      } else if (chip.hasAttribute('data-gcx-moved')) {
+        var img = card.querySelector('.card-img');
+        if (!img) return;
+        chip.removeAttribute('data-gcx-moved');
+        img.appendChild(chip);
+      }
+    });
+  }
+
+  /* Move the status chip to the info area, colour its dot, hide NEW / OWNED badges.
+     Nothing here may depend on the translated label. The app renders the chip as
+     <span class="card-status updating" data-status="updating">localised text</span>,
+     i.e. a locale-independent attribute AND a state class next to the label, so those
+     are read first. The text is only a last resort for unknown builds — it used to be
+     the only signal, which broke as soon as the UI language changed (in fact only en
+     and zh ship status strings today; every other locale falls back to one of them). */
+  var STATUS_CLASSES = ['gcx-status-available', 'gcx-status-updating', 'gcx-status-outdated'];
+
+  var STATUS_ALIASES = {
+    available: 'available', ready: 'available', playable: 'available', ok: 'available',
+    updating: 'updating', update: 'updating', upgrading: 'updating',
+    outdated: 'outdated', expired: 'outdated', expire: 'outdated', deprecated: 'outdated',
+    obsolete: 'outdated', stale: 'outdated'
+  };
+  var STATUS_TEXT = [
+    ['updating', /更新中|正在更新|updat|upgrad/i],
+    ['outdated', /过时|过期|outdat|obsolet|expir|deprecat|stale/i],
+    ['available', /可用|availab|ready|playable/i]
+  ];
+
+  /* "outdated" / "status-outdated" / "gcx-status-outdated" -> "outdated".
+     Our own gcx-* classes are skipped so a stale one can never be read back as state. */
+  function statusAlias(v) {
+    v = String(v == null ? '' : v).toLowerCase().trim();
+    if (!v) return null;
+    if (STATUS_ALIASES[v]) return STATUS_ALIASES[v];
+    var parts = v.split(/[^a-z]+/);
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i] || parts[i] === 'gcx') continue;
+      if (STATUS_ALIASES[parts[i]]) return STATUS_ALIASES[parts[i]];
+    }
+    return null;
+  }
+
+  function statusState(chip) {
+    /* 1. the attribute the app itself writes (locales cannot affect it) */
+    var s = statusAlias(chip.getAttribute('data-status'));
+    if (s) return s;
+
+    /* 2. the state class the app puts next to the label (our own classes never count) */
+    var cls = chip.classList;
+    if (cls && cls.length) {
+      for (var i = 0; i < cls.length; i++) {
+        if (/^gcx-/.test(cls[i])) continue;
+        s = statusAlias(cls[i]);
+        if (s) return s;
+      }
+    }
+
+    /* 3. last resort: the label itself */
+    var t = (chip.textContent || '').replace(/\s+/g, ' ');
+    for (var j = 0; j < STATUS_TEXT.length; j++) {
+      if (STATUS_TEXT[j][1].test(t)) return STATUS_TEXT[j][0];
+    }
+    return null;
+  }
+
+  function colourStatus(status) {
+    var state = statusState(status);
+    var want = state ? 'gcx-status-' + state : null;
+
+    /* keep our own class in sync without touching anything that already matches:
+       every write here can wake the observer, so no-op writes are avoided */
+    STATUS_CLASSES.forEach(function (cls) {
+      var on = cls === want;
+      if (on !== status.classList.contains(cls)) status.classList.toggle(cls, on);
+    });
+
+    var card = status.closest ? status.closest('.card') : null;
+    if (!card) return;
+
+    var isUpdating = state === 'updating';
+    var isOutdated = state === 'outdated';
+    if (isUpdating !== card.classList.contains('gcx-card-updating')) {
+      card.classList.toggle('gcx-card-updating', isUpdating);
+    }
+    if (isOutdated !== card.classList.contains('gcx-card-outdated')) {
+      card.classList.toggle('gcx-card-outdated', isOutdated);
+    }
+    var blocked = isOutdated ? '1' : null;
+    if ((card.getAttribute('data-gcx-blocked') || null) !== blocked) {
+      if (blocked) card.setAttribute('data-gcx-blocked', blocked);
+      else card.removeAttribute('data-gcx-blocked');
+    }
+  }
+
+  function processCardExtras() {
+    if (!gridEl) return;
+    Array.prototype.forEach.call(gridEl.querySelectorAll('.card'), function (card) {
+      var body = card.querySelector('.card-body');
+      var status = card.querySelector('.card-status');
+      if (body && status && status.parentNode !== body) {
+        var title = body.querySelector('.card-title');
+        body.insertBefore(status, title || body.firstChild);
+        if (!status.classList.contains('gcx-status-in-body')) status.classList.add('gcx-status-in-body');
+        if (!body.hasAttribute('data-gcx-status-moved')) body.setAttribute('data-gcx-status-moved', '1');
+      } else if (body && status && status.parentNode === body) {
+        if (!status.classList.contains('gcx-status-in-body')) status.classList.add('gcx-status-in-body');
+      }
+      if (status) colourStatus(status);
+
+      /* Hide the NEW / OWNED badges, again without reading the localised label:
+         the app renders OWNED as <span class="card-badge owned"> and NEW as a plain
+         <span class="card-badge"> with no modifier class, so the class list identifies
+         both. Other badges (e.g. the "upd" chip the app adds for pending updates) are
+         left untouched. */
+      Array.prototype.forEach.call(card.querySelectorAll('.card-badge, [class*="badge"], .badge'), function (b) {
+        if (b.classList.contains('gcx-hide')) return;
+
+        var tokens = (typeof b.className === 'string' ? b.className.toLowerCase() : '').split(/\s+/);
+        var has = function (tok) { return tokens.indexOf(tok) !== -1; };
+        var flag = String(b.getAttribute('data-badge') || b.getAttribute('data-type') || '').toLowerCase();
+        var t = (b.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
+
+        /* a bare .card-badge with no modifier class is how the app renders NEW */
+        var bare = tokens.length === 1 && tokens[0] === 'card-badge';
+        var isOwned = has('owned') || has('purchased') || flag === 'owned' ||
+                      t === 'OWNED' || t === '已拥有' || t === '所有済み';
+        var isNew = !isOwned && (bare || has('new') || flag === 'new' || t === 'NEW' || t === '新' ||
+                      t === '新品' || t === '新着' || t === 'НОВОЕ' || t === 'NUEVO' ||
+                      t === 'NEU' || t === 'NOVO' || t === 'YENİ');
+
+        if (isNew || isOwned) {
+          b.classList.add('gcx-hide');
+          b.setAttribute('data-gcx-badge-hidden', '1');
+        }
+      });
+    });
+  }
+
+  function restoreCardExtras() {
+    if (!gridEl) return;
+    Array.prototype.forEach.call(gridEl.querySelectorAll('.card'), function (card) {
+      card.classList.remove('gcx-card-updating', 'gcx-card-outdated');
+      card.removeAttribute('data-gcx-blocked');
+
+      var status = card.querySelector('.card-status.gcx-status-in-body');
+      if (status) {
+        var target = card.querySelector('.card-badges') || card.querySelector('.card-img');
+        if (target) target.insertBefore(status, target.firstChild);
+        status.classList.remove('gcx-status-in-body');
+        STATUS_CLASSES.forEach(function (cls) { status.classList.remove(cls); });
+        var body = card.querySelector('.card-body');
+        if (body) body.removeAttribute('data-gcx-status-moved');
+      }
+      Array.prototype.forEach.call(card.querySelectorAll('.card-badge.gcx-hide'), function (b) {
+        b.classList.remove('gcx-hide');
+        b.removeAttribute('data-gcx-badge-hidden');
+      });
+    });
+  }
+
+  var gridDebounce = null;
+  function scheduleProcess() {
+    if (gridDebounce) return;
+    gridDebounce = setTimeout(function () {
+      gridDebounce = null;
+      placeSublen();
+      processCardExtras();
+    }, 50);
+  }
+
+  function watchGrid() {
+    if (gridObserver) return;
+    gridEl = document.getElementById('grid');
+    if (!gridEl || !window.MutationObserver) return;
+
+    // Observe deeply so language text swaps are caught, and watch the two attributes the
+    // status lives in so a card that changes state in place is picked up as well.
+    // processCardExtras() only writes when a value actually differs, so these writes
+    // cannot feed the observer into a loop.
+    gridObserver = new MutationObserver(scheduleProcess);
+    gridObserver.observe(gridEl, {
+      childList: true, subtree: true,
+      attributes: true, attributeFilter: ['data-status']
+    });
+
+    gridClassObserver = new MutationObserver(function () {
+      placeSublen();
+      processCardExtras();
+    });
+    gridClassObserver.observe(gridEl, { attributes: true, attributeFilter: ['class'] });
+
+    processCardExtras();
+  }
+  function unwatchGrid() {
+    if (gridObserver) { gridObserver.disconnect(); gridObserver = null; }
+    if (gridClassObserver) { gridClassObserver.disconnect(); gridClassObserver = null; }
+    if (gridDebounce) { clearTimeout(gridDebounce); gridDebounce = null; }
+    restoreCardExtras();
+    moveSublen = false;
+    placeSublen();
+  }
+
+  /*
+   * Detect and animate the game detail hover popup.
+   * The app creates a large popup containing "LAUNCH COUNT" or uses a class with
+   * "popup / hover / preview". We intercept mouseover, wait for the DOM to render,
+   * then apply our keyframe animation class.
+   */
+  var popLastCard = null, popLastT = 0;
+  var popupAnimator = function (e) {
+    if (!e.target || !e.target.closest) return;
+    var pc = e.target.closest('.card');
+    if (!pc) return;
+    var nowT = Date.now();
+    if (pc === popLastCard && nowT - popLastT < 400) return;
+    popLastCard = pc; popLastT = nowT;
+
+    setTimeout(function () {
+      var popups = document.querySelectorAll('body > div');
+      for (var i = 0; i < popups.length; i++) {
+        var p = popups[i];
+        // Skip app UI elements
+        if (p.id === 'app' || p.id === 'grid' || (p.className && p.className.indexOf && p.className.indexOf('ui-') > -1) || p.className === 'logo-fly') continue;
+
+        if (p.style.display !== 'none' && p.style.opacity !== '0') {
+          var isPopup = (p.textContent && p.textContent.indexOf('LAUNCH COUNT') !== -1) ||
+                        (typeof p.className === 'string' && /(hover|popup|preview|detail)/i.test(p.className));
+
+          if (isPopup && !p.classList.contains('gcx-popup-anim')) {
+            p.classList.add('gcx-popup-anim');
+          }
+        }
+      }
+    }, 20);
+  };
+
+  /*
+   * Block clicks into the detail view for "outdated" rows.
+   * Only applies in the list layout; grid cards stay fully clickable.
+   * The state is read from the status chip at click time (data-status / state class),
+   * so it can never go stale and never depends on the interface language.
+   * Inner controls (wishlist / platform icon / countdown chip) remain clickable.
+   */
+  function blockOutdatedClick(e) {
+    if (!e.target || !e.target.closest) return;
+    var card = e.target.closest('.card');
+    if (!card) return;
+    var grid = card.closest('.grid');
+    if (!grid || !grid.classList.contains('list')) return;
+    var chip = card.querySelector('.card-status');
+    if (!chip || statusState(chip) !== 'outdated') return;
+    var inner = e.target.closest('.card-wish, .card-cta, .card-sublen, button, input, select, textarea');
+    if (inner && inner !== card && card.contains(inner)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+
+
+  window.GCX = {
+    _on: false,
+    init: function(){
+      if (window.GCX._on && gridObserver) return;
+      window.GCX._on = true;
+      moveSublen = true;
+      neutraliseFest(true);
+      watchGrid();
+      document.removeEventListener('mouseover', popupAnimator, true);
+      document.removeEventListener('click', blockOutdatedClick, true);
+      document.addEventListener('mouseover', popupAnimator, true);
+      document.addEventListener('click', blockOutdatedClick, true);
+    },
+    process: function(){
+      if (!gridEl) gridEl = document.getElementById('grid');
+      if (!gridEl) return;
+      placeSublen();
+      processCardExtras();
+    }
+  };
+  })();
+
+  /* ═══ 帧率 / 流畅度监视器：Ctrl+Shift+F 开关（默认关闭；关闭时没有任何 rAF 循环，零开销，不改变界面）═══
+     FPS = 最近约 2 秒的平均；1% Low = 最慢那 1% 的帧折算出的 FPS（越接近 FPS 越稳）；
+     掉帧 = 帧时间超过中位数 1.5 倍的帧（自动适配 60 / 120 / 144Hz）；流畅度 = 未掉帧的比例。
+     控制台也可以用 slFps(true / false) 开关。 */
+  (function(){
+    var on = false, box = null, raf = 0, last = 0, acc = 0, frames = [], total = 0, dropped = 0;
+    function ensure(){
+      if (box) return;
+      box = document.createElement('div');
+      box.id = 'slFpsMeter';
+      box.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:2147483000;padding:8px 11px;border-radius:10px;'
+        + 'background:rgba(10,10,14,.82);color:#e8eaf0;font:600 11px/1.55 Consolas,"Cascadia Mono",monospace;white-space:pre;'
+        + 'pointer-events:none;border:1px solid rgba(255,255,255,.12);min-width:168px';
+      document.body.appendChild(box);
+    }
+    function render(){
+      var n = frames.length;
+      if (n < 5) return;
+      var sorted = frames.slice().sort(function(x, y){ return x - y; });
+      var med = sorted[n >> 1];
+      var sum = 0, worst = 0, jank = 0, i;
+      for (i = 0; i < n; i++) { sum += frames[i]; if (frames[i] > worst) worst = frames[i]; if (frames[i] > med * 1.5) jank++; }
+      var avg = sum / n;
+      var p99 = sorted[Math.min(n - 1, Math.ceil(n * 0.99) - 1)];
+      var smooth = 100 * (1 - jank / n);
+      var grade = smooth >= 98 ? '流畅' : (smooth >= 92 ? '一般' : '卡顿');
+      box.textContent = 'FPS  ' + Math.round(1000 / avg) + '   (1% Low ' + Math.round(1000 / p99) + ')\n'
+        + '帧时间 ' + avg.toFixed(1) + ' ms   最差 ' + worst.toFixed(0) + ' ms\n'
+        + '流畅度 ' + smooth.toFixed(1) + '%  ' + grade + '\n'
+        + '累计掉帧 ' + dropped + ' / ' + total;
+    }
+    function loop(t){
+      if (!on) return;
+      if (last) {
+        var d = t - last;
+        frames.push(d); if (frames.length > 120) frames.shift();
+        acc += d; total++;
+        if (frames.length > 20) { var m = frames.slice().sort(function(x, y){ return x - y; })[frames.length >> 1]; if (d > m * 1.5) dropped++; }
+        if (acc >= 500) { acc = 0; render(); }
+      }
+      last = t;
+      raf = requestAnimationFrame(loop);
+    }
+    function set(v){
+      on = (typeof v === 'boolean') ? v : !on;
+      if (on) { ensure(); box.hidden = false; frames = []; last = 0; acc = 0; total = 0; dropped = 0; box.textContent = 'FPS …'; raf = requestAnimationFrame(loop); }
+      else { cancelAnimationFrame(raf); if (box) box.hidden = true; }
+    }
+    window.slFps = set;
+    document.addEventListener('keydown', function(e){
+      if (e.ctrlKey && e.shiftKey && (e.key === 'F' || e.key === 'f')) { e.preventDefault(); set(); }
+    });
+    /* 窗口切到后台 / 最小化时 rAF 会暂停，回来的第一帧间隔很大：别算成掉帧 */
+    document.addEventListener('visibilitychange', function(){ last = 0; });
+  })();
+
   var STEAM_WANT_T = 0, STEAM_GEN_T = 0;
   function steamDetailAsk(g){
     var m = GAMES[g];
@@ -26511,6 +26969,7 @@ __UI_SCRIPT__
 
   function renderGrid(){
     storeLayoutMotionCancel();
+    if (window.GCX) window.GCX.init();      /* Store Card Style 的卡片行为：第一次渲染时接线（幂等） */
     if (GRID_IO) { try { GRID_IO.disconnect(); } catch (e) {} GRID_IO = null; }
     if (GRID_DEFER) { clearTimeout(GRID_DEFER); GRID_DEFER = 0; }   /* 已经在渲染了：取消还没执行的延迟渲染 */
     var grid = document.getElementById('grid');
@@ -26659,6 +27118,7 @@ __UI_SCRIPT__
       html += '</div></div></div>';
     });
     slGridReconcile(grid,html);
+    if (window.GCX) window.GCX.process();    /* 状态角标 / NEW·OWNED 隐藏 / 倒计时角标：同步处理，卡片不会先闪一帧未处理的样子 */
     cardLoadGuard(grid);       /* 缓存里已经有的封面立刻显示；加载失败 / 迟迟不回应的也不会一直停在骨架上 */
     /* 未订阅的卡片（data-dv）挂上 Dither Veil 特效；失败/不支持 WebGL2 时静默跳过 */
     try { if (window.CardFx) window.CardFx.sync(grid); else if (window.DitherVeilCards) window.DitherVeilCards.sync(grid); } catch (e) {}
@@ -26917,16 +27377,16 @@ __UI_SCRIPT__
 
 
   var DOWN_ORDER = (function(){
-    var out = [];
+    var out = [], seenO = Object.create(null);
     try {
       if (UI_CFG && Array.isArray(UI_CFG.downOrder)) {
-        UI_CFG.downOrder.forEach(function(g){ if (GAMES[g] && out.indexOf(g) < 0) out.push(g); });
+        UI_CFG.downOrder.forEach(function(g){ if (GAMES[g] && !seenO[g]) { seenO[g] = 1; out.push(g); } });
       }
     } catch (e) {}
-    ORDER.forEach(function(g){ if (out.indexOf(g) < 0) out.push(g); });
+    ORDER.forEach(function(g){ if (!seenO[g]) { seenO[g] = 1; out.push(g); } });
     return out;
   })();
-  function saveDownOrder(){ wv('UI_DORDER:' + DOWN_ORDER.join(',')); }
+  function saveDownOrder(){ wv('UI_DORDER:' + DOWN_ORDER.slice(0, 1000).join(',')); }
 
   function renderDownloads(){
     var box = document.getElementById('sbDown');
