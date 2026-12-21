@@ -72,15 +72,15 @@
 #
 #
 #   ── 商店列表来源开关（全局设置，写在任意 [游戏] 小节之外，比如本文件最顶部）──
-#       gamesforum = steam
+#       --gamesforum = steam
 #                   写了这一行：商店的游戏列表不再读取本文件里的 [游戏] 小节，
 #                   而是直接取 Steam 的全部游戏目录（名字 + 头图，头图走 Steam CDN）。
 #                   删掉这一行 / 注释掉 / 改成别的值 = 恢复成读本文件的 [游戏] 小节
-#       steamapikey = 你的 Steam Web API Key（可选）
+#       --steamapikey = 你的 Steam Web API Key（可选）
 #                   写了走官方 IStoreService/GetAppList，只返回「游戏」，最干净；
 #                   不写走无需 key 的 ISteamApps/GetAppList/v2，里面混有 DLC/原声带/工具，
 #                   客户端按名字过滤掉常见杂项，过滤不到的偶尔会漏进来
-#       gameslimit = 1000
+#       --gameslimit = 1000
 #                   商店最多显示多少个，默认 1000；写 0 = 尽量全部（程序内上限 20000，
 #                   Steam 全部游戏有几万个，全放进界面会很卡，不建议）
 #                   目录按 appid 从小到大取前 N 个
