@@ -1,5 +1,5 @@
 #STARLINE-UI 1
-#VERSION 2026-12-21
+#VERSION 2026-12-25
 #===THEME_CSS
 
 :root{
@@ -1752,6 +1752,54 @@ html[data-reduce-motion="1"] *,html[data-reduce-motion="1"] *::before,html[data-
 @media (prefers-reduced-motion:reduce){.grid .card,.grid .card .card-img,.grid .card .card-img img,.grid .card .card-wish,.grid .card .card-sublen,.grid .card .card-desc,.grid .card .card-details{transition:none !important}}
 @keyframes gcxPopupIn { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .gcx-popup-anim { animation: gcxPopupIn 0.35s cubic-bezier(0.2, 0.75, 0.25, 1) both !important; }
+
+/* ═══ Steam 商店模式：底部加载动画 + 类别弹窗（和 Steam 商店的「浏览 ▸ 类别」同款布局）═══ */
+@keyframes steamSpin{to{transform:rotate(360deg)}}
+.steam-spin{flex:none;width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.16);border-top-color:var(--accent);animation:steamSpin .8s linear infinite}
+.steam-loading{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;padding:26px 0 30px;color:var(--text-3);font:600 13px var(--font);width:100%}
+.steam-loading-big{min-height:46vh}
+.steam-retry{height:32px;padding:0 16px;border-radius:10px;border:1px solid var(--border-2,var(--border));background:var(--surface-2);color:var(--text);font:600 12.5px var(--font);cursor:pointer;transition:background-color .2s ease,border-color .2s ease}
+.steam-retry:hover{background:var(--surface-3);border-color:var(--accent)}
+@keyframes stpIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.stp{position:fixed;z-index:2500;overflow:auto;overscroll-behavior:contain;padding:16px 20px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.5);animation:stpIn .22s cubic-bezier(.2,.75,.25,1) both}
+.stp[hidden]{display:none}
+.stp-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;position:sticky;top:-16px;z-index:2;padding:16px 0 10px;margin-top:-16px;background:var(--surface)}
+.stp-search{flex:1;min-width:0;height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:500 13px var(--font);outline:none;transition:border-color .2s ease}
+.stp-search:focus{border-color:var(--accent)}
+.stp-clear{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-2);font:600 12.5px var(--font);cursor:pointer;transition:background-color .2s ease,opacity .2s ease}
+.stp-clear:hover:not(:disabled){background:var(--surface-2)}
+.stp-clear:disabled{opacity:.4;cursor:default}
+.stp-x{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--text-3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .2s ease,color .2s ease}
+.stp-x:hover{background:var(--surface-2);color:var(--text)}
+.stp-x svg,.stp-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.stp-sel{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px}
+.stp-chip{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px 0 12px;border-radius:14px;border:1px solid transparent;font:600 12px var(--font);cursor:pointer}
+.stp-chip.inc{background:var(--accent-soft);color:var(--accent-2);border-color:rgba(59,130,246,.35)}
+.stp-chip.exc{background:rgba(239,68,68,.14);color:#f87171;border-color:rgba(239,68,68,.35);text-decoration:line-through}
+.stp-sec{display:flex;align-items:center;justify-content:space-between;margin:16px 0 9px;font:700 10.5px var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--text-3)}
+.stp-fold{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--accent-2);font:700 12px var(--font);letter-spacing:0;text-transform:none;cursor:pointer}
+.stp-fold svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease}
+.stp-fold svg.up{transform:rotate(180deg)}
+.stp-pop{display:flex;flex-wrap:wrap;gap:8px}
+.stp-pill{height:27px;padding:0 13px;border:0;border-radius:4px;background:rgba(59,130,246,.2);color:var(--accent-2);font:600 12px var(--font);cursor:pointer;transition:background-color .18s ease,color .18s ease,transform .18s ease}
+.stp-pill:hover{background:rgba(59,130,246,.34);transform:translateY(-1px)}
+.stp-pill.inc{background:var(--accent);color:#fff}
+.stp-pill.exc{background:rgba(239,68,68,.22);color:#f87171;text-decoration:line-through}
+.stp-all{column-width:150px;column-gap:14px}
+.stp-it{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;break-inside:avoid;height:28px;padding:0 6px 0 8px;border:0;border-radius:6px;background:transparent;color:var(--text-2);font:500 13px var(--font);text-align:left;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.stp-it:hover{background:var(--surface-2);color:var(--text)}
+.stp-it .stp-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stp-it.inc{color:var(--accent-2);font-weight:700;background:var(--accent-soft)}
+.stp-it.inc .stp-n::before{content:"✓ "}
+.stp-it.exc{color:#f87171;background:rgba(239,68,68,.1)}
+.stp-it.exc .stp-n{text-decoration:line-through}
+.stp-ex{flex:none;width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--text-3);opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
+.stp-ex svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.stp-it:hover .stp-ex,.stp-it.exc .stp-ex{opacity:1}
+.stp-ex:hover{background:rgba(239,68,68,.2);color:#f87171}
+.stp-empty{display:flex;align-items:center;justify-content:center;gap:12px;padding:30px 0;color:var(--text-3);font:600 13px var(--font)}
+.stp-hint{margin-top:14px;padding-top:11px;border-top:1px solid var(--border);color:var(--text-3);font:500 11.5px var(--font)}
+
 #===MARKUP
 
 <div class="ui-view" id="uiSettingsView">
@@ -24553,9 +24601,10 @@ __UI_SCRIPT__
   }
   function priceOf(g){ return priceTierOf(g).price; }
   function priceFor(g){ return priceOf(g); }
-  function isFreeGame(g){ return priceOf(g) <= 0; }
+  function isFreeGame(g){ var m = GAMES[g]; if (m && m.sp) return !!m.sp.z; return priceOf(g) <= 0; }
   /* games.txt 的 discount（百分比，默认 0 = 不打折；有效 1~99）。免费游戏不显示折扣。 */
   function discOf(g){
+    var m0 = GAMES[g]; if (m0 && m0.sp) return m0.sp.z ? 0 : (m0.sp.d | 0);
     if (isFreeGame(g)) return 0;
     var d = Math.round(Number((GAMES[g] || {}).discount));
     d = (isFinite(d) && d > 0 && d < 100) ? d : 0;
@@ -24567,9 +24616,10 @@ __UI_SCRIPT__
     var p = priceOf(g), d = discOf(g);
     return d ? Math.round(p * (100 - d)) / 100 : p;
   }
-  function fmtPrice(g){ return isFreeGame(g) ? uiT('free') : '$' + salePriceOf(g).toFixed(2); }
+  function fmtPrice(g){ var m = GAMES[g]; if (m && m.sp) return m.sp.z ? uiT('free') : (m.sp.f || '—'); return isFreeGame(g) ? uiT('free') : '$' + salePriceOf(g).toFixed(2); }
   /* 划线原价：只有真的打折才有（以前是 价格×1.1 的假原价，已去掉） */
   function fmtOldPrice(g){
+    var m = GAMES[g]; if (m && m.sp) return (m.sp.d && m.sp.o) ? m.sp.o : '';
     return discOf(g) ? '$' + priceOf(g).toFixed(2) : '';
   }
 
@@ -25377,6 +25427,7 @@ __UI_SCRIPT__
     return out;
   }
   function renderGenreBtn(){
+    if (STEAM_ON) { steamGenreBtn(); return; }
     var btn = document.getElementById('genreBtn');
     var txt = document.getElementById('genreBtnTxt');
     if (!btn || !txt) return;
@@ -25413,6 +25464,7 @@ __UI_SCRIPT__
     pop.innerHTML = html;
   }
   function openGenrePop(){
+    if (STEAM_ON) { steamTagOpen(); return; }
     var pop = document.getElementById('genrePop');
     var btn = document.getElementById('genreBtn');
     if (!pop) return;
@@ -25422,12 +25474,14 @@ __UI_SCRIPT__
     if (btn) { btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
   }
   function closeGenrePop(){
+    if (STEAM_ON) { steamTagClose(); return; }
     var pop = document.getElementById('genrePop');
     var btn = document.getElementById('genreBtn');
     if (pop) pop.hidden = true;
     if (btn) { btn.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
   }
   function genreOpen(){
+    if (STEAM_ON) return !!(STP_EL && !STP_EL.hidden);
     var p = document.getElementById('genrePop');
     if (!p || p.hidden) return false;
     /* 弹层在商店页里，商店页被隐藏时它其实也看不见 */
@@ -26476,7 +26530,15 @@ __UI_SCRIPT__
     var box = img.parentNode;
     var card = (box && box.closest) ? box.closest('.card') : null;
     var src = img.getAttribute('src');
-    if (failed) { img.remove(); CARD_IMG_OK[src] = 2; }     /* 图挂了：去掉破图，封面区显示底色；UI 照常显示 */
+    if (failed) {
+      var fb = img.getAttribute('data-fb');
+      if (fb && src !== fb) {                                     /* 竖版封面没有：换横版头图再试一次，并记到数据里 */
+        var gc = card && card.getAttribute('data-game');
+        if (gc && GAMES[gc]) { GAMES[gc].img = fb; if (GAMES[gc].poster === src) GAMES[gc].poster = fb; }
+        img.removeAttribute('data-fb'); img.src = fb; return;
+      }
+      img.remove(); CARD_IMG_OK[src] = 2;
+    }     /* 图挂了：去掉破图，封面区显示底色；UI 照常显示 */
     else { if (!img.classList.contains('loaded')) img.classList.add('sl-cover-reveal'); img.classList.add('loaded'); CARD_IMG_OK[src] = 1; }
     if (box) { box.classList.remove('loading'); }
     cardReveal(card);
@@ -26511,6 +26573,7 @@ __UI_SCRIPT__
         if (es[i].isIntersecting) {
           try { GRID_IO.disconnect(); } catch (e) {}
           GRID_IO = null;
+          if (steamActive()) { steamLoadMore(); return; }     /* Steam 商店模式：滚到底 = 向宿主要下一页 */
           GRID_SHOW += GRID_PAGE;
           renderGrid();
           return;
@@ -26907,6 +26970,280 @@ __UI_SCRIPT__
     document.addEventListener('visibilitychange', function(){ last = 0; });
   })();
 
+  /* ═══════════════════════════════════════════════════════════════════════════
+     Steam 商店模式（games.txt: gamesforum = steam）
+     和 Steam 商店一样：列表由服务端分页（宿主向 Steam 搜索接口要一页一页的数据），所以可以浏览 Steam 的全部游戏，没有数量上限。
+       · 搜索框 / 排序 / 类别弹窗里的任何改动 → 重新向宿主要第一页（renderGrid 里按「查询签名」自动触发，280ms 防抖）
+       · 滚动到快见底时（倒数第 12 张卡片进入视野）→ 要下一页；底部显示「正在加载…」转圈，失败显示「重试」
+       · 价格 / 折扣 / 发行日期 / 标签直接来自 Steam（和 Steam 商店页面一样的币种和格式）
+       · 开发商 / 发行商 / 简介跟着每一页一起来（宿主用 GetItems 批量取）；点开详情页再抓图片 / 视频
+     只有「全部 / 未订阅」两个筛选走 Steam 列表；「已订阅 / 收藏」仍然是本地游戏 */
+  uiAddT({
+    steamLoading: ['Loading…', '正在加载…', 'Загрузка…', 'Wird geladen…', '読み込み中…', 'Cargando…', 'Yükleniyor…', 'Carregando…'],
+    steamLoadFail: ['Couldn\'t load from Steam', '从 Steam 加载失败', 'Не удалось загрузить из Steam', 'Laden von Steam fehlgeschlagen', 'Steamから読み込めませんでした', 'No se pudo cargar desde Steam', 'Steam\'den yüklenemedi', 'Falha ao carregar da Steam'],
+    steamRetry: ['Retry', '重试', 'Повторить', 'Erneut versuchen', '再試行', 'Reintentar', 'Yeniden dene', 'Tentar de novo'],
+    steamTagSearch: ['Search tags…', '搜索标签…', 'Поиск тегов…', 'Tags suchen…', 'タグを検索…', 'Buscar etiquetas…', 'Etiket ara…', 'Buscar tags…'],
+    steamTagPop: ['Popular tags', '热门标签', 'Популярные теги', 'Beliebte Tags', '人気のタグ', 'Etiquetas populares', 'Popüler etiketler', 'Tags populares'],
+    steamTagAll: ['All genres & themes', '所有类型和主题', 'Все жанры и темы', 'Alle Genres & Themen', 'すべてのジャンルとテーマ', 'Todos los géneros y temas', 'Tüm türler ve temalar', 'Todos os gêneros e temas'],
+    steamTagFold: ['Collapse', '折叠', 'Свернуть', 'Einklappen', '折りたたむ', 'Contraer', 'Daralt', 'Recolher'],
+    steamTagUnfold: ['Expand', '展开', 'Развернуть', 'Ausklappen', '展開', 'Expandir', 'Genişlet', 'Expandir'],
+    steamTagClear: ['Clear', '清除', 'Сбросить', 'Zurücksetzen', 'クリア', 'Borrar', 'Temizle', 'Limpar'],
+    steamTagNone: ['No matching tags', '没有匹配的标签', 'Нет подходящих тегов', 'Keine passenden Tags', '一致するタグがありません', 'Sin etiquetas coincidentes', 'Eşleşen etiket yok', 'Nenhuma tag correspondente'],
+    steamTagHint: ['Click to include · Right-click or Alt+click to exclude', '单击 = 包含 · 右键或 Alt+单击 = 排除', 'Клик — включить · ПКМ или Alt+клик — исключить', 'Klick = einschließen · Rechtsklick oder Alt+Klick = ausschließen', 'クリックで含める・右クリックまたはAlt+クリックで除外', 'Clic para incluir · clic derecho o Alt+clic para excluir', 'Tıkla: dahil et · Sağ tık veya Alt+tık: hariç tut', 'Clique para incluir · clique direito ou Alt+clique para excluir']
+  });
+
+  var STEAM_ON = false;
+  try { STEAM_ON = !!(UI_CFG && UI_CFG.steamMode); } catch (e) {}
+  var STEAM_LIST = [], STEAM_TOTAL = 0, STEAM_LOADING = false, STEAM_ERR = false;
+  var STEAM_REQ = 0, STEAM_SIG = '', STEAM_T = 0;
+  var STEAM_INC = [], STEAM_EXC = [];                    /* 选中 / 排除的标签 id */
+  var STEAM_TAGMAP = {}, STEAM_TAGLIST = [], STEAM_TAGS_REQ = false;
+  var STP_EL = null, STP_Q = '', STP_FOLD = false;
+  /* 「热门标签」：按 Steam 商店常用标签的 id 排；列表里没有的 id（Steam 改版）自动跳过 */
+  var STP_POP_IDS = [19, 21, 122, 9, 599, 492, 597, 3859, 4182, 113, 493, 1695, 1774, 1663, 1667, 1662, 1664, 701, 699, 4085, 3964, 1716, 3810, 1685, 4106, 1742];
+
+  function steamActive(){ return STEAM_ON && (FILTER === 'all' || FILTER === 'available'); }
+  function steamSortKey(){ return STORE_SORT === 'az' ? 'Name_ASC' : (STORE_SORT === 'za' ? 'Name_DESC' : 'default'); }
+  function steamTagName(id){ return STEAM_TAGMAP[id] || ('#' + id); }
+
+  function steamAsk(start){
+    var id = ++STEAM_REQ;
+    STEAM_LOADING = true; STEAM_ERR = false;
+    if (!start) { STEAM_LIST = []; STEAM_TOTAL = 0; }
+    wv('STEAM_Q:' + [id, start, 50, steamSortKey(), STEAM_INC.join(','), STEAM_EXC.join(','),
+                     String(SEARCH || '').replace(/[\t\r\n]+/g, ' ')].join('\t'));
+    steamLoadingSync();
+  }
+  /* renderGrid 每次都会调：查询条件（搜索词 / 排序 / 标签）变了才真的重新向宿主要第一页 */
+  function steamSync(){
+    if (!STEAM_TAGS_REQ) { STEAM_TAGS_REQ = true; wv('STEAM_TAGS'); }
+    var sig = [SEARCH || '', steamSortKey(), STEAM_INC.join(','), STEAM_EXC.join(',')].join('|');
+    if (sig === STEAM_SIG) return;
+    STEAM_SIG = sig;
+    STEAM_LIST = []; STEAM_TOTAL = 0; STEAM_ERR = false; STEAM_LOADING = true;
+    ++STEAM_REQ;                                          /* 作废还在路上的旧请求 */
+    clearTimeout(STEAM_T);
+    STEAM_T = setTimeout(function(){ steamAsk(0); }, 280);
+  }
+  function steamLoadMore(retry){
+    if (!steamActive() || STEAM_LOADING) return;
+    if (!retry && STEAM_LIST.length >= STEAM_TOTAL) return;
+    steamAsk(STEAM_LIST.length);
+  }
+  function steamListNow(){ return STEAM_LIST.slice(); }
+
+  function steamGen(g){
+    var ids = g.tagids || [];
+    if (!ids.length) { if (!g.gen) g.gen = []; return; }
+    var out = [];
+    for (var i = 0; i < ids.length && out.length < 4; i++) if (STEAM_TAGMAP[ids[i]]) out.push(STEAM_TAGMAP[ids[i]]);
+    if (out.length || !g.gen) g.gen = out;
+  }
+  function steamNorm(k){
+    var g = GAMES[k];
+    if (!g.covers) g.covers = [];
+    var l = g.covers.slice(); l.push(g.img);
+    g.poster = l.filter(function(u){ return u && !isVideoUrl(u); })[0] || g.img;
+    if (!g.feat) g.feat = [];
+    if (!g.dev) g.dev = 'Steam';
+    if (!g.pub) g.pub = g.dev;
+    if (!g.rel) g.rel = 'TBA';
+    steamGen(g);
+  }
+  function steamApplyPage(m){
+    if (!m || m.id !== STEAM_REQ) return;                 /* 旧请求的回包：丢掉 */
+    STEAM_LOADING = false;
+    if (m.err) {
+      STEAM_ERR = true;
+      if (!STEAM_LIST.length) renderGrid(); else steamLoadingSync();
+      return;
+    }
+    STEAM_ERR = false;
+    STEAM_TOTAL = m.total | 0;
+    var games = m.games || {};
+    Object.keys(games).forEach(function(k){
+      var nw = games[k], cur = GAMES[k];
+      if (cur && cur.sdone) { cur.sp = nw.sp; cur.tagids = nw.tagids; }       /* 已经抓过完整详情的：只更新价格和标签 */
+      else GAMES[k] = Object.assign(cur || {}, nw);
+      steamNorm(k);
+    });
+    var seen = Object.create(null);
+    if (!m.start) STEAM_LIST = [];
+    STEAM_LIST.forEach(function(c){ seen[c] = 1; });
+    (m.order || []).forEach(function(c){ if (!seen[c] && GAMES[c]) { seen[c] = 1; STEAM_LIST.push(c); } });
+    renderGrid();
+  }
+  function steamApplyTags(arr){
+    if (!arr || !arr.length) return;
+    STEAM_TAGMAP = {}; STEAM_TAGLIST = [];
+    arr.forEach(function(t){ STEAM_TAGMAP[t[0]] = t[1]; STEAM_TAGLIST.push({ id: t[0], name: t[1] }); });
+    var loc; try { loc = document.documentElement.lang || undefined; } catch (e) {}
+    STEAM_TAGLIST.sort(function(a, b){ return a.name.localeCompare(b.name, loc); });
+    Object.keys(GAMES).forEach(function(k){ if (GAMES[k].tagids) steamGen(GAMES[k]); });
+    renderGenreBtn();
+    if (STP_EL && !STP_EL.hidden) steamTagRender();
+    if (steamActive()) renderGrid();
+  }
+
+  /* ── 列表底部：正在加载转圈 / 失败重试 ── */
+  function steamLoadingHtml(){
+    if (STEAM_ERR) return '<span>' + uiEsc(uiT('steamLoadFail')) + '</span><button type="button" class="steam-retry" onclick="steamLoadMore(true)">' + uiEsc(uiT('steamRetry')) + '</button>';
+    return '<span class="steam-spin" aria-hidden="true"></span><span>' + uiEsc(uiT('steamLoading')) + '</span>';
+  }
+  function steamBigLoad(grid){
+    grid.innerHTML = '<div class="steam-loading steam-loading-big">' + steamLoadingHtml() + '</div>';
+  }
+  function steamLoadingSync(){
+    var grid = document.getElementById('grid');
+    if (!grid) return;
+    var row = grid.querySelector('.steam-loading-row');
+    var want = steamActive() && STEAM_LIST.length > 0 && (STEAM_LOADING || STEAM_ERR);
+    if (!want) { if (row) row.remove(); return; }
+    if (!row) { row = document.createElement('div'); row.className = 'steam-loading steam-loading-row'; }
+    if (row.parentNode !== grid || row !== grid.lastElementChild) grid.appendChild(row);
+    row.innerHTML = steamLoadingHtml();
+  }
+
+  /* ── 类别弹窗（和 Steam 商店的「浏览 ▸ 类别」一样：搜索标签 / 热门标签 / 全部类型和主题，可多选包含 + 排除）── */
+  function steamTagState(id){ return STEAM_INC.indexOf(id) >= 0 ? 1 : (STEAM_EXC.indexOf(id) >= 0 ? 2 : 0); }
+  function steamTagToggle(id, excl){
+    var i = STEAM_INC.indexOf(id), x = STEAM_EXC.indexOf(id);
+    if (excl) { if (x >= 0) STEAM_EXC.splice(x, 1); else { STEAM_EXC.push(id); if (i >= 0) STEAM_INC.splice(i, 1); } }
+    else { if (i >= 0) STEAM_INC.splice(i, 1); else { STEAM_INC.push(id); if (x >= 0) STEAM_EXC.splice(x, 1); } }
+    steamTagsChanged();
+  }
+  function steamTagsChanged(){ renderGenreBtn(); steamTagRender(); renderGrid(); }
+  function steamGenreBtn(){
+    var btn = document.getElementById('genreBtn'), txt = document.getElementById('genreBtnTxt');
+    if (!btn || !txt) return;
+    var n = STEAM_INC.length + STEAM_EXC.length;
+    if (n) {
+      var label = (n === 1 && STEAM_INC.length) ? steamTagName(STEAM_INC[0]) : String(n);
+      txt.removeAttribute('data-ui'); txt.textContent = label;
+      btn.classList.add('active');
+      btn.setAttribute('aria-label', uiT('genres') + ': ' + label); btn.setAttribute('title', uiT('genres') + ': ' + label);
+    } else {
+      txt.setAttribute('data-ui', 'genres'); txt.textContent = uiT('genres');
+      btn.classList.remove('active');
+      btn.setAttribute('aria-label', uiT('genres')); btn.setAttribute('title', uiT('genres'));
+    }
+  }
+  function steamTagBuild(){
+    if (STP_EL) return;
+    STP_EL = document.createElement('div');
+    STP_EL.className = 'stp';
+    STP_EL.hidden = true;
+    STP_EL.innerHTML = '<div class="stp-head">'
+      + '<input class="stp-search" id="stpSearch" type="text" autocomplete="off" spellcheck="false">'
+      + '<button type="button" class="stp-clear" data-stp="clear"></button>'
+      + '<button type="button" class="stp-x" data-stp="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+      + '</div><div class="stp-body" id="stpBody"></div>';
+    document.body.appendChild(STP_EL);
+    STP_EL.addEventListener('click', function(e){
+      var ex = e.target.closest ? e.target.closest('[data-x]') : null;
+      if (ex) { e.preventDefault(); steamTagToggle(+ex.getAttribute('data-x'), true); return; }
+      var t = e.target.closest ? e.target.closest('[data-t]') : null;
+      if (t) { steamTagToggle(+t.getAttribute('data-t'), !!e.altKey); return; }
+      var a = e.target.closest ? e.target.closest('[data-stp]') : null;
+      if (!a) return;
+      var act = a.getAttribute('data-stp');
+      if (act === 'close') steamTagClose();
+      else if (act === 'clear') { STEAM_INC = []; STEAM_EXC = []; steamTagsChanged(); }
+      else if (act === 'fold') { STP_FOLD = !STP_FOLD; steamTagRender(); }
+    });
+    STP_EL.addEventListener('contextmenu', function(e){
+      var t = e.target.closest ? e.target.closest('[data-t]') : null;
+      if (t) { e.preventDefault(); steamTagToggle(+t.getAttribute('data-t'), true); }
+    });
+    STP_EL.querySelector('#stpSearch').addEventListener('input', function(){ STP_Q = this.value; steamTagRender(); });
+    document.addEventListener('mousedown', function(e){
+      if (!STP_EL || STP_EL.hidden) return;
+      if (STP_EL.contains(e.target) || (e.target.closest && e.target.closest('#genreBtn'))) return;
+      steamTagClose();
+    });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && STP_EL && !STP_EL.hidden) steamTagClose(); });
+    window.addEventListener('resize', function(){ if (STP_EL && !STP_EL.hidden) steamTagPlace(); });
+  }
+  function steamTagPlace(){
+    var b = document.getElementById('genreBtn');
+    var r = b ? b.getBoundingClientRect() : { right: 260, bottom: 96 };
+    var w = Math.min(1020, window.innerWidth - 24);
+    STP_EL.style.width = w + 'px';
+    STP_EL.style.left = Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12)) + 'px';
+    STP_EL.style.top = (r.bottom + 10) + 'px';
+    STP_EL.style.maxHeight = Math.max(240, window.innerHeight - r.bottom - 28) + 'px';
+  }
+  function steamTagBtn(id){
+    var st = steamTagState(id);
+    return '<button type="button" class="stp-it' + (st === 1 ? ' inc' : st === 2 ? ' exc' : '') + '" data-t="' + id + '">'
+      + '<span class="stp-n">' + uiEsc(steamTagName(id)) + '</span>'
+      + '<span class="stp-ex" data-x="' + id + '" title="' + uiEsc(uiT('steamTagHint')) + '"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg></span></button>';
+  }
+  function steamTagRender(){
+    if (!STP_EL) return;
+    var body = STP_EL.querySelector('#stpBody');
+    var inp = STP_EL.querySelector('#stpSearch');
+    inp.placeholder = uiT('steamTagSearch');
+    var clr = STP_EL.querySelector('[data-stp="clear"]');
+    clr.textContent = uiT('steamTagClear');
+    clr.disabled = !(STEAM_INC.length || STEAM_EXC.length);
+    var q = STP_Q.trim().toLowerCase(), h = '';
+    var sel = STEAM_INC.concat(STEAM_EXC);
+    if (sel.length) {
+      h += '<div class="stp-sel">';
+      sel.forEach(function(id){
+        h += '<button type="button" class="stp-chip ' + (steamTagState(id) === 2 ? 'exc' : 'inc') + '" data-t="' + id + '">'
+          + uiEsc(steamTagName(id)) + '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      });
+      h += '</div>';
+    }
+    if (!STEAM_TAGLIST.length) {
+      h += '<div class="stp-empty"><span class="steam-spin" aria-hidden="true"></span><span>' + uiEsc(uiT('steamLoading')) + '</span></div>';
+      body.innerHTML = h; return;
+    }
+    if (!q) {
+      var pop = STP_POP_IDS.filter(function(id){ return !!STEAM_TAGMAP[id]; });
+      if (pop.length) {
+        h += '<div class="stp-sec"><span>' + uiEsc(uiT('steamTagPop')) + '</span></div><div class="stp-pop">';
+        pop.forEach(function(id){
+          var st = steamTagState(id);
+          h += '<button type="button" class="stp-pill' + (st === 1 ? ' inc' : st === 2 ? ' exc' : '') + '" data-t="' + id + '">' + uiEsc(steamTagName(id)) + '</button>';
+        });
+        h += '</div>';
+      }
+    }
+    h += '<div class="stp-sec"><span>' + uiEsc(uiT('steamTagAll')) + '</span>';
+    if (!q) h += '<button type="button" class="stp-fold" data-stp="fold">' + uiEsc(uiT(STP_FOLD ? 'steamTagUnfold' : 'steamTagFold')) + '<svg viewBox="0 0 24 24" class="' + (STP_FOLD ? '' : 'up') + '"><polyline points="6 9 12 15 18 9"/></svg></button>';
+    h += '</div>';
+    if (!(STP_FOLD && !q)) {
+      var rows = STEAM_TAGLIST.filter(function(t){ return !q || t.name.toLowerCase().indexOf(q) >= 0; });
+      if (!rows.length) h += '<div class="stp-empty">' + uiEsc(uiT('steamTagNone')) + '</div>';
+      else {
+        h += '<div class="stp-all">';
+        rows.forEach(function(t){ h += steamTagBtn(t.id); });
+        h += '</div>';
+      }
+    }
+    h += '<div class="stp-hint">' + uiEsc(uiT('steamTagHint')) + '</div>';
+    body.innerHTML = h;
+  }
+  function steamTagOpen(){
+    steamTagBuild();
+    closeStoreSortPop();
+    STP_EL.hidden = false;
+    steamTagPlace();
+    steamTagRender();
+    var btn = document.getElementById('genreBtn');
+    if (btn) { btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+    if (!STEAM_TAGLIST.length) wv('STEAM_TAGS');
+    setTimeout(function(){ var i = STP_EL && STP_EL.querySelector('#stpSearch'); if (i) i.focus({ preventScroll: true }); }, 30);
+  }
+  function steamTagClose(){
+    if (STP_EL) STP_EL.hidden = true;
+    var btn = document.getElementById('genreBtn');
+    if (btn) { btn.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  }
+
   var STEAM_WANT_T = 0, STEAM_GEN_T = 0;
   function steamDetailAsk(g){
     var m = GAMES[g];
@@ -26914,6 +27251,7 @@ __UI_SCRIPT__
     wv('STEAM_DETAIL:' + g);
   }
   function steamWantVisible(codes){
+    if (STEAM_ON) return;           /* 商店模式的开发商 / 简介已经随每一页一起来了；详情页再单独抓 */
     clearTimeout(STEAM_WANT_T);
     var want = [];
     for (var i = 0; i < codes.length && want.length < 60; i++) {
@@ -26942,6 +27280,7 @@ __UI_SCRIPT__
       var cur = GAMES[k], nw = map[k];
       if (!cur || !nw) return;
       ['title','short','dev','pub','rel','desc','img','covers','gen','feat','sdone'].forEach(function(f){
+        if ((f === 'img' || f === 'gen') && String(k).indexOf('STEAM_') === 0) return;   /* 商店模式：竖版封面和标签保持不变 */
         if (nw[f] !== undefined) cur[f] = nw[f];
       });
       var lst = (cur.covers || []).slice(); lst.push(cur.img);
@@ -26976,9 +27315,11 @@ __UI_SCRIPT__
     grid.className = 'grid' + (LAYOUT === 'list' ? ' list' : '');
     renderStoreSort();
     applyGridCols();
-    document.getElementById('gameCount').textContent = ORDER.length;
+    document.getElementById('gameCount').textContent = steamActive() ? (STEAM_TOTAL || '…') : ORDER.length;
 
-    var list = GRID_ORDER.filter(function(g){
+    var steamMode = steamActive();
+    if (steamMode) steamSync();
+    var list = steamMode ? steamListNow() : GRID_ORDER.filter(function(g){
       if (FILTER === 'wish' && !isWished(g)) return false;
       if (FILTER === 'owned' && !hasLic(g)) return false;
       if (FILTER === 'available' && hasLic(g)) return false;
@@ -27000,9 +27341,10 @@ __UI_SCRIPT__
       return true;
     });
 
-    list = storeSortedGames(list);
+    if (!steamMode) list = storeSortedGames(list);
 
 
+    if (!list.length && steamMode && (STEAM_LOADING || STEAM_ERR)) { steamBigLoad(grid); return; }
     if (!list.length) {
       var anyOwned = ORDER.some(function(g){ return hasLic(g); });
       var sub = (FILTER === 'owned' && !anyOwned) ? uiT('noOwnedSub')
@@ -27029,8 +27371,9 @@ __UI_SCRIPT__
     /* 渐进渲染：条件变了回第一页；只把前 GRID_SHOW 张交给下面去拼 HTML */
     var gsig = [FILTER, GENRE, SEARCH, STORE_SORT].join('|');
     if (gsig !== GRID_SIG) { GRID_SIG = gsig; GRID_SHOW = GRID_PAGE; }
-    var gridHasMore = list.length > GRID_SHOW;
-    if (gridHasMore) list = list.slice(0, GRID_SHOW);
+    var gridHasMore;
+    if (steamMode) { gridHasMore = STEAM_LIST.length < STEAM_TOTAL; }      /* Steam 商店模式：已加载的整页都画，「还有没有」看服务端的总数 */
+    else { gridHasMore = list.length > GRID_SHOW; if (gridHasMore) list = list.slice(0, GRID_SHOW); }
 
     var html = '';
     list.forEach(function(g){
@@ -27067,7 +27410,7 @@ __UI_SCRIPT__
       var imgReady = CARD_IMG_OK[meta.img] === 1;             /* 成功加载过：直接显示，不再重新淡入 */
       html += '<div class="card' + (imgKnown ? '' : ' is-loading') + '" data-game="' + g + '"' + (owned ? '' : ' data-dv="1"') + ' onclick="openDetail(\'' + g + '\')">';
       html += '<div class="card-img' + (imgKnown ? '' : ' loading') + '">';
-      html += '<img src="' + meta.img + '" alt="" class="' + (imgReady ? 'loaded' : '') + '" ';
+      html += '<img src="' + meta.img + '" alt="" class="' + (imgReady ? 'loaded' : '') + '" ' + (meta.img2 && meta.img2 !== meta.img ? 'data-fb="' + uiEsc(meta.img2) + '" ' : '');
       html += 'onload="cardImgDone(this)" ';
       html += 'onerror="cardImgDone(this,true)">';
       html += '<div class="card-badges">';
@@ -27125,6 +27468,7 @@ __UI_SCRIPT__
     /* 列表专用的常驻详情区与布局同步；保留仍在列表中的最后悬停游戏。 */
     storeSyncGridPane(grid);
     gridMoreSync(grid, gridHasMore);
+    steamLoadingSync();
     steamWantVisible(list);      /* Steam 目录模式：给当前渲染出来的卡片补详情 */
   }
 
@@ -29529,6 +29873,24 @@ __UI_SCRIPT__
       var sJson = (snl >= 0) ? sBody.slice(0, snl) : sBody;
       var sOrder = (snl >= 0) ? sBody.slice(snl + 1) : '';
       if (typeof applyGamesUpdateSteam === 'function') applyGamesUpdateSteam(sJson, sOrder, STEAM_LAST_CODE);
+    }
+    else if (msg.indexOf('STEAMPAGE:') === 0) {
+      var spObj = null;
+      try { spObj = JSON.parse(msg.slice(10)); } catch (e) {}
+      steamApplyPage(spObj);
+    }
+    else if (msg.indexOf('STEAMTAGS:') === 0) {
+      var stArr = null;
+      try { stArr = JSON.parse(msg.slice(10)); } catch (e) {}
+      steamApplyTags(stArr);
+    }
+    else if (msg.indexOf('STEAMMODE:') === 0) {
+      /* games.txt 里加 / 去掉 gamesforum = steam：现场切换，不用重启 */
+      STEAM_ON = (msg.charAt(10) === '1');
+      STEAM_SIG = ''; STEAM_LIST = []; STEAM_TOTAL = 0; STEAM_LOADING = false; STEAM_ERR = false; ++STEAM_REQ;
+      if (!STEAM_ON) { STEAM_INC = []; STEAM_EXC = []; steamTagClose(); }
+      renderGenreBtn();
+      renderGrid();
     }
     else if (msg.indexOf('STEAMONE:') === 0) {
       applySteamOne(msg.slice(9));
