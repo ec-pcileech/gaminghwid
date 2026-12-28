@@ -1,5 +1,5 @@
 #STARLINE-UI 1
-#VERSION 2026-12-27
+#VERSION 2026-12-28
 #===THEME_CSS
 
 :root{
@@ -1880,7 +1880,8 @@ html[data-reduce-motion="1"] *,html[data-reduce-motion="1"] *::before,html[data-
 .sh-key{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .sh-key input{flex:1;min-width:200px;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:500 13px var(--font);outline:none;user-select:text}
 .sh-key input:focus{border-color:var(--accent)}
-
+.sh-count{margin:0 2px 8px;color:var(--text-3);font:600 12.5px var(--font)}
+.sh-count[hidden]{display:none}
 #===MARKUP
 
 <div class="ui-view" id="uiSettingsView">
@@ -12145,6 +12146,7 @@ try { if ((document.getElementById('cardFxSeg') || document.getElementById('tcSe
 <title>Steam Helper</title>
 <style>
 __THEME_CSS__
+__UI_CSS__
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
 body{font-family:var(--font);font-size:13.5px;line-height:1.55;color:var(--text);background:var(--bg);display:flex;align-items:center;justify-content:center;position:relative}
@@ -12218,6 +12220,7 @@ uiAddT({
   shNote: ["Sign-in happens on steamcommunity.com in your own browser — this app never sees your password. You can skip it and still use everything.","登录在你自己的浏览器里（steamcommunity.com）完成，本程序看不到你的密码。也可以跳过，所有功能照常使用。","Вход происходит на steamcommunity.com в вашем браузере — приложение не видит пароль. Можно пропустить, всё будет работать.","Die Anmeldung läuft auf steamcommunity.com in deinem Browser – die App sieht dein Passwort nie. Du kannst sie überspringen.","ログインはブラウザ上のsteamcommunity.comで行われ、このアプリはパスワードを見ません。スキップしても全機能を使えます。","El inicio de sesión se hace en steamcommunity.com en tu navegador: la app nunca ve tu contraseña. Puedes omitirlo.","Giriş tarayıcında steamcommunity.com üzerinde yapılır; uygulama parolanı görmez. Atlayabilirsin.","O login é feito em steamcommunity.com no seu navegador — o app nunca vê sua senha. Você pode pular."],
   shErrTimeout: ["Sign-in timed out. Please try again.","登录超时，请重试。","Время входа истекло. Попробуйте снова.","Zeitüberschreitung bei der Anmeldung.","ログインがタイムアウトしました。","Se agotó el tiempo de inicio de sesión.","Giriş zaman aşımına uğradı.","Tempo de login esgotado."],
   shErrVerify: ["Steam could not verify the sign-in. Please try again.","Steam 没能验证这次登录，请重试。","Steam не подтвердил вход. Попробуйте снова.","Steam konnte die Anmeldung nicht bestätigen.","Steamがログインを確認できませんでした。","Steam no pudo verificar el inicio de sesión.","Steam girişi doğrulayamadı.","A Steam não conseguiu verificar o login."],
+  shErrNet: ["Couldn't reach Steam to verify the sign-in. Check your network or proxy and try again.","连不上 Steam，没能验证这次登录。请检查网络或代理后重试。","Не удалось связаться со Steam для проверки входа. Проверьте сеть или прокси.","Steam war für die Prüfung nicht erreichbar. Bitte Netzwerk/Proxy prüfen.","Steamに接続できず、ログインを確認できませんでした。ネットワークまたはプロキシを確認してください。","No se pudo conectar con Steam para verificar el inicio de sesión. Revisa tu red o proxy.","Doğrulama için Steam'e ulaşılamadı. Ağ veya proxy ayarlarını kontrol edin.","Não foi possível contatar a Steam para verificar o login. Verifique a rede ou o proxy."],
   shErrOther: ["Sign-in failed. Please try again.","登录失败，请重试。","Не удалось войти. Попробуйте снова.","Anmeldung fehlgeschlagen.","ログインに失敗しました。","Error al iniciar sesión.","Giriş başarısız oldu.","Falha no login."]
 });
 (function(){
@@ -12237,7 +12240,7 @@ uiAddT({
     setWait(false);
     var c=m.slice(13);
     if (c==='cancel') return;
-    showErr(c==='timeout'?'shErrTimeout':(c==='verify'||c==='invalid'?'shErrVerify':'shErrOther'));
+    showErr(c==='timeout'?'shErrTimeout':(c==='net'?'shErrNet':(c==='verify'||c==='invalid'?'shErrVerify':'shErrOther')));
   });
   var prev=window.ctRefreshLabels; window.ctRefreshLabels=function(){ var r; if(typeof prev==='function'){ try{ r=prev.apply(this,arguments); }catch(e){} } label(); return r; };
 })();
@@ -15854,26 +15857,12 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M18 14v6m-3-3 3 3 3-3"/></svg>
             </button>
             <div class="genre-pop store-sort-pop" id="storeSortPop" role="menu" aria-labelledby="storeSortBtn" hidden>
-              <button class="sort-option active" type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-store-sort="default">
-                <svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
-                <span data-ui="renewSortDefault">Default order</span>
-                <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="az">
-                <svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M20 8h-5"/><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10"/><path d="M15 14h5l-5 6h5"/></svg>
-                <span data-ui="renewSortAz">Name A → Z</span>
-                <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="za">
-                <svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 4v16"/><path d="M15 4h5l-5 6h5"/><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20"/><path d="M20 18h-5"/></svg>
-                <span data-ui="renewSortZa">Name Z → A</span>
-                <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              
-              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="price_asc"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 8H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg><span data-ui="shSortPriceAsc">Price: low → high</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
-              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="price_desc"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 8H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg><span data-ui="shSortPriceDesc">Price: high → low</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
-              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="reviews"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10h4zm0 0 4-8a2.5 2.5 0 0 1 2.5 2.7L13 9h6.5a2 2 0 0 1 2 2.3l-1.3 8A2 2 0 0 1 18.2 21H7"/></svg><span data-ui="shSortReviews">User reviews</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
-              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="release"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-ui="shSortRelease">Release date</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+              <button class="sort-option active" type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-store-sort="default"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-ui="renewSortDefault">Relevance</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="release"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-ui="shSortRelease">Release Date</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="name"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M20 8h-5"/><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10"/><path d="M15 14h5l-5 6h5"/></svg><span data-ui="shSortName">Name</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="price_asc"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 8H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg><span data-ui="shSortPriceAsc">Lowest Price</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="price_desc"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 8H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg><span data-ui="shSortPriceDesc">Highest Price</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+              <button class="sort-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-store-sort="reviews"><svg class="sort-opt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10h4zm0 0 4-8a2.5 2.5 0 0 1 2.5 2.7L13 9h6.5a2 2 0 0 1 2 2.3l-1.3 8A2 2 0 0 1 18.2 21H7"/></svg><span data-ui="shSortReviews">User Reviews</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
               <div class="sort-manual-hint" id="storeSortManualHint" data-ui="storeSortManual" hidden></div>
             </div>
           </div>
@@ -15884,6 +15873,7 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
           </div>
         </div>
       </div>
+      <div class="sh-count" id="shCount" hidden></div>
       <div class="sh-fbar" id="shFbar" hidden>
         <div class="sh-fg"><span class="sh-fl" data-t="shMaxPrice"></span>
           <button type="button" data-maxp="free" data-t="shFree"></button>
@@ -21202,10 +21192,11 @@ __UI_SCRIPT__
   /* 商店的排序偏好独立于续费页；两种显示布局共享同一个选择。
      default 保留已有收藏优先 + 自定义顺序；其它模式只改变显示顺序，不改写 GRID_ORDER。 */
   var STORE_SORT_KEY = 'starline.storeSort';
-  var STORE_SORT_LABELS = { default:'renewSortDefault', az:'renewSortAz', za:'renewSortZa', price_asc:'shSortPriceAsc', price_desc:'shSortPriceDesc', reviews:'shSortReviews', release:'shSortRelease' };
+  var STORE_SORT_LABELS = { default:'renewSortDefault', release:'shSortRelease', name:'shSortName', price_asc:'shSortPriceAsc', price_desc:'shSortPriceDesc', reviews:'shSortReviews' };
   var STORE_SORT = (function(){
     try {
       var m = localStorage.getItem(STORE_SORT_KEY);
+      if (m === 'az' || m === 'za') m = 'name';      /* 旧版的 A→Z / Z→A：Steam 只有一个「名称」排序 */
       if (Object.prototype.hasOwnProperty.call(STORE_SORT_LABELS, m)) return m;
     } catch (e) {}
     return 'default';
@@ -21216,7 +21207,7 @@ __UI_SCRIPT__
     var base = function(a, b){ return order.get(a) - order.get(b); };
     var cmp = function(a, b){ return uiRenewGameLabel(a).localeCompare(uiRenewGameLabel(b), undefined, { numeric:true, sensitivity:'base' }); };
     return list.slice().sort(function(a, b){
-      if (STORE_SORT === 'az') return cmp(a, b) || base(a, b);
+      if (STORE_SORT === 'az' || STORE_SORT === 'name') return cmp(a, b) || base(a, b);
       if (STORE_SORT === 'za') return cmp(b, a) || base(a, b);
       if (STORE_SORT === 'owned') {
         var la = hasLic(a) ? licOf(a) : null, lb = hasLic(b) ? licOf(b) : null;
@@ -22566,6 +22557,7 @@ __UI_SCRIPT__
   var GRID_PAGE = 60, GRID_SHOW = 60, GRID_SIG = '', GRID_IO = null;
   function gridMoreSync(grid, hasMore){
     if (GRID_IO) { try { GRID_IO.disconnect(); } catch (e) {} GRID_IO = null; }
+    if (steamActive()) { steamBindScroll(); setTimeout(steamScrollCheck, 0); return; }   /* Steam 商店模式：用滚动位置判断，不再用卡片观察器 */
     if (!hasMore || !grid) return;
     var cards = grid.querySelectorAll('.card[data-game]');
     if (!cards.length) return;
@@ -23007,7 +22999,7 @@ __UI_SCRIPT__
   var STP_POP_IDS = [19, 21, 122, 9, 599, 492, 597, 3859, 4182, 113, 493, 1695, 1774, 1663, 1667, 1662, 1664, 701, 699, 4085, 3964, 1716, 3810, 1685, 4106, 1742];
 
   function steamActive(){ return STEAM_ON && (FILTER === 'all' || FILTER === 'available'); }
-  function steamSortKey(){ return ({ az:'Name_ASC', za:'Name_DESC', price_asc:'Price_ASC', price_desc:'Price_DESC', reviews:'Reviews_DESC', release:'Released_DESC' })[STORE_SORT] || 'default'; }
+  function steamSortKey(){ return ({ name:'Name_ASC', az:'Name_ASC', za:'Name_ASC', price_asc:'Price_ASC', price_desc:'Price_DESC', reviews:'Reviews_DESC', release:'Released_DESC' })[STORE_SORT] || 'default'; }
   function steamTagName(id){ return STEAM_TAGMAP[id] || ('#' + id); }
 
   function steamAsk(start){
@@ -23027,6 +23019,7 @@ __UI_SCRIPT__
     STEAM_LIST = []; STEAM_TOTAL = 0; STEAM_ERR = false; STEAM_LOADING = true;
     ++STEAM_REQ;                                          /* 作废还在路上的旧请求 */
     clearTimeout(STEAM_T);
+    try { steamFindScroller().scrollTop = 0; } catch (e) {}     /* 换了搜索 / 排序 / 筛选：和 Steam 一样回到列表顶部 */
     STEAM_T = setTimeout(function(){ steamAsk(0); }, 280);
   }
   function steamLoadMore(retry){
@@ -23035,6 +23028,37 @@ __UI_SCRIPT__
     steamAsk(STEAM_LIST.length ? STEAM_NEXT : 0);
   }
   function steamListNow(){ return STEAM_LIST.slice(); }
+
+  /* Steam 的无限滚动：滚动位置离列表底部不到「一屏半」就去拿下一页；一页没把窗口填满也会立刻接着拿 */
+  var STEAM_SC = null, STEAM_SC_RAF = 0;
+  function steamFindScroller(){
+    var el = document.getElementById('grid');
+    while (el && el !== document.body && el !== document.documentElement) {
+      var cs = window.getComputedStyle(el);
+      if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) return el;
+      el = el.parentElement;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+  function steamScrollCheck(){
+    if (!steamActive() || STEAM_LOADING || STEAM_ERR || STEAM_NEXT >= STEAM_TOTAL) return;
+    var sc = steamFindScroller();
+    var rest = sc.scrollHeight - sc.scrollTop - sc.clientHeight;
+    if (rest < Math.max(900, sc.clientHeight * 1.5)) steamLoadMore();
+  }
+  function steamOnScroll(){
+    if (STEAM_SC_RAF) return;
+    STEAM_SC_RAF = requestAnimationFrame(function(){ STEAM_SC_RAF = 0; steamScrollCheck(); });
+  }
+  function steamBindScroll(){
+    var sc = steamFindScroller();
+    var target = (sc === document.scrollingElement || sc === document.documentElement) ? window : sc;
+    if (target === STEAM_SC) return;
+    if (STEAM_SC) STEAM_SC.removeEventListener('scroll', steamOnScroll);
+    STEAM_SC = target;
+    target.addEventListener('scroll', steamOnScroll, { passive: true });
+  }
+  window.addEventListener('resize', function(){ if (STEAM_ON) steamOnScroll(); });
 
   function steamGen(g){
     var ids = g.tagids || [];
@@ -23301,6 +23325,15 @@ __UI_SCRIPT__
     worldBtnTitle: ['Steam online players', 'Steam 在线人数', 'Игроки Steam онлайн', 'Steam-Spieler online', 'Steamオンライン人数', 'Jugadores de Steam en línea', 'Steam çevrimiçi oyuncular', 'Jogadores Steam online']
   });
 
+  uiAddT({
+    renewSortDefault: ['Relevance', '相关性', 'Релевантность', 'Relevanz', '関連性', 'Relevancia', 'Uygunluk', 'Relevância'],
+    shSortRelease: ['Release Date', '发行日期', 'Дата выхода', 'Veröffentlichungsdatum', '発売日', 'Fecha de lanzamiento', 'Çıkış Tarihi', 'Data de lançamento'],
+    shSortName: ['Name', '名称', 'Название', 'Name', '名前', 'Nombre', 'Ad', 'Nome'],
+    shSortPriceAsc: ['Lowest Price', '最低价格', 'Низкая цена', 'Niedrigster Preis', '価格が安い順', 'Precio más bajo', 'En Düşük Fiyat', 'Menor preço'],
+    shSortPriceDesc: ['Highest Price', '最高价格', 'Высокая цена', 'Höchster Preis', '価格が高い順', 'Precio más alto', 'En Yüksek Fiyat', 'Maior preço'],
+    shSortReviews: ['User Reviews', '用户评测', 'Отзывы пользователей', 'Nutzerreviews', 'ユーザーレビュー', 'Opiniones de usuarios', 'Kullanıcı İncelemeleri', 'Avaliações de usuários'],
+    shResults: ['results match your search', '个结果符合你的搜索', 'результатов соответствует вашему запросу', 'Ergebnisse entsprechen deiner Suche', '件の結果が検索条件に一致しました', 'resultados coinciden con tu búsqueda', 'sonuç aramanızla eşleşiyor', 'resultados correspondem à sua pesquisa']
+  });
   var SHD = { id: '', code: '', pts: null, src: '', hasKey: false, rev: null, onlineGame: -1 };
 
   /* ── 数字 / 日期格式 ── */
@@ -23335,6 +23368,12 @@ __UI_SCRIPT__
   function shFbarSync(){
     var bar = document.getElementById('shFbar');
     if (!bar) return;
+    var cnt = document.getElementById('shCount');
+    if (cnt) {
+      var show = STEAM_ON && FILTER === 'all' && (STEAM_TOTAL > 0 || (!STEAM_LOADING && STEAM_LIST.length === 0 && STEAM_SIG));
+      cnt.hidden = !show;
+      if (show) cnt.textContent = shNum(STEAM_TOTAL) + ' ' + uiT('shResults');
+    }
     bar.hidden = !(STEAM_ON && FILTER === 'all');
     if (bar.hidden) return;
     [].forEach.call(bar.querySelectorAll('[data-maxp]'), function(b){ b.classList.toggle('active', b.getAttribute('data-maxp') === STEAM_MAXP); });
@@ -23526,7 +23565,7 @@ __UI_SCRIPT__
         + '<p class="sh-rev-t">' + shReviewText(x.txt) + '</p>'
         + (x.v ? '<small class="sh-rev-v">' + shNum(x.v) + ' ' + uiEsc(uiT('shRevHelpfulN')) + '</small>' : '') + '</article>';
     });
-    if (!r.list.length && !r.busy) h += '<div class="sh-empty">' + uiEsc(r.err ? uiT('steamLoadFail') : uiT('shRevNone')) + '</div>';
+    if (!r.list.length && !r.busy) h += '<div class="sh-empty">' + uiEsc(r.err ? uiT('steamLoadFail') : uiT('shRevNone')) + '</div>' + (r.err ? '<button type="button" class="btn btn-ghost sh-more" data-rmore>' + uiEsc(uiT('steamRetry')) + '</button>' : '');
     if (r.busy) h += '<div class="sh-empty"><span class="steam-spin" aria-hidden="true"></span></div>';
     else if (r.more) h += '<button type="button" class="btn btn-ghost sh-more" data-rmore>' + uiEsc(uiT('shRevMore')) + '</button>';
     else if (r.err && r.list.length) h += '<button type="button" class="btn btn-ghost sh-more" data-rmore>' + uiEsc(uiT('steamRetry')) + '</button>';
