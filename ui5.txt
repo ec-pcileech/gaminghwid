@@ -1882,6 +1882,23 @@ html[data-reduce-motion="1"] *,html[data-reduce-motion="1"] *::before,html[data-
 .sh-key input:focus{border-color:var(--accent)}
 .sh-count{margin:0 2px 8px;color:var(--text-3);font:600 12.5px var(--font)}
 .sh-count[hidden]{display:none}
+/* ── 个人仓库 / 喜加一 ── */
+#navLibrary[hidden],#navFree[hidden]{display:none}
+#libraryPage,#freePage{overflow-y:auto}
+.sh-lh{display:flex;align-items:center;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
+.sh-lh h2{font-size:19px;font-weight:800}
+.sh-lh input{margin-left:auto;width:220px;height:34px;padding:0 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);outline:none}
+.sh-lh input:focus{border-color:var(--accent)}
+.sh-lsp{flex:1}
+.sh-lmsg{color:var(--text-2);margin:0 0 12px}
+.sh-lmsg:empty{display:none}
+.sh-lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding-bottom:20px}
+.sh-lc{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--surface);transition:transform var(--tr),border-color var(--tr);content-visibility:auto;contain-intrinsic-size:210px 170px}
+.sh-lc:hover{transform:translateY(-2px);border-color:var(--accent)}
+.sh-lc img{display:block;width:100%;aspect-ratio:460/215;object-fit:cover;background:var(--surface-2);cursor:pointer}
+.sh-lc div{display:flex;align-items:center;gap:8px;padding:9px 11px}
+.sh-lc b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+
 #===MARKUP
 
 <div class="ui-view" id="uiSettingsView">
@@ -12155,37 +12172,35 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;
 [data-theme="light"] body::before{background:radial-gradient(60% 46% at 50% -8%,rgba(59,130,246,.16),transparent 72%),radial-gradient(56% 42% at 50% 110%,rgba(99,102,241,.14),transparent 72%)}
 button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sh-win{position:fixed;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 10px;z-index:5}
-.sh-win button{width:34px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-3);transition:background-color .2s ease,color .2s ease}
+.sh-win button{width:34px;height:30px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--text-3);transition:background-color var(--tr-fast),color var(--tr-fast)}
 .sh-win button:hover{background:var(--surface-2);color:var(--text)}
-.sh-win button.close:hover{background:#e5484d;color:#fff}
+.sh-win button.close:hover{background:var(--err);color:#fff}
 .sh-win svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
-.sh-card{position:relative;z-index:2;width:min(420px,calc(100vw - 40px));padding:34px 32px 26px;border-radius:22px;text-align:center;
-  background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid var(--border);
-  box-shadow:0 34px 90px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.3);backdrop-filter:blur(22px) saturate(1.2);animation:shIn .5s cubic-bezier(.2,.75,.25,1) both}
-@keyframes shIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-.sh-logo{width:64px;height:64px;margin:0 auto 16px;border-radius:18px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(145deg,var(--accent),#6366f1);box-shadow:0 12px 30px var(--accent-glow)}
+.sh-card{position:relative;z-index:2;width:min(400px,calc(100vw - 40px));padding:36px 30px 24px;border-radius:var(--radius-xl);text-align:center;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-3);backdrop-filter:blur(24px) saturate(1.3);animation:shIn .45s cubic-bezier(.2,.75,.25,1) both}
+.sh-card::before{content:'';position:absolute;left:18%;right:18%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--accent-2),transparent)}
+@keyframes shIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sh-logo{width:66px;height:66px;margin:0 auto 18px;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--accent),#6366f1);box-shadow:0 12px 30px var(--accent-glow)}
 .sh-logo svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sh-title{font-size:23px;font-weight:800;letter-spacing:-.01em}
-.sh-sub{margin:6px 0 24px;color:var(--text-2);font-size:13px}
-.sh-feats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 24px}
-.sh-feats span{padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);font-size:11.5px;font-weight:600}
-.sh-btn{width:100%;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:14px;transition:transform .18s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease}
+.sh-sub{margin:6px 0 20px;color:var(--text-2);font-size:13px}
+.sh-feats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 22px}
+.sh-feats span{padding:8px 10px;border-radius:var(--radius);background:var(--accent-soft);color:var(--text-2);font-size:12px;font-weight:600}
+.sh-btn{width:100%;height:46px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:14px;transition:transform var(--tr-fast),box-shadow var(--tr),background-color var(--tr-fast)}
 .sh-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sh-btn.steam{background:linear-gradient(180deg,#2a475e,#1b2838);color:#fff;border:1px solid rgba(102,192,244,.35);box-shadow:0 10px 26px rgba(27,40,56,.5)}
-.sh-btn.steam:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 14px 32px rgba(27,40,56,.65);border-color:rgba(102,192,244,.7)}
-.sh-btn.ghost{margin-top:10px;height:42px;background:transparent;border:1px solid var(--border);color:var(--text-2)}
-.sh-btn.ghost:hover{background:var(--surface-2);color:var(--text);border-color:var(--border-2,var(--border))}
-.sh-btn:disabled{opacity:.6;cursor:default}
+.sh-btn.steam{background:linear-gradient(135deg,var(--accent),#6366f1);color:#fff;box-shadow:0 10px 26px var(--accent-glow)}
+.sh-btn.steam:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 14px 34px var(--accent-glow)}
+.sh-btn.ghost{margin-top:10px;height:42px;border:1px solid var(--border);color:var(--text-2)}
+.sh-btn.ghost:hover{background:var(--surface-2);color:var(--text);border-color:var(--border-2)}
+.sh-btn:disabled{opacity:.55;cursor:default}
 .sh-wait{display:none;margin-top:16px;align-items:center;justify-content:center;gap:10px;color:var(--text-2);font-size:12.5px}
 .sh-card.waiting .sh-wait{display:flex}
 .sh-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--border);border-top-color:var(--accent);animation:shSpin .8s linear infinite}
 @keyframes shSpin{to{transform:rotate(360deg)}}
 .sh-cancel{color:var(--accent-2);font-weight:700;font-size:12.5px;padding:2px 6px;border-radius:6px}
 .sh-cancel:hover{background:var(--accent-soft)}
-.sh-err{display:none;margin-top:14px;padding:9px 12px;border-radius:10px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.32);color:#f87171;font-size:12.5px;font-weight:600}
+.sh-err{display:none;margin-top:14px;padding:9px 12px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--err);color:var(--err);font-size:12.5px;font-weight:600}
 .sh-err.show{display:block}
-.sh-note{margin-top:20px;color:var(--text-3);font-size:11.5px;line-height:1.5}
+.sh-note{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);color:var(--text-3);font-size:11.5px;line-height:1.6}
 </style>
 </head>
 <body onmousedown="uiDrag(event)">
@@ -15732,6 +15747,8 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
         <span data-ui="profile">Profile</span>
       </div>
       
+      <div class="sb-item" id="navLibrary" onclick="shShowPage('library')" hidden><svg viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 5l5 15"/></svg><span data-sl="shLibTitle"></span></div>
+      <div class="sb-item" id="navFree" onclick="shShowPage('free')" hidden><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9C9 9 7 8 7 6s3-3 5 3c2-6 5-5 5-3s-2 3-5 3"/></svg><span data-sl="shFreeTitle"></span></div>
       <div class="sb-item" id="navPlugins" onclick="showPlugins()">
         <svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
         <span data-ui="pluginMine">My plugins</span>
@@ -15916,6 +15933,16 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
       <svg class="store-backtop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
     </button>
 
+    <div class="page" id="libraryPage" hidden>
+      <div class="sh-lh"><h2 data-sl="shLibTitle"></h2><span class="sec-count" id="shLibCount">0</span><input id="shLibSearch" type="search" autocomplete="off"><button type="button" class="btn btn-secondary" id="shLibReload" data-sl="shRefresh"></button></div>
+      <p class="sh-lmsg" id="shLibMsg"></p>
+      <div class="sh-lgrid" id="shLibGrid"></div>
+    </div>
+    <div class="page" id="freePage" hidden>
+      <div class="sh-lh"><h2 data-sl="shFreeTitle"></h2><span class="sec-count" id="shFreeCount">0</span><span class="sh-lsp"></span><button type="button" class="btn btn-primary" id="shClaimAll" data-sl="shClaimAll" disabled></button><button type="button" class="btn btn-secondary" id="shFreeReload" data-sl="shRefresh"></button></div>
+      <p class="sh-lmsg" id="shFreeMsg"></p>
+      <div class="sh-lgrid" id="shFreeGrid"></div>
+    </div>
     <div class="page" id="profilePage" hidden>
       <div class="profile-wrap">
         <div class="profile-hero"></div>
@@ -15941,8 +15968,6 @@ html[data-nav-layout="rail-r"] .sidebar{height:100%}
         <div class="card-panel">
           <div class="panel-head"><div class="panel-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="15.2" cy="9.4" r="2.3"/><circle cx="9" cy="16.2" r="1.7"/></svg></div><div><div class="panel-title" id="shAcctTitle"></div></div></div>
           <div class="field"><div class="sh-acct"><b id="shAcctLine"></b><button class="btn btn-secondary" id="shAcctBtn" type="button"></button></div></div>
-          <div class="panel-head" style="margin-top:14px"><div class="panel-ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg></div><div><div class="panel-title" id="shItadTitle"></div><div class="panel-sub" id="shItadSub"></div></div></div>
-          <div class="field"><div class="sh-key"><input id="shItadKey" type="password" autocomplete="off" spellcheck="false"><button class="btn btn-primary" id="shItadSave" type="button"></button><button class="btn btn-ghost" id="shItadGet" type="button"></button></div></div>
         </div>
 
         <div class="card-panel">
@@ -23296,8 +23321,8 @@ __UI_SCRIPT__
     shHighest: ['Highest', '最高', 'Максимум', 'Höchstpreis', '最高値', 'Máximo', 'En yüksek', 'Maior'],
     shAtLow: ['At historical low', '正处于史低', 'Исторический минимум', 'Historischer Tiefstpreis', '過去最安値', 'En mínimo histórico', 'Tüm zamanların en düşüğü', 'Menor preço histórico'],
     shAboveLow: ['above lowest', '高于史低', 'выше минимума', 'über dem Tiefstpreis', '最安値より高い', 'sobre el mínimo', 'en düşüğün üzerinde', 'acima do menor'],
-    shSrcItad: ['Source: IsThereAnyDeal (Steam)', '数据来源：IsThereAnyDeal（Steam 店铺）', 'Источник: IsThereAnyDeal (Steam)', 'Quelle: IsThereAnyDeal (Steam)', '出典：IsThereAnyDeal（Steam）', 'Fuente: IsThereAnyDeal (Steam)', 'Kaynak: IsThereAnyDeal (Steam)', 'Fonte: IsThereAnyDeal (Steam)'],
-    shSrcLocal: ['Recorded on this PC while you browse — add an IsThereAnyDeal key in Profile for the full history', '本机浏览时的记录——到「个人资料」里填 IsThereAnyDeal 密钥可获得完整历史', 'Записано на этом ПК при просмотре — добавьте ключ IsThereAnyDeal в профиле для полной истории', 'Auf diesem PC beim Stöbern aufgezeichnet – für den vollen Verlauf IsThereAnyDeal-Schlüssel im Profil eintragen', 'このPCで閲覧中に記録。完全な履歴にはプロフィールでIsThereAnyDealのキーを設定', 'Registrado en este PC al navegar: añade una clave de IsThereAnyDeal en Perfil para el historial completo', 'Gezinirken bu PC\'de kaydedildi — tam geçmiş için Profil\'e IsThereAnyDeal anahtarı ekleyin', 'Registrado neste PC ao navegar — adicione uma chave do IsThereAnyDeal no Perfil para o histórico completo'],
+    shSrcShared: ['Daily price records + this PC', '每日价格记录 + 本机记录', 'Ежедневные записи цен + этот ПК', 'Tägliche Preisdaten + dieser PC', '毎日の価格記録 + このPC', 'Registro diario + este PC', 'Günlük fiyat kaydı + bu bilgisayar', 'Registro diário + este PC'],
+    shSrcLocal: ['Recorded on this PC — builds up from the first time a game is seen', '本机记录——从第一次看到该游戏起逐步积累', 'Записано на этом ПК с первого просмотра игры', 'Auf diesem PC ab dem ersten Ansehen aufgezeichnet', 'このPCでの記録（初回表示から蓄積）', 'Registrado en este PC desde la primera visita', 'Bu bilgisayarda ilk görüntülemeden itibaren kaydedilir', 'Registrado neste PC desde a primeira visita'],
     shNoHist: ['No price records yet', '暂时还没有价格记录', 'Записей о цене пока нет', 'Noch keine Preisdaten', '価格記録はまだありません', 'Aún no hay registros de precio', 'Henüz fiyat kaydı yok', 'Ainda não há registros de preço'],
     shReviews: ['Steam reviews', 'Steam 评论', 'Отзывы Steam', 'Steam-Bewertungen', 'Steamレビュー', 'Reseñas de Steam', 'Steam incelemeleri', 'Avaliações da Steam'],
     shRevRecent: ['Recent', '最新', 'Новые', 'Neueste', '最新', 'Recientes', 'En yeni', 'Recentes'],
@@ -23313,12 +23338,6 @@ __UI_SCRIPT__
     shGuest: ['Not signed in (skipped)', '未登录（已跳过）', 'Не выполнен вход (пропущено)', 'Nicht angemeldet (übersprungen)', '未ログイン（スキップ）', 'Sin iniciar sesión (omitido)', 'Giriş yapılmadı (atlandı)', 'Sem login (pulado)'],
     shSignIn: ['Sign in with Steam', '通过 Steam 登录', 'Войти через Steam', 'Mit Steam anmelden', 'Steamでログイン', 'Iniciar sesión con Steam', 'Steam ile giriş yap', 'Entrar com a Steam'],
     shSignOut: ['Sign out', '退出登录', 'Выйти', 'Abmelden', 'ログアウト', 'Cerrar sesión', 'Çıkış yap', 'Sair'],
-    shItadTitle: ['Price history key (IsThereAnyDeal)', '历史价格密钥（IsThereAnyDeal）', 'Ключ истории цен (IsThereAnyDeal)', 'Preisverlauf-Schlüssel (IsThereAnyDeal)', '価格履歴キー（IsThereAnyDeal）', 'Clave de historial (IsThereAnyDeal)', 'Fiyat geçmişi anahtarı (IsThereAnyDeal)', 'Chave do histórico (IsThereAnyDeal)'],
-    shItadSub: ['Optional. A free API key gives the complete Steam price history. Without it, history is recorded on this PC while you browse.', '可选。免费的 API 密钥可以获得 Steam 的完整价格历史；不填的话只用本机浏览时记录的价格。', 'Необязательно. Бесплатный ключ даёт полную историю цен Steam; без него история копится на этом ПК.', 'Optional. Ein kostenloser API-Schlüssel liefert den kompletten Steam-Preisverlauf; sonst wird lokal aufgezeichnet.', '任意。無料のAPIキーでSteamの完全な価格履歴を取得できます。未設定の場合はこのPCでの記録のみ。', 'Opcional. Una clave gratuita da el historial completo de Steam; sin ella se registra en este PC.', 'İsteğe bağlı. Ücretsiz bir anahtar Steam\'in tam fiyat geçmişini sağlar; yoksa bu PC\'de kaydedilir.', 'Opcional. Uma chave gratuita dá o histórico completo da Steam; sem ela, é registrado neste PC.'],
-    shItadGet: ['Get a free key', '获取免费密钥', 'Получить бесплатный ключ', 'Kostenlosen Schlüssel holen', '無料キーを取得', 'Obtener clave gratis', 'Ücretsiz anahtar al', 'Obter chave grátis'],
-    shItadSave: ['Save', '保存', 'Сохранить', 'Speichern', '保存', 'Guardar', 'Kaydet', 'Salvar'],
-    shItadSet: ['Key saved', '密钥已保存', 'Ключ сохранён', 'Schlüssel gespeichert', 'キーを保存しました', 'Clave guardada', 'Anahtar kaydedildi', 'Chave salva'],
-    shItadClear: ['Key removed', '密钥已清除', 'Ключ удалён', 'Schlüssel entfernt', 'キーを削除しました', 'Clave eliminada', 'Anahtar silindi', 'Chave removida'],
     worldTitle: ['STEAM ONLINE', 'STEAM 在线', 'STEAM ОНЛАЙН', 'STEAM ONLINE', 'STEAM オンライン', 'STEAM EN LÍNEA', 'STEAM ÇEVRİMİÇİ', 'STEAM ONLINE'],
     worldSub: ['Live players · country split is an estimate', '实时在线人数 · 国家分布为估算', 'Игроки онлайн · распределение по странам — оценка', 'Live-Spieler · Länderverteilung geschätzt', 'リアルタイム人数・国別は推定', 'Jugadores en vivo · reparto por país estimado', 'Canlı oyuncular · ülke dağılımı tahmini', 'Jogadores ao vivo · divisão por país é estimada'],
     worldOnlineNow: ['STEAM ONLINE', 'STEAM 当前在线', 'STEAM СЕЙЧАС ОНЛАЙН', 'STEAM JETZT ONLINE', 'STEAM 現在オンライン', 'STEAM EN LÍNEA AHORA', 'STEAM ŞU AN ÇEVRİMİÇİ', 'STEAM ONLINE AGORA'],
@@ -23465,7 +23484,7 @@ __UI_SCRIPT__
     if (!box) return;
     var g = SHD.code, sample = shSampleOf(g);
     var pts = shdSeries();
-    note.textContent = SHD.pts === null ? '' : uiT(SHD.src === 'itad' ? 'shSrcItad' : 'shSrcLocal');
+    note.textContent = SHD.pts === null ? '' : uiT(SHD.src === 'shared' ? 'shSrcShared' : 'shSrcLocal');
     if (SHD.pts === null) { box.innerHTML = '<div class="sh-empty"><span class="steam-spin" aria-hidden="true"></span></div>'; stats.innerHTML = ''; return; }
     if (!pts.length) { box.innerHTML = '<div class="sh-empty">' + uiEsc(uiT('shNoHist')) + '</div>'; stats.innerHTML = ''; return; }
     var nowTs = Math.floor(Date.now() / 1000);
@@ -23520,7 +23539,7 @@ __UI_SCRIPT__
   }
   function shdApplyPrice(o){
     if (!o || String(o.appid) !== SHD.id) return;
-    SHD.pts = o.pts || []; SHD.src = o.src || 'local'; SHD.hasKey = !!o.key;
+    SHD.pts = o.pts || []; SHD.src = o.src || 'local';
     shdRenderChart();
   }
 
@@ -23603,17 +23622,10 @@ __UI_SCRIPT__
     if (line) line.textContent = st.id ? (st.name || st.id) + '  ·  ' + st.id : uiT('shGuest');
     if (btn) btn.textContent = uiT(st.id ? 'shSignOut' : 'shSignIn');
     var t = document.getElementById('shAcctTitle'); if (t) t.textContent = uiT('shSteamAcct');
-    var it = document.getElementById('shItadTitle'); if (it) it.textContent = uiT('shItadTitle');
-    var is = document.getElementById('shItadSub'); if (is) is.textContent = uiT('shItadSub');
-    var ig = document.getElementById('shItadGet'); if (ig) ig.textContent = uiT('shItadGet');
-    var sv = document.getElementById('shItadSave'); if (sv) sv.textContent = uiT('shItadSave');
-    var inp = document.getElementById('shItadKey'); if (inp) inp.placeholder = (UI_CFG && UI_CFG.itad) ? '••••••••••••••••' : 'API key';
   }
   (function(){
-    var btn = document.getElementById('shAcctBtn'), sv = document.getElementById('shItadSave'), inp = document.getElementById('shItadKey'), get = document.getElementById('shItadGet');
+    var btn = document.getElementById('shAcctBtn');
     if (btn) btn.addEventListener('click', function(){ uiSend('SH_LOGOUT'); });
-    if (get) get.addEventListener('click', function(){ uiSend('OPEN_URL:https://isthereanydeal.com/apps/'); });
-    if (sv && inp) sv.addEventListener('click', function(){ var k = inp.value.trim(); uiSend('SH_ITADKEY:' + k); inp.value = ''; });
     shProfileSync();
   })();
 
@@ -26213,11 +26225,6 @@ __UI_SCRIPT__
     else if (msg.indexOf('STEAMONLINE:') === 0) {
       var sol = null; try { sol = JSON.parse(msg.slice(12)); } catch (e) {}
       shApplyOnline(sol);
-    }
-    else if (msg.indexOf('SH_ITAD:') === 0) {
-      if (UI_CFG) UI_CFG.itad = (msg.charAt(8) === '1');
-      shProfileSync();
-      try { uiToast(uiT(UI_CFG.itad ? 'shItadSet' : 'shItadClear')); } catch (e) {}
     }
     else if (msg.indexOf('STEAMPAGE:') === 0) {
       var spObj = null;
@@ -30787,6 +30794,108 @@ button.sl-row:hover{background:var(--accent-soft);color:var(--text)}
   document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&!pop.hidden)hide();});
   window.addEventListener('resize',function(){if(!pop.hidden)place();});
   fit();setTimeout(fit,300);
+})();
+
+/* ── 个人仓库 / 喜加一 ── */
+(function(){
+  if (!document.getElementById('libraryPage')) return;
+  uiAddT({
+    shLibTitle: ['My Library','个人仓库','Моя библиотека','Meine Bibliothek','マイライブラリ','Mi biblioteca','Kütüphanem','Minha biblioteca'],
+    shFreeTitle: ['Free to Keep','喜加一','Бесплатно навсегда','Gratis behalten','無料で入手','Gratis para siempre','Ücretsiz Al','Grátis para ficar'],
+    shRefresh: ['Refresh','刷新','Обновить','Aktualisieren','更新','Actualizar','Yenile','Atualizar'],
+    shClaimAll: ['Claim all','一键全部领取','Забрать всё','Alle holen','すべて入手','Reclamar todo','Tümünü al','Resgatar tudo'],
+    shClaim: ['Claim','领取入库','Забрать','Holen','入手','Reclamar','Al','Resgatar'],
+    shOwned: ['In library','已入库','В библиотеке','In Bibliothek','所有済み','En biblioteca','Kütüphanede','Na biblioteca'],
+    shLoading: ['Loading…','加载中…','Загрузка…','Lädt…','読み込み中…','Cargando…','Yükleniyor…','Carregando…'],
+    shNoFree: ['No 100%-off games right now','现在没有 100% 折扣的游戏','Сейчас нет раздач','Derzeit keine Gratisaktionen','現在100%オフはありません','No hay ofertas del 100% ahora','Şu an %100 indirim yok','Sem ofertas de 100% agora'],
+    shLoadErr: ['Failed to load. Try again.','加载失败，请重试。','Ошибка загрузки.','Laden fehlgeschlagen.','読み込みに失敗しました。','Error al cargar.','Yüklenemedi.','Falha ao carregar.'],
+    shOther: ['The Steam web account differs from the signed-in one','网页里登录的 Steam 账号和本程序的不一致','Другой аккаунт Steam на сайте','Anderes Steam-Konto im Web','別のSteamアカウントです','La cuenta web es distinta','Web hesabı farklı','A conta web é diferente'],
+    shCancelled: ['Cancelled','已取消','Отменено','Abgebrochen','キャンセルしました','Cancelado','İptal edildi','Cancelado'],
+    shClaimFail: ['Claim failed','领取失败','Не удалось','Fehlgeschlagen','失敗しました','Falló','Başarısız','Falhou']
+  });
+  var lib = [], libBusy = false, libDone = false, free = null, queue = [], claiming = 0;
+  function el(id){ return document.getElementById(id); }
+  function img(id){ return '<img loading="lazy" data-app="' + id + '" src="https://cdn.akamai.steamstatic.com/steam/apps/' + id + '/header.jpg" alt="">'; }
+  function err(why){ return uiT(why === 'other' ? 'shOther' : (why === 'cancel' ? 'shCancelled' : 'shLoadErr')); }
+  function labels(){
+    [].forEach.call(document.querySelectorAll('[data-sl]'), function(n){ n.textContent = uiT(n.getAttribute('data-sl')); });
+    el('shLibSearch').placeholder = uiT('shLibTitle');
+  }
+  function sync(){
+    var on = !!(UI_CFG && UI_CFG.steam && UI_CFG.steam.id);
+    el('navLibrary').hidden = !on; el('navFree').hidden = !on;
+    labels();
+  }
+  function drawLib(){
+    var q = el('shLibSearch').value.trim().toLowerCase();
+    var rows = lib.filter(function(g){ return !q || g[1].toLowerCase().indexOf(q) >= 0; });
+    el('shLibCount').textContent = rows.length;
+    el('shLibGrid').innerHTML = rows.map(function(g){ return '<article class="sh-lc">' + img(g[0]) + '<div><b title="' + uiEsc(g[1]) + '">' + uiEsc(g[1]) + '</b></div></article>'; }).join('');
+  }
+  function drawFree(){
+    if (!free) return;
+    el('shFreeCount').textContent = free.length;
+    el('shFreeGrid').innerHTML = free.map(function(g){
+      var wait = claiming === g.sub || queue.indexOf(g.sub) >= 0;
+      return '<article class="sh-lc">' + img(g.id) + '<div><b title="' + uiEsc(g.name) + '">' + uiEsc(g.name) + (g.type === 'dlc' ? ' · DLC' : '') + '</b>'
+        + '<button type="button" class="btn ' + (g.own ? 'btn-ghost' : 'btn-primary') + '" data-sub="' + g.sub + '"' + (g.own || wait ? ' disabled' : '') + '>'
+        + (wait ? '…' : uiEsc(uiT(g.own ? 'shOwned' : 'shClaim'))) + '</button></div></article>';
+    }).join('');
+    el('shClaimAll').disabled = !!claiming || !free.some(function(g){ return !g.own; });
+  }
+  function loadLib(){ if (libBusy) return; libBusy = true; lib = []; drawLib(); el('shLibMsg').textContent = uiT('shLoading'); uiSend('SH_LIB'); }
+  function loadFree(){ el('shFreeMsg').textContent = uiT('shLoading'); uiSend('SH_FREE'); }
+  function next(){
+    if (claiming || !queue.length) { drawFree(); return; }
+    claiming = queue.shift(); drawFree(); uiSend('SH_CLAIM:' + claiming);
+  }
+  function hideMine(){
+    el('libraryPage').hidden = true; el('freePage').hidden = true;
+    el('navLibrary').classList.remove('active'); el('navFree').classList.remove('active');
+  }
+  window.shShowPage = function(which){
+    closeDetail();
+    [].forEach.call(document.querySelectorAll('.page'), function(p){ p.hidden = p.id !== which + 'Page'; });
+    setActiveNav(which === 'library' ? 'navLibrary' : 'navFree');
+    if (which === 'library') { if (!libDone) loadLib(); } else if (!free) loadFree();
+  };
+  /* 原有页面（商店 / 个人资料 / 插件…）一显示出来，就收起这两页 */
+  new MutationObserver(function(list){
+    list.forEach(function(m){ var t = m.target; if (t.classList.contains('page') && t.id !== 'libraryPage' && t.id !== 'freePage' && !t.hidden) hideMine(); });
+  }).observe(document.querySelector('main.main'), { subtree: true, attributes: true, attributeFilter: ['hidden'], });
+  el('shLibSearch').addEventListener('input', drawLib);
+  el('shLibReload').addEventListener('click', loadLib);
+  el('shFreeReload').addEventListener('click', loadFree);
+  el('shClaimAll').addEventListener('click', function(){ queue = free.filter(function(g){ return !g.own; }).map(function(g){ return g.sub; }); next(); });
+  [el('libraryPage'), el('freePage')].forEach(function(page){
+    page.addEventListener('click', function(e){
+      var b = e.target.closest('[data-sub]'), i = e.target.closest('img[data-app]');
+      if (b) { var sub = +b.getAttribute('data-sub'); if (sub !== claiming && queue.indexOf(sub) < 0) { queue.push(sub); next(); } }
+      else if (i) uiSend('OPEN_URL:https://store.steampowered.com/app/' + i.getAttribute('data-app') + '/');
+    });
+  });
+  if (window.chrome && window.chrome.webview) window.chrome.webview.addEventListener('message', function(e){
+    var m = String(e.data || ''), o;
+    if (m.indexOf('SH_LIB_PART:') === 0) { try { lib = lib.concat(JSON.parse(m.slice(12))); } catch (x) {} drawLib(); }
+    else if (m === 'SH_LIB_END') { libBusy = false; libDone = lib.length > 0; lib.sort(function(a, b){ return a[1].localeCompare(b[1]); }); drawLib(); el('shLibMsg').textContent = lib.length ? '' : uiT('shLoadErr'); }
+    else if (m.indexOf('SH_LIB_ERR:') === 0) { libBusy = false; el('shLibMsg').textContent = err(m.slice(11)); }
+    else if (m.indexOf('SH_FREE:') === 0) {
+      try { o = JSON.parse(m.slice(8)); } catch (x) { o = { err: 1 }; }
+      if (o.err) { el('shFreeMsg').textContent = uiT('shLoadErr'); return; }
+      free = o.list || []; el('shFreeMsg').textContent = free.length ? '' : uiT('shNoFree'); drawFree();
+    }
+    else if (m.indexOf('SH_CLAIMED:') === 0) {
+      try { o = JSON.parse(m.slice(11)); } catch (x) { return; }
+      (free || []).forEach(function(g){ if (g.sub === o.sub && o.ok) g.own = true; });
+      claiming = 0;
+      if (!o.ok) { queue = []; el('shFreeMsg').textContent = uiT('shClaimFail') + ' · ' + (/^\d+$/.test(o.why) ? '#' + o.why : err(o.why)); }
+      else el('shFreeMsg').textContent = '';
+      next();
+    }
+  });
+  var prev = window.ctRefreshLabels;
+  window.ctRefreshLabels = function(){ var r; if (typeof prev === 'function') { try { r = prev.apply(this, arguments); } catch (e) {} } sync(); drawFree(); return r; };
+  sync();
 })();
 </script>
 </body>
